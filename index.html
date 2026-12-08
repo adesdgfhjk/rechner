@@ -686,9 +686,7 @@ const menuStat=()=>openTabs([
  ['Binomialpdf',()=>openTool('Binomialpdf',[fld('n=','10'),fld('p=','0.5'),fld('x=','5')],v=>one('Binomialpdf',binpdf(nI(v[0]),nN(v[1]),nI(v[2]))))],
  ['Binomialcdf',()=>openTool('Binomialcdf',[fld('n=','10'),fld('p=','0.5'),fld('x=','5')],v=>{let s=0;for(let k=0;k<=nI(v[2]);k++)s+=binpdf(nI(v[0]),nN(v[1]),k);one('Binomialcdf',Math.min(1,s))})],
  ['Poissonpdf',()=>openTool('Poissonpdf',[fld('μ=','1'),fld('x=','0')],v=>{const m=nN(v[0]),k=nI(v[1]);one('Poissonpdf',Math.exp(-m+k*Math.log(m)-lnFact(k)))})],
- ['Poissoncdf',()=>openTool('Poissoncdf',[fld('μ=','1'),fld('x=','0')],v=>{const m=nN(v[0]);let s=0;for(let k=0;k<=nI(v[1]);k++)s+=Math.exp(-m+k*Math.log(m)-lnFact(k));one('Poissoncdf',Math.min(1,s))})],
- ['Geometpdf',()=>openTool('Geometpdf',[fld('p=','0.5'),fld('x=','1')],v=>{const p=nN(v[0]),k=nI(v[1]);if(k<1)fail('DOMAIN');one('Geometpdf',p*Math.pow(1-p,k-1))})],
- ['Geometcdf',()=>openTool('Geometcdf',[fld('p=','0.5'),fld('x=','1')],v=>{const p=nN(v[0]),k=nI(v[1]);if(k<1)fail('DOMAIN');one('Geometcdf',1-Math.pow(1-p,k))})]]}]);
+ ['Poissoncdf',()=>openTool('Poissoncdf',[fld('μ=','1'),fld('x=','0')],v=>{const m=nN(v[0]);let s=0;for(let k=0;k<=nI(v[1]);k++)s+=Math.exp(-m+k*Math.log(m)-lnFact(k));one('Poissoncdf',Math.min(1,s))})]]}]);
 // Tabelle & Ausdrucksauswertung
 const toolTable=()=>openTool('TABLE  f(x)',[{l:'f(<i class="vr">x</i>)=',init:homeInit()},fld('Start=','0'),fld('Step=','1')],(v)=>{
  const f=v[0],x0=v[1],st=v[2];if(!f.items.length)fail('SYNTAX');
