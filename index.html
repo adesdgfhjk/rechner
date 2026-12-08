@@ -99,6 +99,7 @@ body{position:fixed;inset:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-se
 .scalc{text-align:right;margin-top:.8em}
 .errt{text-align:center;margin:.3em 0 .9em}.errt span{background:var(--ink);color:var(--lcd1);padding:0 .25em}
 .errm{text-align:center}
+.gr{display:grid;grid-template-columns:1fr 1fr 1em;gap:0 .4em;padding-left:.4em}.gi{justify-self:start;padding:0 .1em}.gi.on{background:var(--ink);color:var(--lcd1)}.ga{text-align:right}
 .mi{padding:0 .15em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .opt.on{background:var(--ink);color:var(--lcd1)}
 .opt.cu{background:var(--ink);color:var(--lcd1)}
@@ -204,16 +205,16 @@ function isqrt(n){if(n<2n)return n;let x=BigInt(Math.floor(Math.sqrt(Number(n)))
 function sqf(N){let k=1n,m=1n,n=N;for(let p=2n;p<=50000n&&p*p<=n;p+=(p===2n?1n:2n)){let e=0;while(n%p===0n){n/=p;e++}if(e){k*=p**BigInt(e>>1);if(e&1)m*=p}}
  const s=isqrt(n);if(s*s===n)k*=s;else m*=n;return[k,m]}
 
-function add(x,y){
+function add(x,y){if(x.t==='v'||y.t==='v'){if(x.t!=='v'||y.t!=='v'||x.e.length!==y.e.length)fail('DIM MISMATCH');return{t:'v',e:x.e.map((a,j)=>add(a,y.e[j]))}}
  if(x.t==='c'||y.t==='c'){const a=toC(x),b=toC(y);return C(a.re+b.re,a.im+b.im)}
  if(isZ(x))return y;if(isZ(y))return x;
  const a=asS(x),b=asS(y);
  if(a&&b&&(a.m===null||b.m===null||a.m===b.m)){const m=a.m??b.m,s=radd(a.a,b.a);return big(m===null?fq(s):S(s,radd(a.b,b.b),m))}
  if(x.t==='p'&&y.t==='p')return P(radd(x.k,y.k));
  return Rl(num(x)+num(y))}
-function neg(x){switch(x.t){case'q':return{t:'q',n:-x.n,d:x.d};case's':return S(rneg(x.a),rneg(x.b),x.m);case'p':return P(rneg(x.k));case'r':return Rl(-x.v);case'c':return C(-x.re,-x.im)}}
+function neg(x){switch(x.t){case'v':return{t:'v',e:x.e.map(neg)};case'q':return{t:'q',n:-x.n,d:x.d};case's':return S(rneg(x.a),rneg(x.b),x.m);case'p':return P(rneg(x.k));case'r':return Rl(-x.v);case'c':return C(-x.re,-x.im)}}
 const sub=(x,y)=>add(x,neg(y));
-function mul(x,y){
+function mul(x,y){if(x.t==='v'||y.t==='v'){if(x.t==='v'&&y.t==='v')fail('DATA TYPE');const[V,k]=x.t==='v'?[x,y]:[y,x];return{t:'v',e:V.e.map(a=>mul(a,k))}}
  if(x.t==='c'||y.t==='c'){const a=toC(x),b=toC(y);return C(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re)}
  if(isZ(x)||isZ(y))return Q(0);
  const a=asS(x),b=asS(y);
@@ -229,7 +230,7 @@ function inv(x){if(isZ(x))fail('DIVIDE BY 0');
  case's':{const den=rsub(rmul(x.a,x.a),rmul(rmul(x.b,x.b),{n:x.m,d:1n}));return S(rdiv(x.a,den),rneg(rdiv(x.b,den)),x.m)}
  case'c':{const q=x.re*x.re+x.im*x.im;return C(x.re/q,-x.im/q)}
  default:return Rl(1/num(x))}}
-function div(x,y){if(isZ(y))fail('DIVIDE BY 0');if(x.t==='p'&&y.t==='p')return fq(rdiv(x.k,y.k));
+function div(x,y){if(y.t==='v')fail('DATA TYPE');if(x.t==='v')return{t:'v',e:x.e.map(a=>div(a,y))};if(isZ(y))fail('DIVIDE BY 0');if(x.t==='p'&&y.t==='p')return fq(rdiv(x.k,y.k));
  if((x.t==='r'||y.t==='r')&&x.t!=='c'&&y.t!=='c')return Rl(num(x)/num(y));return mul(x,inv(y))}
 function sqrtRat(r){if(r.n<0n)return null;const N=r.n*r.d;if(N>10n**30n)return Rl(Math.sqrt(ratNum(r.n,r.d)));const[k,m]=sqf(N);return S(R0,R(k,r.d),m)}
 const cln=z=>({re:Math.log(Math.hypot(z.re,z.im)),im:Math.atan2(z.im,z.re)});
@@ -300,7 +301,12 @@ function intV(x){if(x.t==='q'){let f=x.n/x.d;if(x.n<0n&&f*x.d!==x.n)f-=1n;return
 function roundV(x,d){const k=d?Number(needInt(d,0)):0;if(k>12)fail('DOMAIN');
  if(x.t==='q'){const f=10n**BigInt(k);const s=x.n<0n?-1n:1n;return fq(R(s*((babs(x.n)*f*2n+x.d)/(2n*x.d)),f))}
  evalDec=true;return parseNum(num(x).toFixed(k).replace('-',''),null,num(x)<0)}
+function polar(r,t){const rr=num(r);let a=num(t);a=state.angle==='DEG'?a*Math.PI/180:state.angle==='GRAD'?a*Math.PI/200:a;return C(rr*Math.cos(a),rr*Math.sin(a))}
+const vchk=(a,b)=>{if(a.t!=='v'||(b&&(b.t!=='v'||a.e.length!==b.e.length)))fail('DIM MISMATCH')};
 const FN={
+ dot:a=>{vchk(a[0],a[1]);return a[0].e.reduce((s,x,j)=>add(s,mul(x,a[1].e[j])),Q(0))},
+ cross:a=>{vchk(a[0],a[1]);const u=a[0].e.length===2?[...a[0].e,Q(0)]:a[0].e,v=a[1].e.length===2?[...a[1].e,Q(0)]:a[1].e;return{t:'v',e:[sub(mul(u[1],v[2]),mul(u[2],v[1])),sub(mul(u[2],v[0]),mul(u[0],v[2])),sub(mul(u[0],v[1]),mul(u[1],v[0]))]}},
+ norm:a=>{vchk(a[0]);return sqrtV(a[0].e.reduce((s,x)=>add(s,mul(x,x)),Q(0)))},
  sin:a=>trig('sin',a[0]),cos:a=>trig('cos',a[0]),tan:a=>trig('tan',a[0]),
  asin:a=>atrig('asin',a[0]),acos:a=>atrig('acos',a[0]),atan:a=>atrig('atan',a[0]),
  ln:a=>lnV(a[0]),log:a=>logV(a[0]),abs:a=>absV(a[0]),round:a=>roundV(a[0],a[1]),
@@ -312,12 +318,21 @@ const FN={
  randint:a=>{const x=needInt(a[0]),y=needInt(a[1]);if(y<x)fail('DOMAIN');return Q(x+BigInt(Math.floor(Math.random()*(Number(y-x)+1))))},
  conj:a=>a[0].t==='c'?C(a[0].re,-a[0].im):a[0],real:a=>a[0].t==='c'?Rl(a[0].re):a[0],imag:a=>a[0].t==='c'?Rl(a[0].im):Q(0),
  angle:a=>{const z=toC(a[0]);return Rl(toAng(Math.atan2(z.im,z.re)))}};
-const ARITY={round:[1,2],min:[2,2],max:[2,2],gcd:[2,2],lcm:[2,2],remainder:[2,2],randint:[2,2]};
+const ARITY={dot:[2,2],cross:[2,2],round:[1,2],min:[2,2],max:[2,2],gcd:[2,2],lcm:[2,2],remainder:[2,2],randint:[2,2]};
 // Postfix-Operatoren: Quadrat, Fakultät, %, Kehrwert, Einheiten, Zahlensysteme
 const dq=s=>{evalDec=true;return parseNum(s)};
-const CONV={'▶cm':v=>mul(v,dq('2.54')),'▶in':v=>div(v,dq('2.54')),'▶m':v=>mul(v,dq('0.3048')),'▶ft':v=>div(v,dq('0.3048')),
- '▶km':v=>mul(v,dq('1.609344')),'▶mi':v=>div(v,dq('1.609344')),'▶kg':v=>mul(v,dq('0.45359237')),'▶lb':v=>div(v,dq('0.45359237')),
- '▶L':v=>mul(v,dq('3.785411784')),'▶gal':v=>div(v,dq('3.785411784')),'▶°C':v=>div(mul(sub(v,Q(32)),Q(5)),Q(9)),'▶°F':v=>add(div(mul(v,Q(9)),Q(5)),Q(32))};
+const CF=(f)=>[v=>mul(v,dq(f)),v=>div(v,dq(f))];
+const CPAIRS=[['English-Metric',[['in','cm','2.54'],['ft','m','0.3048'],['yd','m','0.9144'],['mile','km','1.609344'],['acre','m²','4046.8564224'],['gal US','L','3.785411784'],['gal UK','L','4.54609'],['oz','gm','28.349523125'],['lb','kg','0.45359237']]],
+ ['Temperature',[['°F','°C',null],['°C','K',null]]],
+ ['Speed, Length',[['km/h','m/s','0.27777777777777777778'],['LitYr','m','9460730472580800'],['pc','m','30856775814913673'],['Ang','m','0.0000000001']]],
+ ['Pressure',[['atm','Pa','101325'],['mmHg','Pa','133.322387415']]],
+ ['Power, Energy',[['J','kWh','0.00000027777777777777777778'],['J','cal','0.2390057361376673'],['hp','kW','0.745699872']]]];
+const CONV={};
+for(const[,ps]of CPAIRS)for(const[a,b,f]of ps){let fw,bw;
+ if(a==='°F'){fw=v=>{evalDec=true;return div(mul(sub(v,Q(32)),Q(5)),Q(9))};bw=v=>{evalDec=true;return add(div(mul(v,Q(9)),Q(5)),Q(32))}}
+ else if(a==='°C'&&b==='K'){fw=v=>add(v,dq('273.15'));bw=v=>sub(v,dq('273.15'))}
+ else[fw,bw]=CF(f);CONV[a+'▶'+b]=fw;CONV[b+'▶'+a]=bw}
+
 function setBase(v,b){if(!isInt(v))fail('DOMAIN');return{...v,base:b}}
 function applyPost(k,v){switch(k){case'²':return powV(v,Q(2));case'!':return fact(v);case'%':return div(v,Q(100));case'⁻¹':return inv(v);
  case'▶Dec':return setBase(v,10);case'▶Hex':return setBase(v,16);case'▶Bin':return setBase(v,2);case'▶Oct':return setBase(v,8);
@@ -325,7 +340,7 @@ function applyPost(k,v){switch(k){case'²':return powV(v,Q(2));case'!':return fa
  if(CONV[k])return CONV[k](v);fail('SYNTAX')}
 const CONST={'π':()=>P({n:1n,d:1n}),e:()=>({t:'r',v:Math.E,lnv:Q(1)}),i:()=>C(0,1),rand:()=>{evalDec=true;return Rl(Math.random())},
  c:'299792458',g:'9.80665',h:'6.62607015ᴇ−34',NA:'6.02214076ᴇ23',Rg:'8.314462618',me:'9.1093837015ᴇ−31',mp:'1.67262192369ᴇ−27',
- mn:'1.67492749804ᴇ−27',mu0:'1.25663706212ᴇ−6',eps0:'8.8541878128ᴇ−12',kB:'1.380649ᴇ−23',qe:'1.602176634ᴇ−19',G:'6.6743ᴇ−11',F:'96485.33212'};
+ mn:'1.67492749804ᴇ−27',mmu:'1.883531627ᴇ−28',a0:'5.29177210903ᴇ−11',re:'2.8179403262ᴇ−15',amu:'1.6605390666ᴇ−27',atm:'101325',Cc:'8987551792.3',mu0:'1.25663706212ᴇ−6',eps0:'8.8541878128ᴇ−12',kB:'1.380649ᴇ−23',qe:'1.602176634ᴇ−19',G:'6.6743ᴇ−11',F:'96485.33212'};
 function constVal(k){const c=CONST[k];if(typeof c==='function')return c();evalDec=true;return parseNum(c)}
 function parseNum(s,base,ngt){
  if(base){if(/[.ᴇ−]/.test(s))fail('SYNTAX');try{return Q(BigInt({16:'0x',2:'0b',8:'0o',10:''}[base]+s))}catch(e){fail('SYNTAX')}}
@@ -344,7 +359,7 @@ function tokenize(row){const out=[],its=row.items;
    let base=null;if(j<its.length&&its[j].k==='bsx'){base=its[j].v;j++}out.push({t:'num',s,base});j--;continue}
   if(x.k==='bsx')fail('SYNTAX');out.push({t:x.k,v:x.v,it:x})}
  return out}
-const PRIM=new Set(['num','var','const','(','fn','frac','sqrt','root','epow','tpow','mixed','logb','sum','deriv','integ','neg']);
+const PRIM=new Set(['vec','num','var','const','(','fn','frac','sqrt','root','epow','tpow','mixed','logb','sum','deriv','integ','neg']);
 function evalRow(row,env={}){const p=new Parser(tokenize(row),env);if(p.end())fail('SYNTAX');const v=p.expr();if(!p.end())fail('SYNTAX');return v}
 class Parser{
  constructor(t,env){this.t=t;this.i=0;this.env=env}
@@ -353,7 +368,7 @@ class Parser{
  term(){let v=this.comb();for(;;){const k=this.peek();if(!k)return v;
   if(k.t==='op'&&(k.v==='×'||k.v==='÷')){this.i++;const w=this.comb();v=k.v==='×'?mul(v,w):div(v,w)}
   else if(PRIM.has(k.t)){v=mul(v,this.comb())}else return v}}
- comb(){let v=this.unary();for(;;){const k=this.peek();if(k&&k.t==='inf'){this.i++;const w=this.unary();v=k.v==='nCr'?nCr(v,w):nPr(v,w)}else return v}}
+ comb(){let v=this.unary();for(;;){const k=this.peek();if(k&&k.t==='inf'){this.i++;const w=this.unary();v=k.v==='nCr'?nCr(v,w):k.v==='nPr'?nPr(v,w):polar(v,w)}else return v}}
  unary(){const k=this.peek();if(k&&k.t==='neg'){this.i++;return neg(this.unary())}return this.post()}
  post(){let v=this.primary();for(;;){const k=this.peek();if(!k)return v;
   if(k.t==='post'){this.i++;v=applyPost(k.v,v)}else if(k.t==='pow'){this.i++;v=powV(v,this.ev(k.it.s[0]))}else return v}}
@@ -363,6 +378,7 @@ class Parser{
   case'num':return parseNum(k.s,k.base);
   case'var':if(k.v==='Ans')return state.ans;if(this.env[k.v])return this.env[k.v];return state.vars[k.v]||Q(0);
   case'const':return constVal(k.v);
+  case'vec':{const V=k.v==='Ans'?state.vans:state.vecs[k.v];if(!V)fail('UNDEFINED');return V}
   case'(':{const v=this.expr();if(this.peek()&&this.peek().t===')')this.i++;return v}
   case'fn':{const a=[this.expr()];while(this.peek()&&this.peek().t===','){this.i++;a.push(this.expr())}if(this.peek()&&this.peek().t===')')this.i++;
    const[lo,hi]=ARITY[k.v]||[1,1];if(a.length<lo||a.length>hi)fail('ARGUMENT');return FN[k.v](a)}
@@ -406,6 +422,7 @@ function approxFrac(x){if(!Number.isFinite(x))return null;let h0=1,h1=0,k0=0,k1=
  for(let j=0;j<40;j++){const a=Math.floor(v);[h0,h1]=[a*h0+h1,h0];[k0,k1]=[a*k0+k1,k0];if(k0>1e6)return null;
   if(Math.abs(x-h0/k0)<=1e-11*Math.max(1,Math.abs(x)))return Q(h0,k0);v=1/(v-a);if(!Number.isFinite(v))break}return null}
 function fmtV(v,o={}){
+ if(v.t==='v')return'['+v.e.map(a=>fmtV(a,o)).join('&nbsp;&nbsp;')+']';
  if(v.base){const b=v.base,n=v.n;return(n<0n?'−':'')+babs(n).toString(b).toUpperCase()+({16:'ʰ',2:'ᵇ',8:'ᵒ',10:''}[b])}
  if(v.pol){const r=Math.hypot(v.re,v.im),t=toAng(Math.atan2(v.im,v.re));return fmtReal(r)+'∠'+fmtReal(t)}
  switch(v.t){
@@ -460,11 +477,11 @@ function del(e){const{row,i}=e;
  const flat=p.item.s.flatMap(s=>s.items);p.prow.items.splice(p.pi,1,...flat);e.row=p.prow;e.i=p.pi}
 
 /* ---------- Darstellung des Baums (natürliche Schreibweise) ---------- */
-const FNAME={sin:'sin',cos:'cos',tan:'tan',asin:'sin<sup>-1</sup>',acos:'cos<sup>-1</sup>',atan:'tan<sup>-1</sup>',ln:'ln',log:'log',abs:'abs',round:'round',
+const FNAME={dot:'DotP',cross:'CrossP',norm:'norm',sin:'sin',cos:'cos',tan:'tan',asin:'sin<sup>-1</sup>',acos:'cos<sup>-1</sup>',atan:'tan<sup>-1</sup>',ln:'ln',log:'log',abs:'abs',round:'round',
  iPart:'iPart',fPart:'fPart',int:'int',min:'min',max:'max',gcd:'gcd',lcm:'lcm',remainder:'remainder',randint:'randint',conj:'conj',real:'real',imag:'imag',angle:'angle'};
 const CSYM={'π':'π',e:'<i class="vr">e</i>',i:'<i class="vr">i</i>',rand:'rand',c:'<b class="vr">c</b>',g:'<b class="vr">g</b>',h:'<b class="vr">h</b>',NA:'<b class="vr">N</b><sub>A</sub>',
  Rg:'<b class="vr">R</b>',me:'<b class="vr">m</b><sub>e</sub>',mp:'<b class="vr">m</b><sub>p</sub>',mn:'<b class="vr">m</b><sub>n</sub>',mu0:'<b>μ</b><sub>0</sub>',eps0:'<b>ε</b><sub>0</sub>',
- kB:'<b class="vr">k</b>',qe:'<b class="vr">q</b><sub>e</sub>',G:'<b class="vr">G</b>',F:'<b class="vr">F</b>'};
+ kB:'<b class="vr">k</b>',qe:'<b class="vr">q</b><sub>e</sub>',G:'<b class="vr">G</b>',F:'<b class="vr">F</b>',mmu:'<b class="vr">m</b><sub>μ</sub>',a0:'<b class="vr">a</b><sub>0</sub>',re:'<b class="vr">r</b><sub>e</sub>',amu:'<b class="vr">u</b>',atm:'<b>atm</b>',Cc:'<b class="vr">C</b><sub>c</sub>'};
 const POSTSYM={'²':'<sup>2</sup>','⁻¹':'<sup>-1</sup>'};
 function rRow(row,e,top){const its=row.items,here=e&&e.row===row,cur=`<span class="cur${state.insert?'':' ov'}"></span>`;
  if(!its.length&&!top)return`<span class="ph${here?' act':''}"></span>`;
@@ -479,7 +496,8 @@ function rIt(x,e){const r=t=>rRow(t,e),s=x.s;
  case'fn':return FNAME[x.v]+'(';
  case'var':return x.v==='Ans'?'ans':`<i class="vr">${x.v}</i>`;
  case'const':return CSYM[x.v];
- case'post':return POSTSYM[x.v]||x.v;
+ case'vec':return`[${x.v}]`;
+ case'post':return POSTSYM[x.v]||(CONV[x.v]?'▶'+x.v.split('▶')[1]:x.v);
  case'inf':return`<span class="inf">${x.v}</span>`;
  case'sto':return'<span class="op">→</span>';
  case'bsx':return{16:'ʰ',2:'ᵇ',8:'ᵒ',10:'ᵈ'}[x.v];
@@ -499,7 +517,7 @@ function rIt(x,e){const r=t=>rRow(t,e),s=x.s;
 /* =====================================================================
    3) ZUSTAND & EINGABEVERARBEITUNG (Tastenlogik wie am Gerät)
    ===================================================================== */
-const state={cplx:'REAL',sdMem:{},statvars:null,angle:'DEG',fmt:'NORM',fix:-1,insert:true,second:false,off:false,ct:0,
+const state={vecs:{},vans:null,cplx:'REAL',sdMem:{},statvars:null,angle:'DEG',fmt:'NORM',fix:-1,insert:true,second:false,off:false,ct:0,
  hist:[],sel:-1,vars:{},ans:Q(0),lists:{L1:[],L2:[],L3:[]},setop:null,data:null,
  mode:'home',menu:null,setup:null,tool:null,res:null,err:null};
 const resetVars=()=>{for(const v of'xyztabcd')state.vars[v]=Q(0)};resetVars();
@@ -510,7 +528,7 @@ const home=newEd();let ed=home,lastTap=null;
 function evalTop(root){const its=root.items,si=its.findIndex(x=>x.k==='sto');
  if(si>=0){const t=its[si+1];if(!t||t.k!=='var'||t.v==='Ans'||si+2!==its.length)fail('SYNTAX');const v=evalRow({items:its.slice(0,si)});state.vars[t.v]=v;return v}
  return evalRow(root)}
-function evaluate(root,alt=false){try{evalDec=false;let v=evalTop(root);if(v.t==='c'){if(state.cplx==='REAL')fail('NONREAL ANS');if(state.cplx==='r∠θ')v={...v,pol:true}}state.ans=v;
+function evaluate(root,alt=false){try{evalDec=false;let v=evalTop(root);if(v.t==='v')state.vans=v;if(v.t==='c'){if(state.cplx==='REAL')fail('NONREAL ANS');if(state.cplx==='r∠θ')v={...v,pol:true}}state.ans=v;
   state.hist.push({root:{items:clone(root.items)},v,dec:evalDec,alt,fd:false,mixed:false});if(state.hist.length>40)state.hist.shift();clearEd(home)}catch(e){showErr(e)}}
 function showErr(e){if(!(e instanceof CalcError)){console.error(e);e=new CalcError(e instanceof RangeError?'OVERFLOW':'ERROR')}state.err={msg:e.message,sel:0}}
 function autoAns(x){if(ed===home&&state.mode==='home'&&!home.root.items.length&&state.hist.length&&['op','post','inf','pow','sto'].includes(x.k))ins(it('var','Ans'))}
@@ -530,35 +548,37 @@ function toggleMixed(){const e=lastEntry();if(e)e.mixed=!e.mixed}
 function contrast(d){state.ct=Math.max(-3,Math.min(3,state.ct+d));applyContrast();saveSet()}
 function applyOp(){if(!state.setop||!state.setop.length){showErr(new CalcError('OP NOT DEFINED'));return}
  const base=home.root.items.length?[it('('),...clone(home.root.items),it(')')]:[it('var','Ans')];evaluate({items:[...base,...clone(state.setop)]})}
-function resetAll(){Object.assign(state,{cplx:'REAL',statvars:null,sdMem:{},angle:'DEG',fmt:'NORM',fix:-1,insert:true,ct:0,hist:[],sel:-1,ans:Q(0),setop:null,lists:{L1:[],L2:[],L3:[]}});
+function resetAll(){Object.assign(state,{vecs:{},vans:null,cplx:'REAL',statvars:null,sdMem:{},angle:'DEG',fmt:'NORM',fix:-1,insert:true,ct:0,hist:[],sel:-1,ans:Q(0),setop:null,lists:{L1:[],L2:[],L3:[]}});
  resetVars();clearEd(home);applyContrast();saveSet()}
 function quit(){state.sd=null;state.data=null;state.menu=null;state.setup=null;state.tool=null;state.res=null;state.mode='home';ed=home}
 
 /* ---------- Menüs ---------- */
-function openTabs(tabs,opt={}){const ret=opt.ret||(state.mode==='menu'?state.menu.ret:state.mode);state.menu={tabs,tab:0,sel:0,top:0,ret,noClear:!!opt.noClear};state.mode='menu'}
+function openTabs(tabs,opt={}){const ret=opt.ret||(state.mode==='menu'?state.menu.ret:state.mode);state.menu={tabs,tab:0,sel:0,top:0,ret,noClear:!!opt.noClear,grid:!!opt.grid};state.mode='menu'}
 function openMenu(title,items,opt){openTabs([{t:title,items}],opt)}
 function closeMenu(){state.mode=state.menu.ret;state.menu=null;if(state.mode==='data'&&state.data)ed=state.data.ed;if(state.mode==='home')ed=home}
 function menuKey(id,sec){const m=state.menu,its=m.tabs[m.tab].items,n=its.length;
  if(sec&&id==='mode'){quit();return}
  if(id==='clear'){if(!m.noClear)closeMenu();return}
+ if(m.grid){if(id==='left'||id==='right'){m.sel=Math.max(0,Math.min(n-1,m.sel+(id==='left'?-1:1)));return}if(id==='up'||id==='down'){const ns=m.sel+(id==='up'?-2:2);if(ns>=0&&ns<n)m.sel=ns;return}}
  if((id==='left'||id==='right')&&m.tabs.length>1){m.tab=(m.tab+(id==='left'?-1:1)+m.tabs.length)%m.tabs.length;m.sel=0;m.top=0;return}
  if(id==='up'){m.sel=(m.sel-1+n)%n;return}if(id==='down'){m.sel=(m.sel+1)%n;return}
  let pick=-1;if(id==='enter')pick=m.sel;else if(!sec&&/^\d$/.test(id)){pick=id==='0'?9:+id-1}
  if(pick>=0&&pick<n){const a=its[pick][1];if(!a)return;closeMenu();a()}}
-const mLabel=j=>j<9?String(j+1):j===9?'0':String.fromCharCode(56+j);
+const mLabel=j=>j<9?String(j+1):'';
 const iFn=v=>()=>ins(it('fn',v)),iPost=v=>()=>{const x=it('post',v);autoAns(x);ins(x)},iConst=v=>()=>ins(it('const',v));
 const menuMath=()=>openMenu('MATH',[['∑( ) Summe',insT('sum',3)],['abs(',iFn('abs')],['round(',iFn('round')],['iPart(',iFn('iPart')],['fPart(',iFn('fPart')],['int(',iFn('int')],
  ['min(',iFn('min')],['max(',iFn('max')],['lcm(',iFn('lcm')],['gcd(',iFn('gcd')],['remainder(',iFn('remainder')],['log<sub>□</sub>(',insT('logb',2)],
  ['<i class="vr">x</i><sup>-1</sup>',iPost('⁻¹')],['n/d ◂▸ U n/d',toggleMixed],['∛(',()=>{const x=tpl('root',2);x.s[0].items=[it('c','3')];ins(x,false);ed.row=x.s[1];ed.i=0}]]);
-const menuConst=()=>openMenu('CONSTANTS',[['<i class="vr">c</i> Lichtgeschw.','c'],['<i class="vr">g</i> Fallbeschl.','g'],['<i class="vr">h</i> Planck','h'],['<i class="vr">N</i><sub>A</sub> Avogadro','NA'],
- ['<i class="vr">R</i> Gaskonst.','Rg'],['<i class="vr">m</i><sub>e</sub> Elektron','me'],['<i class="vr">m</i><sub>p</sub> Proton','mp'],['<i class="vr">m</i><sub>n</sub> Neutron','mn'],
- ['μ<sub>0</sub>','mu0'],['ε<sub>0</sub>','eps0'],['<i class="vr">k</i> Boltzmann','kB'],['<i class="vr">q</i><sub>e</sub> Elem.ladung','qe'],['<i class="vr">G</i> Gravitation','G'],['<i class="vr">F</i> Faraday','F']].map(([l,k])=>[l,iConst(k)]));
-const menuConvert=()=>openMenu('CONVERT',[['in ▶ cm','▶cm'],['cm ▶ in','▶in'],['ft ▶ m','▶m'],['m ▶ ft','▶ft'],['mi ▶ km','▶km'],['km ▶ mi','▶mi'],
- ['lb ▶ kg','▶kg'],['kg ▶ lb','▶lb'],['gal ▶ L','▶L'],['L ▶ gal','▶gal'],['°F ▶ °C','▶°C'],['°C ▶ °F','▶°F']].map(([l,k])=>[l,iPost(k)]));
+const CLIST=[['c','<i>c</i>','Speed Light','m/s'],['g','<i>g</i>','GravityAccel','m/s²'],['h','<i>h</i>','Planck Const','J s'],['NA','NA','AvogadroNum','molcules/mol'],
+ ['Rg','R','IdealGasCnst','J/mol/K'],['me','me','ElectrnMass','kg'],['mp','mp','ProtonMass','kg'],['mn','mn','NeutronMass','kg'],['mmu','mμ','MuonMass','kg'],
+ ['G','G','UnvrslGravty','m³/kg/s²'],['F','F','FaradayConst','Coulombs/mol'],['a0','a<sub>0</sub>','Bohr Radius','m'],['re','re','ElectronRad','m'],['kB','k','Boltzmann','J/K'],
+ ['qe','e','ElectronChrg','Coulombs'],['amu','u','AtomicMassU','kg'],['atm','atm','StdAtmsphr','Pa'],['eps0','ε<sub>0</sub>','PrmttvtyVac','F/m'],['mu0','μ<sub>0</sub>','PrmbltyVac','N/A²'],['Cc','Cc','CoulombCnst','N m²/C²']];
+const menuConst=()=>openTabs([{t:'NAMES',items:CLIST.map(([k,sy,n])=>[`${sy} ${n}`,iConst(k)])},{t:'UNITS',items:CLIST.map(([k,sy,,u])=>[`${sy} ${u}`,iConst(k)])}]);
+const menuConvert=()=>openMenu('CONVERSIONS',CPAIRS.map(([t,ps])=>[t,()=>openTabs([{t,items:ps.flatMap(([a,b])=>[[`${a}▶${b}`,iPost(a+'▶'+b)],[`${b}▶${a}`,iPost(b+'▶'+a)]])}],{noClear:true,grid:true})]));
 const menuBase=()=>openMenu('BASE N',[['▶Dec',iPost('▶Dec')],['▶Hex',iPost('▶Hex')],['▶Bin',iPost('▶Bin')],['▶Oct',iPost('▶Oct')],
  ['ʰ Hex-Eingabe',()=>ins(it('bsx',16))],['ᵇ Bin-Eingabe',()=>ins(it('bsx',2))],['ᵒ Oct-Eingabe',()=>ins(it('bsx',8))],['ᵈ Dec-Eingabe',()=>ins(it('bsx',10))]]);
-const menuComplex=()=>openMenu('COMPLEX',[['<i class="vr">i</i>',iConst('i')],['conj(',iFn('conj')],['real(',iFn('real')],['imag(',iFn('imag')],['abs(',iFn('abs')],['angle(',iFn('angle')],
- ['▶r∠θ',iPost('▶r∠θ')],['▶a+b<i class="vr">i</i>',iPost('▶a+bi')]]);
+const menuComplex=()=>openMenu('COMPLEX',[['∠',()=>{const x=it('inf','∠');autoAns(x);ins(x)}],['polar angle',iFn('angle')],['magnitude',iFn('abs')],['▶r∠θ',iPost('▶r∠θ')],['▶a+b<i>i</i>',iPost('▶a+bi')],
+ ['conjugate',iFn('conj')],['real',iFn('real')],['imag',iFn('imag')]]);
 const menuRandom=()=>openMenu('RANDOM',[['rand',iConst('rand')],['randint(',iFn('randint')]]);
 const menuRecall=()=>openMenu('RECALL VAR',[...'xyztabcd'].map(v=>[`<i class="vr">${v}</i> = ${safe(()=>fmtV(state.vars[v],{}))}`,()=>ins(it('var',v))]).concat([[`ans = ${safe(()=>fmtV(state.ans,{}))}`,()=>ins(it('var','Ans'))]]));
 const menuClearVar=()=>openMenu('CLEAR VAR?',[['No',()=>{}],['Yes',resetVars]]);
@@ -747,12 +767,12 @@ const matTool=n=>()=>{const f=[];for(let r=1;r<=n;r++)for(let c=1;c<=n;c++)f.pus
  openTool(`MATRIX [A] ${n}×${n}`,f,v=>{const M=[];for(let r=0;r<n;r++)M.push(v.slice(r*n,r*n+n));const I=minv(M);
   openRes(`[A] ${n}×${n}`,[L('[A]=',matHtml(M)),L('det([A])=',fmtV(det(M),{})),L('[A]<sup>T</sup>=',matHtml(M[0].map((_,c)=>M.map(r=>r[c])))),L('[A]<sup>-1</sup>=',I?matHtml(I):'SINGULAR')])})};
 const menuMatrix=()=>openMenu('MATRIX',[['[A] 2×2: det, ᵀ, ⁻¹',matTool(2)],['[A] 3×3: det, ᵀ, ⁻¹',matTool(3)]]);
-const vecTool=n=>()=>{const f=[];for(const u of'uv')for(let k=1;k<=n;k++)f.push(fld(`${u}<sub>${k}</sub>=`,(u==='u'?k===1:k===2)?'1':'0'));
- openTool(`VECTOR ${n}D`,f,v=>{const u=v.slice(0,n),w=v.slice(n);const dot=u.reduce((s,x,j)=>add(s,mul(x,w[j])),Q(0));const nu=sqrtV(u.reduce((s,x)=>add(s,mul(x,x)),Q(0))),nv=sqrtV(w.reduce((s,x)=>add(s,mul(x,x)),Q(0)));
-  const ls=[L('<b>u</b>·<b>v</b>=',fmtV(dot,{})),L('|<b>u</b>|=',fmtV(nu,{})),L('|<b>v</b>|=',fmtV(nv,{})),L('∠(<b>u</b>,<b>v</b>)=',safe(()=>fmtV(atrig('acos',div(dot,mul(nu,nv))),{})))];
-  if(n===3){const cr=[sub(mul(u[1],w[2]),mul(u[2],w[1])),sub(mul(u[2],w[0]),mul(u[0],w[2])),sub(mul(u[0],w[1]),mul(u[1],w[0]))];ls.splice(1,0,L('<b>u</b>×<b>v</b>=',matHtml([cr])))}
-  openRes(`VECTOR ${n}D`,ls)})};
-const menuVector=()=>openMenu('VECTOR',[['2D: u·v, |u|, ∠',vecTool(2)],['3D: u·v, u×v, |u|, ∠',vecTool(3)]]);
+const VN=['u','v','w'];
+function vecEdit(nm){const V=state.vecs[nm],e=V?V.e:[];const init=k=>e[k]?valItems(e[k]):[it('c','0')];
+ openTool(`VECTOR [${nm}]`,[fld('DIM=',String(V?e.length:3)),{l:'e1=',init:init(0)},{l:'e2=',init:init(1)},{l:'e3=',init:init(2)}],v=>{const d=nI(v[0]);if(d!==2&&d!==3)fail('DIM MISMATCH');state.vecs[nm]={t:'v',e:v.slice(1,1+d)};closeTool()})}
+const menuVector=()=>openTabs([{t:'NAMES',items:[...VN.map(n=>[`[${n}]`,()=>ins(it('vec',n))]),['[Ans]',()=>ins(it('vec','Ans'))]]},
+ {t:'MATH',items:[['DotProduct',iFn('dot')],['CrossProduct',iFn('cross')],['norm magnitude',iFn('norm')]]},
+ {t:'EDIT',items:VN.map(n=>[`[${n}]`,()=>vecEdit(n)])}]);
 const toolSetOp=()=>openTool('SET OP  (z. B. ×2+1)',[{l:'op:',init:state.setop||[]}],v=>{state.setop=clone(v[0].items);closeTool()},{raw:true});
 
 /* ---------- Tastenbelegung: [Primärfunktion, Zweitfunktion] ---------- */
@@ -903,6 +923,11 @@ function render(){renderStatus();lcd.classList.toggle('off',state.off);if(state.
  case'home':o=state.hist.map((e,j)=>`<div class="e${j===state.sel?' sel':''}"><div class="x">${rRow(e.root,null,true)}</div><div class="v">${safe(()=>fmtEntry(e))}</div></div>`).join('')+
   `<div class="e in"><div class="x">${rRow(home.root,home,true)}</div></div>`;scr.innerHTML=o;
   if(state.sel>=0)scrollToEl(scr.children[state.sel]);else scr.scrollTop=scr.scrollHeight;return;
+ case'menu':if(state.menu.grid){const m=state.menu,its=m.tabs[0].items,fz=fit(19,5.6),V=Math.max(2,Math.floor(scr.clientHeight/(MZ*1.3)-1.4)),rows=Math.ceil(its.length/2),r=m.sel>>1;if(r<m.top)m.top=r;if(r>=m.top+V)m.top=r-V+1;
+  o=`<div class="mz" ${fz}><div class="mt">${m.tabs[0].t}</div>`;
+  for(let k=m.top;k<Math.min(rows,m.top+V);k++){const ar=(k===m.top&&m.top>0)?'↑':(k===m.top+V-1&&k<rows-1)?'↓':'';
+   o+=`<div class="gr">${[0,1].map(c=>{const j=k*2+c;return j<its.length?`<span class="gi${j===m.sel?' on':''}">${its[j][0]}</span>`:'<span></span>'}).join('')}<span class="ga">${ar}</span></div>`}
+  scr.innerHTML=o+'</div>';scr.scrollTop=0;return}
  case'menu':{const m=state.menu,its=m.tabs[m.tab].items,fz=fit(17,4),V=visRows();if(m.sel<m.top)m.top=m.sel;if(m.sel>=m.top+V)m.top=m.sel-V+1;
   o=`<div class="mz" ${fz}><div class="tabs">${m.tabs.map((t,j)=>`<span class="tab${j===m.tab?' on':''}">${t.t}</span>`).join(' ')}</div>`;
   for(let j=m.top;j<Math.min(its.length,m.top+V);j++){const sep=(j===m.top&&m.top>0)?'↑':(j===m.top+V-1&&j<its.length-1)?'↓':':';
