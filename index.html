@@ -56,11 +56,11 @@ body{position:fixed;inset:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-se
 #stat .s1{left:2.8%}#stat .s2{left:50%;transform:translateX(-50%)}#stat .s3{right:3%;letter-spacing:-.05em;font-size:.72em}
 #scr{position:absolute;left:3%;right:3.2%;top:.78em;bottom:.15em;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;line-height:1.28;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 #scr::-webkit-scrollbar{display:none}
-.e{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;padding:.06em .1em;border-radius:2px}
+.e{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;padding:0 .1em;line-height:var(--L,1.28em);min-height:var(--L,1.3em);border-radius:2px}
 .e .x{flex:1 1 auto;padding-right:.4em}
-.e .v{margin-left:auto;text-align:right;white-space:nowrap;font-size:1.06em}
+.e .v{margin-left:auto;text-align:right;white-space:nowrap}
 .e.sel{background:var(--ink);color:var(--lcd1)}
-.e.in{min-height:1.3em}
+.e.in{min-height:var(--L,1.3em)}
 .row{white-space:nowrap}
 .x>.row,.fl>.row{white-space:normal;word-break:break-all}
 .vr{font-family:"Times New Roman",Georgia,serif;font-style:italic;font-size:1.12em;line-height:1}
@@ -1004,13 +1004,14 @@ function layout(){const cs=getComputedStyle(app),pl=parseFloat(cs.paddingLeft),p
  // Claude-iOS-Viewer meldet mehr Höhe als sichtbar ist. Sichtbaren Bereich per IntersectionObserver messen;
  // nur wenn das nicht greift, Höhe im Hochformat an der Breite deckeln (max. 1,8 × Breite)
  app.style.bottom='';app.style.height='';app.style.top='';
- if(vis&&vis.h<innerHeight-4&&vis.h>200){app.style.top=vis.t+'px';app.style.bottom='auto';app.style.height=vis.h+'px'}
- else{const w0=app.clientWidth-pl-pr,h0=app.clientHeight-pt-pb;if(window.self!==window.top&&w0<700&&h0>w0*1.96){app.style.bottom='auto';app.style.height=(w0*1.96+pt+pb)+'px'}}
+ const inFrame=window.self!==window.top;
+ if(inFrame&&vis&&vis.h<innerHeight-4&&vis.h>200){app.style.top=vis.t+'px';app.style.bottom='auto';app.style.height=vis.h+'px'}
+ else{const w0=app.clientWidth-pl-pr,h0=app.clientHeight-pt-pb;if(inFrame&&w0<700&&h0>w0*1.96){app.style.bottom='auto';app.style.height=(w0*1.96+pt+pb)+'px'}}
  const W=app.clientWidth-pl-pr,H=app.clientHeight-pt-pb,land=W>H*1.05;app.classList.toggle('land',land);
  const m=Math.round(Math.max(6,Math.min(W,H)*.022)),dw=document.getElementById('dwrap'),pw=document.getElementById('pwrap');let pW,pH;
  if(!land){pW=W-2*m;pH=pW/AR;const minD=Math.max(150,H*.21);
   if(H-pH-3*m<minD){pH=H-minD-3*m;pW=Math.min(W-2*m,pH*AR*1.1)}
-  else{const spare=H-pH-3*m-H*.3;if(spare>0)pH=Math.min(pH*1.1,pH+spare)}
+  else{const spare=H-pH-3*m-H*.3;if(spare>0)pH=Math.min(pH*1.22,pH+spare)}
   dw.style.cssText=`padding:${(pt?Math.max(4,m*.6):m)+12}px ${m}px ${m}px;width:100%;height:auto`;pw.style.cssText=`padding:0 ${m}px ${pb?Math.max(2,m*.4):m}px`}
  else{pH=H-2*m;pW=Math.min(pH*AR*1.25,W*.56);dw.style.cssText=`padding:${m}px;width:auto;height:100%`;pw.style.cssText=`padding:${m}px ${m}px ${m}px 0;align-items:center`}
  pad.style.width=Math.floor(pW)+'px';pad.style.height=Math.floor(pH)+'px';
@@ -1027,6 +1028,7 @@ let blinkT=null;function blinkReset(){lcd.classList.remove('blk');clearInterval(
 applyContrast();layout();blinkReset();
 window.__calc={press,state,evalStr:null};
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+{const setL=()=>{const h=scr.clientHeight;if(h)scr.style.setProperty('--L',(h/4)+'px')};setL();addEventListener('resize',()=>{setL();render()});if(window.ResizeObserver)new ResizeObserver(setL).observe(scr)}
 }
 </script>
 </body>
