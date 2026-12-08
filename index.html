@@ -124,7 +124,7 @@ body{position:fixed;inset:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-se
 .rl>span:last-child{text-align:right}
 .tb{display:grid;grid-template-columns:1fr 1fr;text-align:right}
 .tb>span{padding:0 .3em;border-bottom:.04em solid rgba(0,0,0,.25)}
-.tb>span:nth-child(odd){border-right:.06em solid currentColor}
+.tb>span{border-right:.06em solid currentColor}.tb>span.lc{border-right:0}
 .tb>.th{font-weight:700;border-bottom:.07em solid currentColor}
 .hint{display:block;margin-top:.7em;white-space:nowrap;line-height:1.2}
 .nt .fl{border-left:0;padding-left:0}
@@ -337,6 +337,7 @@ function rowEch(m,red){mchk(m);const A=m.r.map(r=>r.slice()),R=A.length,Cn=A[0].
  return M_(A)}
 const vchk=(a,b)=>{if(a.t!=='v'||(b&&(b.t!=='v'||a.e.length!==b.e.length)))fail('DIM MISMATCH')};
 const FN={
+ f:a=>{if(!state.fx||!state.fx.length)fail('UNDEFINED');return evalRow({items:state.fx},{x:a[0]})},g:a=>{if(!state.gx||!state.gx.length)fail('UNDEFINED');return evalRow({items:state.gx},{x:a[0]})},
  det:a=>{mchk(a[0]);if(a[0].r.length!==a[0].r[0].length)fail('DIM MISMATCH');return det(a[0].r)},ref:a=>rowEch(a[0],false),rref:a=>rowEch(a[0],true),
  dot:a=>{vchk(a[0],a[1]);return a[0].e.reduce((s,x,j)=>add(s,mul(x,a[1].e[j])),Q(0))},
  cross:a=>{vchk(a[0],a[1]);const u=a[0].e.length===2?[...a[0].e,Q(0)]:a[0].e,v=a[1].e.length===2?[...a[1].e,Q(0)]:a[1].e;return{t:'v',e:[sub(mul(u[1],v[2]),mul(u[2],v[1])),sub(mul(u[2],v[0]),mul(u[0],v[2])),sub(mul(u[0],v[1]),mul(u[1],v[0]))]}},
@@ -516,7 +517,7 @@ function del(e){const{row,i}=e;
  const flat=p.item.s.flatMap(s=>s.items);p.prow.items.splice(p.pi,1,...flat);e.row=p.prow;e.i=p.pi}
 
 /* ---------- Darstellung des Baums (natürliche Schreibweise) ---------- */
-const FNAME={sinh:'sinh',cosh:'cosh',tanh:'tanh',asinh:'sinh<sup>-1</sup>',acosh:'cosh<sup>-1</sup>',atanh:'tanh<sup>-1</sup>',det:'det',ref:'ref',rref:'rref',dot:'DotP',cross:'CrossP',norm:'norm',sin:'sin',cos:'cos',tan:'tan',asin:'sin<sup>-1</sup>',acos:'cos<sup>-1</sup>',atan:'tan<sup>-1</sup>',ln:'ln',log:'log',abs:'abs',round:'round',
+const FNAME={f:'f',g:'g',sinh:'sinh',cosh:'cosh',tanh:'tanh',asinh:'sinh<sup>-1</sup>',acosh:'cosh<sup>-1</sup>',atanh:'tanh<sup>-1</sup>',det:'det',ref:'ref',rref:'rref',dot:'DotP',cross:'CrossP',norm:'norm',sin:'sin',cos:'cos',tan:'tan',asin:'sin<sup>-1</sup>',acos:'cos<sup>-1</sup>',atan:'tan<sup>-1</sup>',ln:'ln',log:'log',abs:'abs',round:'round',
  iPart:'iPart',fPart:'fPart',int:'int',min:'min',max:'max',gcd:'gcd',lcm:'lcm',remainder:'remainder',randint:'randint',conj:'conj',real:'real',imag:'imag',angle:'angle'};
 const CSYM={'π':'π',e:'<i class="vr">e</i>',i:'<i class="vr">i</i>',rand:'rand',c:'<b class="vr">c</b>',g:'<b class="vr">g</b>',h:'<b class="vr">h</b>',NA:'<b class="vr">N</b><sub>A</sub>',
  Rg:'<b class="vr">R</b>',me:'<b class="vr">m</b><sub>e</sub>',mp:'<b class="vr">m</b><sub>p</sub>',mn:'<b class="vr">m</b><sub>n</sub>',mu0:'<b>μ</b><sub>0</sub>',eps0:'<b>ε</b><sub>0</sub>',
@@ -769,9 +770,14 @@ const menuStat=()=>openTabs([
  ['Poissonpdf',()=>openTool('Poissonpdf',[fld('μ=','1'),fld('x=','0')],v=>{const m=nN(v[0]),k=nI(v[1]);one('Poissonpdf',Math.exp(-m+k*Math.log(m)-lnFact(k)))})],
  ['Poissoncdf',()=>openTool('Poissoncdf',[fld('μ=','1'),fld('x=','0')],v=>{const m=nN(v[0]);let s=0;for(let k=0;k<=nI(v[1]);k++)s+=Math.exp(-m+k*Math.log(m)-lnFact(k));one('Poissoncdf',Math.min(1,s))})]]}],{noClear:true});
 // Tabelle & Ausdrucksauswertung
-const toolTable=()=>openTool('TABLE  f(x)',[{l:'f(<i class="vr">x</i>)=',init:homeInit()},fld('Start=','0'),fld('Step=','1')],(v)=>{
- const f=v[0],x0=v[1],st=v[2];if(!f.items.length)fail('SYNTAX');
- openRes('TABLE',[],{gen:j=>{const x=add(x0,mul(Q(j),st));return[fmtV(x,{}),safe(()=>fmtV(evalRow(f,{x}),{}))]}})},{raw:[0]});
+const FX=['f','g'];
+function editFunc(){const ph='Enter function<br>in <i class="vr">x</i>.';
+ openTool('FUNC',[{l:'f(<i class="vr">x</i>)=',init:clone(state.fx||[]),ph},{l:'g(<i class="vr">x</i>)=',init:clone(state.gx||[]),ph},fld('Start=','0'),fld('Step=','1')],v=>{
+  state.fx=clone(v[0].items);state.gx=clone(v[1].items);if(!state.fx.length&&!state.gx.length){closeTool();return}
+  const x0=v[2],st=v[3],cols=['<i class="vr">x</i>'];if(state.fx.length)cols.push('f(<i class="vr">x</i>)');if(state.gx.length)cols.push('g(<i class="vr">x</i>)');
+  openRes('TABLE',[],{cols,gen:j=>{const x=add(x0,mul(Q(j),st)),o=[fmtV(x,{})];if(state.fx.length)o.push(safe(()=>fmtV(evalRow({items:state.fx},{x}),{})));if(state.gx.length)o.push(safe(()=>fmtV(evalRow({items:state.gx},{x}),{})));return o}})},
+  {raw:[0,1],noTitle:true,noClear:true})}
+const toolTable=()=>openMenu('FUNCTION TABLE',[['Add/Edit Func',editFunc],['f(',()=>ins(it('fn','f'))],['g(',()=>ins(it('fn','g'))]]);
 const toolExprEval=()=>openTool('EXPR-EVAL',[{l:'Expr=',init:[],ph:'Enter Expression'},fld('<i class="vr">x</i>=','0')],v=>{const x=v[1];evalDec=false;const r=evalRow(v[0],{x});
  openRes('EXPR-EVAL',[`<div>${rRow(v[0],null,true)}</div>`,L('<i class="vr">x</i>=',fmtV(x,{})),L('=',fmtV(r,{dec:evalDec}))])},{raw:[0],noTitle:true,emptyQuit:true});
 // Gleichungslöser
@@ -1020,7 +1026,7 @@ function render(){renderStatus();scr.classList.remove('nt');lcd.classList.toggle
    o+=`<span class="dc${cur?' on':''}">${v?safe(()=>fmtD(v)):r===L_.length?'<i class="dash"></i>':''}</span>`}
   o+=`</div><div class="dl">${LN[d.c]}(${d.r+1})=${rRow(d.ed.root,d.ed,true)}</div>`;scr.innerHTML=o;scr.scrollTop=0;return}
  case'res':{const r=state.res;o=`<div class="mt">${r.title}</div>`;
-  if(r.gen){o+=`<div class="tb"><span class="th"><i class="vr">x</i></span><span class="th">f(<i class="vr">x</i>)</span>`;for(let j=r.top;j<r.top+12;j++){const[a,b]=r.gen(j);o+=`<span>${a}</span><span>${b}</span>`}o+='</div>'}
+  if(r.gen){const cols=r.cols||['<i class="vr">x</i>','f(<i class="vr">x</i>)'];o+=`<div class="tb" style="grid-template-columns:repeat(${cols.length},1fr)">${cols.map((c,k)=>`<span class="th${k===cols.length-1?' lc':''}">${c}</span>`).join('')}`;for(let j=r.top;j<r.top+12;j++){const g=r.gen(j);o+=g.map((c,k)=>`<span${k===g.length-1?' class="lc"':''}>${c}</span>`).join('')}o+='</div>'}
   else o+=r.lines.slice(r.top).join('');scr.innerHTML=o;scr.scrollTop=0;return}}}
 
 /* ---------- Layout: iPhone-Vollbild, Hoch- und Querformat ---------- */
