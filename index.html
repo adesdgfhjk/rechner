@@ -535,12 +535,12 @@ function resetAll(){Object.assign(state,{cplx:'REAL',statvars:null,sdMem:{},angl
 function quit(){state.sd=null;state.data=null;state.menu=null;state.setup=null;state.tool=null;state.res=null;state.mode='home';ed=home}
 
 /* ---------- Menüs ---------- */
-function openTabs(tabs,opt={}){const ret=opt.ret||(state.mode==='menu'?state.menu.ret:state.mode);state.menu={tabs,tab:0,sel:0,top:0,ret};state.mode='menu'}
+function openTabs(tabs,opt={}){const ret=opt.ret||(state.mode==='menu'?state.menu.ret:state.mode);state.menu={tabs,tab:0,sel:0,top:0,ret,noClear:!!opt.noClear};state.mode='menu'}
 function openMenu(title,items,opt){openTabs([{t:title,items}],opt)}
 function closeMenu(){state.mode=state.menu.ret;state.menu=null;if(state.mode==='data'&&state.data)ed=state.data.ed;if(state.mode==='home')ed=home}
 function menuKey(id,sec){const m=state.menu,its=m.tabs[m.tab].items,n=its.length;
  if(sec&&id==='mode'){quit();return}
- if(id==='clear')return;
+ if(id==='clear'){if(!m.noClear)closeMenu();return}
  if((id==='left'||id==='right')&&m.tabs.length>1){m.tab=(m.tab+(id==='left'?-1:1)+m.tabs.length)%m.tabs.length;m.sel=0;m.top=0;return}
  if(id==='up'){m.sel=(m.sel-1+n)%n;return}if(id==='down'){m.sel=(m.sel+1)%n;return}
  let pick=-1;if(id==='enter')pick=m.sel;else if(!sec&&/^\d$/.test(id)){pick=id==='0'?9:+id-1}
@@ -587,11 +587,12 @@ function sdKey(id,sec){const d=state.sd,n=d.rows.length;
  if(id==='enter'){if(d.r<n){d.rows[d.r].v=d.c;d.r++;if(d.r<n)d.c=d.rows[d.r].v;return}state.sdMem[d.title]=d.rows.map(r=>r.v);const vals=d.rows.map(r=>r.o[r.v]);state.sd=null;state.mode='home';d.done(vals)}}
 /* ---------- Eingabemasken (Werkzeuge) & Ergebnisseiten ---------- */
 const nItems=s=>[...s].map(ch=>ch==='-'?it('neg'):it('c',ch));
-function openTool(title,fields,done,opt={}){state.tool={title,fields:fields.map(f=>{const e=newEd(clone(f.init||[]));e.fresh=e.root.items.length>0;return{l:f.l,ed:e}}),idx:0,done,opt};state.mode='tool';ed=state.tool.fields[0].ed}
+const NOCLR=/^(Normal|invNormal|Binomial|Poisson|EXPR-EVAL|NUM-SOLV|SET OP)/;
+function openTool(title,fields,done,opt={}){if(NOCLR.test(title))opt={...opt,noClear:true};state.tool={title,fields:fields.map(f=>{const e=newEd(clone(f.init||[]));e.fresh=e.root.items.length>0;return{l:f.l,ed:e}}),idx:0,done,opt};state.mode='tool';ed=state.tool.fields[0].ed}
 function closeTool(){state.tool=null;state.mode='home';ed=home}
 function toolKey(id,sec){const T=state.tool;
  if(sec&&id==='mode'){closeTool();return true}
- if(id==='clear'){if(ed.root.items.length)clearEd(ed);else closeTool();return true}
+ if(id==='clear'){if(ed.root.items.length)clearEd(ed);else if(!T.opt.noClear)closeTool();return true}
  if(id==='up'||id==='down'){if(vert(ed,id))return true;T.idx=(T.idx+(id==='up'?-1:1)+T.fields.length)%T.fields.length;ed=T.fields[T.idx].ed;return true}
  if(id==='enter'){if(T.idx<T.fields.length-1){T.idx++;ed=T.fields[T.idx].ed;return true}
   try{evalDec=false;const vals=T.fields.map((f,j)=>(T.opt.raw===true||(T.opt.raw&&T.opt.raw.includes(j)))?f.ed.root:evalRow(f.ed.root));const dec=evalDec;T.done(vals,dec)}catch(e){showErr(e)}return true}
@@ -599,7 +600,7 @@ function toolKey(id,sec){const T=state.tool;
 function openRes(title,lines,opt={}){state.tool=null;ed=home;state.res={title,lines,top:0,...opt};state.mode='res'}
 function resKey(id,sec){const r=state.res;
  if(id==='up')r.top=Math.max(0,r.top-1);else if(id==='down')r.top=r.gen?r.top+1:Math.min(Math.max(0,r.lines.length-1),r.top+1);
- else if(id==='clear'||id==='enter'||(sec&&id==='mode')){state.res=null;state.mode='home'}}
+ else if((id==='clear'&&!r.noClear)||id==='enter'||(sec&&id==='mode')){state.res=null;state.mode='home'}}
 const L=(l,v)=>`<div class="rl"><span>${l}</span><span>${v}</span></div>`;
 const homeInit=()=>clone(home.root.items);
 const fld=(l,s='')=>({l,init:nItems(s)});
@@ -625,7 +626,7 @@ function getF(nm,n){if(nm==='ONE')return Array(n).fill(1);const F=state.lists[nm
  return F.map(v=>{const k=num(v);if(!(k>=0)||!Number.isInteger(k))fail('STAT');return k})}
 function expand(L_,F){const E=[];L_.forEach((v,j)=>{for(let k=0;k<F[j];k++){E.push(v);if(E.length>100000)fail('STAT')}});if(!E.length)fail('STAT');return E}
 const pasteV=v=>()=>{state.mode='home';ed=home;ins(valItems(v))};
-function showStats(title,rows){const items=rows.map(([l,v])=>[`${l}=${v==null?'—':safe(()=>fmtD(v))}`,v==null?null:pasteV(v)]);state.statvars={title,items};openMenu(title,items,{ret:'home'})}
+function showStats(title,rows){const items=rows.map(([l,v])=>[`${l}=${v==null?'—':safe(()=>fmtD(v))}`,v==null?null:pasteV(v)]);state.statvars={title,items};openMenu(title,items,{ret:'home',noClear:true})}
 function sums(E){let s=Q(0),s2=Q(0);for(const v of E){s=add(s,v);s2=add(s2,mul(v,v))}return[s,s2]}
 function sdev(s,s2,n,k){const ss=sub(s2,div(mul(s,s),Q(n)));return n-k>0?sqrtV(div(ss,Q(n-k))):null}
 function quart(E){const srt=[...E].sort((a,b)=>num(a)-num(b)),h=srt.length>>1,lo=srt.slice(0,h),hi=srt.slice(srt.length%2?h+1:h);
@@ -675,9 +676,9 @@ function invN(p){if(p<=0||p>=1)fail('DOMAIN');const a=[-39.6968302866538,220.946
  for(let k=0;k<3;k++)x-=(ncdf(x)-p)/npdf(x);return x}
 function lnFact(n){let s=0;for(let k=2;k<=n;k++)s+=Math.log(k);return s}
 function binpdf(n,p,k){if(k<0||k>n)return 0;if(p===0)return k===0?1:0;if(p===1)return k===n?1:0;return Math.exp(lnFact(n)-lnFact(k)-lnFact(n-k)+k*Math.log(p)+(n-k)*Math.log(1-p))}
-const one=(t,v)=>openRes(t,[L('',fmtReal(clean(v)))]);
+const one=(t,v)=>openRes(t,[L('',fmtReal(clean(v)))],{noClear:true});
 const nN=v=>num(v),nI=v=>Number(needInt(v,0));
-const statVars=()=>{if(state.statvars&&LO.some(k=>state.lists[k].length))openMenu(state.statvars.title,state.statvars.items,{ret:'home'});else{state.statRet=true;state.notice='<div style="text-align:center;margin-top:.4em">Calculate<br>1-Var,2-Var Stat<br>or a regression.</div>'}};
+const statVars=()=>{if(state.statvars&&LO.some(k=>state.lists[k].length))openMenu(state.statvars.title,state.statvars.items,{ret:'home',noClear:true});else{state.statRet=true;state.notice='<div style="text-align:center;margin-top:.4em">Calculate<br>1-Var,2-Var Stat<br>or a regression.</div>'}};
 const menuStat=()=>openTabs([
  {t:'STAT-REG',items:[['StatVars',statVars],['1-VAR STATS',dlg1],['2-VAR STATS',dlg2('2-VAR STATS',stats2)],
   ...Object.keys(REGS).map(k=>[k.replace('^b','^b'),dlg2(k,(a,b,c)=>regress(k,a,b,c))])]},
@@ -688,7 +689,7 @@ const menuStat=()=>openTabs([
  ['Binomialpdf',()=>openTool('Binomialpdf',[fld('n=','10'),fld('p=','0.5'),fld('x=','5')],v=>one('Binomialpdf',binpdf(nI(v[0]),nN(v[1]),nI(v[2]))))],
  ['Binomialcdf',()=>openTool('Binomialcdf',[fld('n=','10'),fld('p=','0.5'),fld('x=','5')],v=>{let s=0;for(let k=0;k<=nI(v[2]);k++)s+=binpdf(nI(v[0]),nN(v[1]),k);one('Binomialcdf',Math.min(1,s))})],
  ['Poissonpdf',()=>openTool('Poissonpdf',[fld('μ=','1'),fld('x=','0')],v=>{const m=nN(v[0]),k=nI(v[1]);one('Poissonpdf',Math.exp(-m+k*Math.log(m)-lnFact(k)))})],
- ['Poissoncdf',()=>openTool('Poissoncdf',[fld('μ=','1'),fld('x=','0')],v=>{const m=nN(v[0]);let s=0;for(let k=0;k<=nI(v[1]);k++)s+=Math.exp(-m+k*Math.log(m)-lnFact(k));one('Poissoncdf',Math.min(1,s))})]]}]);
+ ['Poissoncdf',()=>openTool('Poissoncdf',[fld('μ=','1'),fld('x=','0')],v=>{const m=nN(v[0]);let s=0;for(let k=0;k<=nI(v[1]);k++)s+=Math.exp(-m+k*Math.log(m)-lnFact(k));one('Poissoncdf',Math.min(1,s))})]]}],{noClear:true});
 // Tabelle & Ausdrucksauswertung
 const toolTable=()=>openTool('TABLE  f(x)',[{l:'f(<i class="vr">x</i>)=',init:homeInit()},fld('Start=','0'),fld('Step=','1')],(v)=>{
  const f=v[0],x0=v[1],st=v[2];if(!f.items.length)fail('SYNTAX');
