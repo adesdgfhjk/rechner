@@ -153,17 +153,20 @@ sup{font-size:.68em;line-height:0}
 .k.sm{font-size:4.5cqw;font-weight:600}
 .k i{font-family:"Times New Roman",Georgia,serif;font-style:italic;font-weight:700}
 .k sup{font-size:.6em;line-height:0;vertical-align:.7em;margin-left:.04em}
-.bx{display:inline-block;width:.42em;height:.5em;border:.07em solid currentColor;vertical-align:middle;font-style:normal}
+.k sup .bx{width:.7em;height:.7em;border-width:.14em;vertical-align:baseline;margin-left:.04em}
+.bx{display:inline-block;width:.36em;height:.36em;border:.085em solid currentColor;box-sizing:border-box;border-radius:.03em;vertical-align:middle;font-style:normal}
 .stk{display:inline-flex;flex-direction:column;align-items:flex-start;line-height:.95;font-size:.7em;vertical-align:middle;margin-left:.1em}
 .stk.c{align-items:center}
 .stk.fr>*:first-child{border-bottom:.08em solid currentColor;padding-bottom:.08em;margin-bottom:.08em}
-.trig{display:inline-flex;flex-direction:column;align-items:center;line-height:.98;font-size:.98em}
+.trig{display:inline-flex;flex-direction:column;align-items:flex-start;line-height:.98;font-size:.98em}
 .trig sup{vertical-align:.45em}
 .lb2{position:absolute;transform:translate(-50%,-50%);color:#8f98aa;font-size:3.25cqw;font-weight:600;white-space:nowrap;pointer-events:none;letter-spacing:-.01em;line-height:1}
 .lb2 i{font-family:"Times New Roman",Georgia,serif;font-style:italic}
 .lb2 .bx{width:.5em;height:.6em}
 .lb2 .stk{font-size:.75em}
-.ic{display:inline-block;vertical-align:middle;overflow:visible}.k .ic.big{width:.82em!important;height:1.45em!important}
+.ic{display:inline-block;vertical-align:middle;overflow:visible}.k .ic.big{width:.7em!important;height:1.2em!important}
+.k .ic.opi{width:.62em!important;height:.62em!important;stroke-width:1.7;display:block}
+.k .ic.sarr{width:.62em!important;height:.46em!important;stroke-width:1.5;margin-left:.22em;vertical-align:.08em}
 .tri{display:inline-block;width:.62em;height:.62em;fill:currentColor;vertical-align:middle;margin:0 -.04em}.tri.hc{width:.8em;height:.8em;margin:0 .06em}
 .k .tri{width:.58em;height:.62em;margin:0 .02em}
 #nav{position:absolute;border-radius:3.2cqw;background:radial-gradient(85% 80% at 50% 40%,#5a6a7a 0%,#526271 60%,#4a5968 100%);box-shadow:0 .6cqw 0 #232b33,0 1.1cqw 1.8cqw rgba(0,0,0,.55),inset 0 .3cqw 0 rgba(255,255,255,.14),inset 0 -.5cqw .6cqw rgba(0,0,0,.22),inset 0 0 0 .12cqw rgba(0,0,0,.4);cursor:pointer}
@@ -887,14 +890,20 @@ const sv=(w,h,inner)=>`<svg class="ic" viewBox="0 0 ${w} ${h}" style="width:${w/
 const bxs=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx=".5"/>`;
 const fracG=(x,y,w,bh)=>bxs(x+.8,y,w-1.6,bh)+`<path d="M${x} ${y+bh+1.1}h${w}"/>`+bxs(x+.8,y+bh+2.2,w-1.6,bh);
 const ICO={
- root:sv(15,12,'<path d="M1 7.2l1.8-.9 2.4 4.6L8.4 1H14.5"/>'),
- nroot:sv(19,12,bxs(.6,.6,3.6,4)+'<path d="M3.6 7.6l1.8-.9 2.4 4.3L11 1h7.4"/>'),
+ root:sv(15,12,'<path d="M.8 7.4l1.6-.7 2.6 4.6L8.2 1.2H14.4"/>'),
+ nroot:sv(18,12,bxs(.6,.6,3.4,3.4)+'<path d="M3.2 7.4l1.6-.7 2.6 4.6L10.6 1.2H17.4"/>'),
  recip:sv(7,13,'<text x="3.5" y="5.4" text-anchor="middle" font-size="6.4" fill="currentColor" stroke="none" font-family="Helvetica,Arial" font-weight="700">1</text><path d="M.4 6.9h6.2"/>'+bxs(1.3,8.2,4.4,4.2)),
- frac:sv(8,14,fracG(0,.7,8,5)).replace('stroke-width="1.2"','stroke-width=".7"'),
- mixed:sv(13,12,bxs(.7,3.6,4,4.8)+fracG(6.3,.6,6.4,4)),
+ frac:sv(7,12,bxs(1.6,.6,3.8,3.8)+'<path d="M.5 6h6"/>'+bxs(1.6,7.6,3.8,3.8)).replace('stroke-width="1.2"','stroke-width=".75"'),
+ mixed:sv(12,12,bxs(.6,4.2,3.6,3.6)+bxs(7,.6,3.4,3.4)+'<path d="M5.8 6h6"/>'+bxs(7,8,3.4,3.4)),
  ndU:sv(29,12,fracG(.2,.6,6,4)+'<path d="M11.6 3.6v4.8L8.4 6z M13.4 3.6v4.8L16.6 6z" fill="currentColor" stroke="none"/>'+bxs(17.8,3.6,4,4.8)+fracG(22.6,.6,6,4)),
  ddx:sv(7,12,bxs(1,3.4,5,5.2)),
  integ:sv(14,13,'<path d="M5.4 1.2c-1.4-.4-2 .5-2.2 2.2l-.8 6.4c-.2 1.6-.8 2.5-2.1 2.1"/>'+bxs(6,.4,3,3.2)+bxs(6,9.2,3,3.2)+bxs(9.6,4.2,4,4.8))};
+const OPI={
+ div:sv(10,10,'<path d="M1.2 5h7.6"/><circle cx="5" cy="1.9" r=".95" fill="currentColor" stroke="none"/><circle cx="5" cy="8.1" r=".95" fill="currentColor" stroke="none"/>'),
+ mul:sv(10,10,'<path d="M2 2l6 6M8 2l-6 6"/>'),
+ sub:sv(10,10,'<path d="M1.4 5h7.2"/>'),
+ add:sv(10,10,'<path d="M1.4 5h7.2M5 1.4v7.2"/>'),
+ arr:sv(8,6,'<path d="M.6 3h6.4M4.6.8L7 3 4.6 5.2"/>')};
 const TL='<svg class="tri" viewBox="0 0 10 10"><path d="M9 1v8L1 5z"/></svg>',TR='<svg class="tri" viewBox="0 0 10 10"><path d="M1 1v8l8-4z"/></svg>';
 const HC='<svg class="tri hc" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M5 1a4 4 0 0 1 0 8z"/></svg>';
 const stk=(a,b,cls='')=>`<span class="stk ${cls}"><span>${a}</span><span>${b}</span></span>`;
@@ -907,16 +916,16 @@ const KDEF=[
  ['fact',C_[2],712,KW,46,'',`<span style="font-size:1.05em">!</span>${stk('nCr','nPr','')}`,'random'],['table',C_[3],712,KW,46,'','table','expr-eval'],['clear',C_[4],712,KW,46,'','clear',null],
  ['pie',C_[0],791,KW,47,'',`<i style="font-size:1.3em">π</i>${stk('<i>e</i>','<i>i</i>')}`,'complex'],
  ['sin',C_[1],791,KW,47,'',trigF('sin'),'num-solv'],['cos',C_[2],791,KW,47,'',trigF('cos'),'poly-solv'],['tan',C_[3],791,KW,47,'',trigF('tan'),'sys-solv'],
- ['div',C_[4],789,KW,51,'op','÷','%'],
+ ['div',C_[4],789,KW,51,'op',OPI.div.replace('class="ic"','class="ic opi"'),'%'],
  ['pow',C_[0],871,KW,46,'',`<i style="font-size:1.25em">x</i><sup>${bx}</sup>`,ICO.nroot],
  ['frac',C_[1],871,KW,46,'',ICO.frac.replace('class="ic"','class="ic big"'),ICO.recip],
- ['lp',C_[2],871,KW,46,'','(','constants'],['rp',C_[3],871,KW,46,'',')','op'],['mul',C_[4],869,KW,51,'op','×','set op'],
+ ['lp',C_[2],871,KW,46,'','(','constants'],['rp',C_[3],871,KW,46,'',')','op'],['mul',C_[4],869,KW,51,'op',OPI.mul.replace('class="ic"','class="ic opi"'),'set op'],
  ['sq',C_[0],951,KW,46,'','<i style="font-size:1.25em">x</i><sup>2</sup>',ICO.root],
  ['7',C_[1],947,KW,56,'num','7',ICO.mixed],['8',C_[2],947,KW,56,'num','8','convert'],['9',C_[3],947,KW,56,'num','9','base n'],
- ['sub',C_[4],949,KW,51,'op','−',TL+HC],
+ ['sub',C_[4],949,KW,51,'op',OPI.sub.replace('class="ic"','class="ic opi"'),TL+HC],
  ['var',C_[0],1031,KW,47,'',`<i style="font-size:1.25em">x</i>${stk('<i>yzt</i>','<i>abcd</i>')}`,'clear var'],
- ['4',C_[1],1035,KW,56,'num','4','D'],['5',C_[2],1035,KW,56,'num','5','E'],['6',C_[3],1035,KW,56,'num','6','F'],['add',C_[4],1031,KW,51,'op','+',HC+TR],
- ['sto',C_[0],1111,KW,46,'','sto →','recall'],
+ ['4',C_[1],1035,KW,56,'num','4','D'],['5',C_[2],1035,KW,56,'num','5','E'],['6',C_[3],1035,KW,56,'num','6','F'],['add',C_[4],1031,KW,51,'op',OPI.add.replace('class="ic"','class="ic opi"'),HC+TR],
+ ['sto',C_[0],1111,KW,46,'',`sto${OPI.arr.replace('class="ic"','class="ic sarr"')}`,'recall'],
  ['1',C_[1],1123,KW,56,'num','1','A'],['2',C_[2],1123,KW,56,'num','2','B'],['3',C_[3],1123,KW,56,'num','3','C'],['tog',C_[4],1113,KW,51,'op sm',TL+TR+'≈','f'+TL+TR+'d'],
  ['on',C_[0],1191,KW,47,'','on','off'],
  ['0',C_[1],1211,KW,56,'num','0','reset'],['dot',C_[2],1211,KW,56,'num','.',','],['neg',C_[3],1211,KW,56,'num sm','(−)','answer'],['enter',C_[4],1189,KW,51,'op sm','enter',null]];
