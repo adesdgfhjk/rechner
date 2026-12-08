@@ -616,7 +616,7 @@ const menuComplex=()=>openMenu('COMPLEX',[['∠',()=>{const x=it('inf','∠');au
 const menuRandom=()=>openMenu('RANDOM',[['rand',iConst('rand')],['randint(',iFn('randint')]]);
 const menuRecall=()=>openMenu('RECALL VAR',[...'xyztabcd'].map(v=>[`<i class="vr">${v}</i> = ${safe(()=>fmtV(state.vars[v],{}))}`,()=>ins(it('var',v))]).concat([[`ans = ${safe(()=>fmtV(state.ans,{}))}`,()=>ins(it('var','Ans'))]]));
 const menuClearVar=()=>openMenu('CLEAR VAR?',[['No',()=>{}],['Yes',resetVars]]);
-const menuReset=()=>openMenu('RESET ALL?',[['No',()=>{}],['Yes',resetAll]]);
+const menuReset=()=>openMenu('RESET ALL?',[['No',()=>{}],['Yes',()=>{resetAll();setTimeout(()=>{quit();state.notice='MEMORY CLEARED';render()},0)}]]);
 const safe=f=>{try{return f()}catch(e){return'—'}};
 
 /* ---------- Modus-Einstellungen ---------- */
@@ -940,13 +940,13 @@ h+=`<div id="nav" style="left:${px(403)};top:${py(557)};width:${157/PW*100}%;hei
  <rect x="22" y="20" width="113" height="76" rx="9" fill="none" stroke="rgba(255,255,255,.07)"/></svg></div>`;
 pad.innerHTML=h;
 // Eingabe: sofortige Reaktion bei Berührung, Dauerfeuer für Pfeile/delete
-let rpt=null;const held=new Set();const stopR=()=>{clearTimeout(rpt);clearInterval(rpt);rpt=null};
+let rpt=null,rstT=null;const held=new Set();const doReset=()=>{resetAll();quit();state.err=null;state.off=false;state.notice='MEMORY CLEARED';render()};const stopR=()=>{clearTimeout(rpt);clearInterval(rpt);rpt=null};
 function navDir(e,el){const r=el.getBoundingClientRect(),dx=(e.clientX-r.left-r.width/2)/(r.width/2),dy=(e.clientY-r.top-r.height/2)/(r.height/2);return Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down')}
 pad.addEventListener('pointerdown',e=>{const el=e.target.closest('.k,#nav');if(!el)return;e.preventDefault();
  let id;if(el.id==='nav'){id=navDir(e,el);el.className='dn-'+id}else{id=el.dataset.id;el.classList.add('dn')}
  try{el.setPointerCapture(e.pointerId)}catch(_){}
- press(id);blinkReset();held.add(id);if(held.has('on')&&held.has('clear')){resetAll();quit();state.err=null;state.off=false;state.notice='MEMORY CLEARED';render()}stopR();if(['left','right','up','down','del'].includes(id))rpt=setTimeout(()=>{rpt=setInterval(()=>press(id),75)},420);
- const up=()=>{held.delete(id);stopR();if(el.id==='nav')el.className='';else el.classList.remove('dn');el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);el.removeEventListener('lostpointercapture',up)};
+ press(id);blinkReset();held.add(id);if(held.has('on')&&held.has('clear')){clearTimeout(rstT);rstT=setTimeout(()=>{rstT=null;if(held.has('on')&&held.has('clear'))doReset()},1000)}stopR();if(['left','right','up','down','del'].includes(id))rpt=setTimeout(()=>{rpt=setInterval(()=>press(id),75)},420);
+ const up=()=>{held.delete(id);if(rstT&&(id==='on'||id==='clear')){clearTimeout(rstT);rstT=null}stopR();if(el.id==='nav')el.className='';else el.classList.remove('dn');el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);el.removeEventListener('lostpointercapture',up)};
  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up)});
 document.addEventListener('touchmove',e=>{if(!e.target.closest('#scr'))e.preventDefault()},{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault());
@@ -969,7 +969,7 @@ function scrollToEl(el){if(!el)return;const t=el.offsetTop,h=el.offsetHeight;if(
 let MZ=16;function fit(chars,lines){MZ=Math.max(10,Math.min(scr.clientHeight/(lines*1.3),scr.clientWidth/(chars*0.62)));return`style="font-size:${MZ}px"`}
 function visRows(){return Math.max(2,Math.floor(scr.clientHeight/(MZ*1.3))-1)}
 function render(){renderStatus();scr.classList.remove('nt');lcd.classList.toggle('off',state.off);if(state.off)return;let o='';
- if(state.notice){scr.innerHTML=`<div class="mz" ${fit(18,4)}>${/</.test(state.notice)?state.notice:`<div class="msg" style="margin-top:.6em">${state.notice}</div>`}</div>`;return}
+ if(state.notice){scr.innerHTML=`<div class="mz" ${fit(18,4)}>${/</.test(state.notice)?state.notice:`<div style="text-align:center;white-space:nowrap">${state.notice}</div>`}</div>`;return}
  if(state.err){scr.innerHTML=`<div class="mz" ${fit(16,4)}><div class="errt"><span>Error</span></div><div class="errm">${EMSG[state.err.msg]||state.err.msg}</div></div>`;scr.scrollTop=0;return}
  switch(state.mode){
  case'home':o=state.hist.map((e,j)=>`<div class="e${j===state.sel?' sel':''}"><div class="x">${rRow(e.root,null,true)}</div><div class="v">${safe(()=>fmtEntry(e))}</div></div>`).join('')+
