@@ -560,7 +560,7 @@ function evalTop(root){const its=root.items,si=its.findIndex(x=>x.k==='sto');
 function evaluate(root,alt=false){try{evalDec=false;let v=evalTop(root);if(v.t==='v')state.vans=v;if(v.t==='m')state.mans=v;if(v.t==='c'){if(state.cplx==='REAL')fail('NONREAL ANS');if(state.cplx==='r∠θ')v={...v,pol:true}}state.ans=v;
   state.hist.push({root:{items:clone(root.items)},v,dec:evalDec,alt,fd:false,mixed:false});if(state.hist.length>40)state.hist.shift();clearEd(home)}catch(e){showErr(e)}}
 function showErr(e){if(!(e instanceof CalcError)){console.error(e);e=new CalcError(e instanceof RangeError?'OVERFLOW':'ERROR')}state.err={msg:e.message,sel:0}}
-function autoAns(x){if(ed===home&&state.mode==='home'&&!home.root.items.length&&state.hist.length&&['op','post','inf','pow','sto'].includes(x.k))ins(it('var','Ans'))}
+function autoAns(x){if(ed===home&&state.mode==='home'&&!home.root.items.length&&['op','post','inf','pow','sto'].includes(x.k))ins(it('var','Ans'))}
 const insI=(k,v)=>()=>{const x=it(k,v);autoAns(x);ins(x)};
 const insT=(k,n)=>()=>{const x=tpl(k,n);autoAns(x);ins(x)};
 function mtap(id,opts){let idx=0;
