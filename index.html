@@ -113,6 +113,7 @@ body{position:fixed;inset:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-se
 #lcd.blk .opt.cu{background:none;color:inherit}
 #lcd.blk .opt.cu.on{background:none;color:inherit}
 .mn{display:inline-block;width:1.4em}
+.mr.mrow{height:var(--L,1.3em);align-items:center}
 .mr{display:flex;flex-wrap:nowrap;gap:0 .55em;white-space:nowrap}
 .opt{padding:0 .12em;border-radius:1px}
 
@@ -554,18 +555,18 @@ function rIt(x,e){const r=t=>rRow(t,e),s=x.s;
 /* =====================================================================
    3) ZUSTAND & EINGABEVERARBEITUNG (Tastenlogik wie am Gerät)
    ===================================================================== */
-const state={mats:{},mans:null,vecs:{},vans:null,cplx:'REAL',sdMem:{},statvars:null,angle:'DEG',fmt:'NORM',fix:-1,insert:true,second:false,off:false,ct:0,
+const state={nbase:10,disp:'MP',mats:{},mans:null,vecs:{},vans:null,cplx:'REAL',sdMem:{},statvars:null,angle:'DEG',fmt:'NORM',fix:-1,insert:true,second:false,off:false,ct:0,
  hist:[],sel:-1,vars:{},ans:Q(0),lists:{L1:[],L2:[],L3:[]},setop:null,data:null,
  mode:'home',menu:null,setup:null,tool:null,res:null,err:null};
 const resetVars=()=>{for(const v of'xyztabcd')state.vars[v]=Q(0)};resetVars();
-try{const s=JSON.parse(localStorage.getItem('calc-settings')||'{}');for(const k of['angle','fmt','fix','ct','cplx'])if(k in s)state[k]=s[k]}catch(e){}
-const saveSet=()=>{try{localStorage.setItem('calc-settings',JSON.stringify({angle:state.angle,fmt:state.fmt,fix:state.fix,ct:state.ct,cplx:state.cplx}))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem('calc-settings')||'{}');for(const k of['angle','fmt','fix','ct','cplx','nbase','disp'])if(k in s)state[k]=s[k]}catch(e){}
+const saveSet=()=>{try{localStorage.setItem('calc-settings',JSON.stringify({angle:state.angle,fmt:state.fmt,fix:state.fix,ct:state.ct,cplx:state.cplx,nbase:state.nbase,disp:state.disp}))}catch(e){}};
 const home=newEd();let ed=home,lastTap=null;
 
 function evalTop(root){const its=root.items,si=its.findIndex(x=>x.k==='sto');
  if(si>=0){const t=its[si+1];if(!t||t.k!=='var'||t.v==='Ans'||si+2!==its.length)fail('SYNTAX');const v=evalRow({items:its.slice(0,si)});state.vars[t.v]=v;return v}
  return evalRow(root)}
-function evaluate(root,alt=false){try{evalDec=false;let v=evalTop(root);if(v.t==='v')state.vans=v;if(v.t==='m')state.mans=v;if(v.t==='c'){if(state.cplx==='REAL')fail('NONREAL ANS');if(state.cplx==='r∠θ')v={...v,pol:true}}state.ans=v;
+function evaluate(root,alt=false){try{evalDec=false;let v=evalTop(root);if(state.nbase!==10&&!v.base&&isInt(v))v=setBase(v,state.nbase);if(v.t==='v')state.vans=v;if(v.t==='m')state.mans=v;if(v.t==='c'){if(state.cplx==='REAL')fail('NONREAL ANS');if(state.cplx==='r∠θ')v={...v,pol:true}}state.ans=v;
   state.hist.push({root:{items:clone(root.items)},v,dec:evalDec,alt,fd:false,mixed:false});if(state.hist.length>40)state.hist.shift();clearEd(home)}catch(e){showErr(e)}}
 function showErr(e){if(!(e instanceof CalcError)){console.error(e);e=new CalcError(e instanceof RangeError?'OVERFLOW':'ERROR')}state.err={msg:e.message,sel:0}}
 function autoAns(x){if(ed===home&&state.mode==='home'&&!home.root.items.length&&['op','post','inf','pow','sto'].includes(x.k))ins(it('var','Ans'))}
@@ -585,7 +586,7 @@ function toggleMixed(){const e=lastEntry();if(e)e.mixed=!e.mixed}
 function contrast(d){state.ct=Math.max(-3,Math.min(3,state.ct+d));applyContrast();saveSet()}
 function applyOp(){if(!state.setop||!state.setop.length){showErr(new CalcError('OP NOT DEFINED'));return}
  const base=home.root.items.length?[it('('),...clone(home.root.items),it(')')]:[it('var','Ans')];evaluate({items:[...base,...clone(state.setop)]})}
-function resetAll(){Object.assign(state,{vecs:{},vans:null,cplx:'REAL',statvars:null,sdMem:{},angle:'DEG',fmt:'NORM',fix:-1,insert:true,ct:0,hist:[],sel:-1,ans:Q(0),setop:null,lists:{L1:[],L2:[],L3:[]}});
+function resetAll(){Object.assign(state,{nbase:10,disp:'MP',vecs:{},vans:null,cplx:'REAL',statvars:null,sdMem:{},angle:'DEG',fmt:'NORM',fix:-1,insert:true,ct:0,hist:[],sel:-1,ans:Q(0),setop:null,lists:{L1:[],L2:[],L3:[]}});
  resetVars();clearEd(home);applyContrast();saveSet()}
 function quit(){state.sd=null;state.data=null;state.menu=null;state.setup=null;state.tool=null;state.res=null;state.mode='home';ed=home}
 
@@ -625,7 +626,7 @@ const safe=f=>{try{return f()}catch(e){return'—'}};
 /* ---------- Modus-Einstellungen ---------- */
 const MODEROWS=[{k:'angle',o:['DEGREE','RADIAN','GRADIAN'],v:['DEG','RAD','GRAD']},{k:'fmt',o:['NORMAL','SCI','ENG'],v:['NORM','SCI','ENG']},
  {k:'fix',o:['FLOAT','0','1','2','3','4','5','6','7','8','9'],v:[-1,0,1,2,3,4,5,6,7,8,9]},{k:'cplx',o:['REAL','a+b<i>i</i>','r∠θ'],v:['REAL','a+bi','r∠θ']},
- {k:'insert',o:['INSERT','OVERTYPE'],v:[true,false]}];
+ {k:'nbase',o:['DEC','HEX','BIN','OCT'],v:[10,16,2,8]},{k:'disp',o:['MATHPRINT','CLASSIC'],v:['MP','CL']}];
 const modeIdx=r=>Math.max(0,r.v.indexOf(state[r.k]));
 function openSetup(){state.setup={r:0,c:modeIdx(MODEROWS[0]),top:0};state.mode='setup'}
 function setupKey(id,sec){const S_=state.setup,row=MODEROWS[S_.r];
@@ -987,8 +988,8 @@ function render(){renderStatus();scr.classList.remove('nt');lcd.classList.toggle
   for(let j=m.top;j<Math.min(its.length,m.top+V);j++){const sep=(j===m.top&&m.top>0)?'↑':(j===m.top+V-1&&j<its.length-1)?'↓':':';
    o+=`<div class="mi${j===m.sel?' on':''}"><span class="mn">${mLabel(j)}${sep}</span>${its[j][0]}</div>`}
   scr.innerHTML=o+'</div>';scr.scrollTop=0;return}
- case'setup':{const S_=state.setup,fz=fit(24,4),V=visRows()+1;if(S_.r<S_.top)S_.top=S_.r;if(S_.r>=S_.top+V)S_.top=S_.r-V+1;
-  o=`<div class="mz" ${fz}>`+MODEROWS.slice(S_.top,S_.top+V).map((r,k)=>{const ri=k+S_.top;return`<div class="mr">${r.o.map((v,ci)=>`<span class="opt${modeIdx(r)===ci?' on':''}${S_.r===ri&&S_.c===ci?' cu':''}">${v}</span>`).join('')}</div>`}).join('')+
+ case'setup':{const S_=state.setup,fz=fit(28,4.4),V=4;S_.top=Math.floor(S_.r/V)*V;
+  o=`<div class="mz" ${fz}>`+MODEROWS.slice(S_.top,S_.top+V).map((r,k)=>{const ri=k+S_.top;return`<div class="mr mrow">${r.o.map((v,ci)=>`<span class="opt${modeIdx(r)===ci?' on':''}${S_.r===ri&&S_.c===ci?' cu':''}">${v}</span>`).join('')}</div>`}).join('')+
    (S_.top>0?'<span class="arr up">↑</span>':'')+(S_.top+V<MODEROWS.length?'<span class="arr">↓</span>':'')+'</div>';scr.innerHTML=o;scr.scrollTop=0;return}
  case'sdlg':{const d=state.sd;o=`<div class="mz" ${fit(21,5.4)}><div class="mt">${d.title}</div>`+d.rows.map((r,ri)=>`<div class="sr"><span class="sl">${r.l}</span>${r.o.map((v,ci)=>`<span class="opt${r.v===ci?' on':''}${d.r===ri&&d.c===ci?' cu':''}">${v}</span>`).join('')}</div>`).join('')+
   `<div class="scalc"><span class="opt${d.r===d.rows.length?' cu':''}">CALC</span></div></div>`;scr.innerHTML=o;scr.scrollTop=0;return}
