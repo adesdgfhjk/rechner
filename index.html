@@ -644,6 +644,7 @@ function closeTool(){state.tool=null;state.mode='home';ed=home}
 function toolKey(id,sec){const T=state.tool;
  if(sec&&id==='mode'){closeTool();return true}
  if(id==='clear'){if(ed.root.items.length)clearEd(ed);else if(!T.opt.noClear)closeTool();return true}
+ if(T.opt.emptyQuit&&T.idx===0&&(id==='down'||id==='enter')&&!ed.root.items.length){closeTool();return true}
  const F=T.fields,pf=j=>F[j]&&F[j].pair,inPair=pf(T.idx)||pf(T.idx-1);
  const go=j=>{T.idx=j;ed=F[j].ed};
  if(id==='right'&&pf(T.idx)&&ed.row===ed.root&&ed.i===ed.root.items.length){go(T.idx+1);ed.row=ed.root;ed.i=0;return true}
@@ -752,7 +753,7 @@ const toolTable=()=>openTool('TABLE  f(x)',[{l:'f(<i class="vr">x</i>)=',init:ho
  const f=v[0],x0=v[1],st=v[2];if(!f.items.length)fail('SYNTAX');
  openRes('TABLE',[],{gen:j=>{const x=add(x0,mul(Q(j),st));return[fmtV(x,{}),safe(()=>fmtV(evalRow(f,{x}),{}))]}})},{raw:[0]});
 const toolExprEval=()=>openTool('EXPR-EVAL',[{l:'Expr=',init:[],ph:'Enter Expression'},fld('<i class="vr">x</i>=','0')],v=>{const x=v[1];evalDec=false;const r=evalRow(v[0],{x});
- openRes('EXPR-EVAL',[`<div>${rRow(v[0],null,true)}</div>`,L('<i class="vr">x</i>=',fmtV(x,{})),L('=',fmtV(r,{dec:evalDec}))])},{raw:[0],noTitle:true});
+ openRes('EXPR-EVAL',[`<div>${rRow(v[0],null,true)}</div>`,L('<i class="vr">x</i>=',fmtV(x,{})),L('=',fmtV(r,{dec:evalDec}))])},{raw:[0],noTitle:true,emptyQuit:true});
 // Gleichungslöser
 function solveNum(f,x0){const g=t=>{try{const v=f(t);return Number.isFinite(v)?v:NaN}catch(e){return NaN}};let x=x0;
  for(let k=0;k<100;k++){const fx=g(x);if(Number.isNaN(fx))break;if(fx===0)return x;const h=1e-7*Math.max(1,Math.abs(x)),d=(g(x+h)-g(x-h))/(2*h);
