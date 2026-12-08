@@ -86,17 +86,28 @@ body{position:fixed;inset:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-se
 .ph.act{background:currentColor}
 #lcd.blk .cur{visibility:hidden}
 #lcd.blk .ph.act{background:none;background-image:radial-gradient(circle,currentColor 0 .028em,transparent .036em);background-size:.155em .155em;background-position:.01em .01em}
-#lcd.blk .opt.cu:not(.on){outline-color:transparent}
+
 .cur{display:inline-block;width:.09em;height:1em;background:currentColor;vertical-align:middle;margin:0 -.045em;}
 .cur.ov{width:.55em;opacity:.55;margin:0 -.275em}
 @keyframes bl{50%{opacity:0}}
-.mt{font-weight:700;border-bottom:.06em solid currentColor;margin-bottom:.12em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt{display:inline-block;max-width:100%;background:var(--ink);color:var(--lcd1);padding:0 .2em;margin-bottom:.12em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mz{line-height:1.3;position:relative;min-height:100%}
+.tabs{white-space:nowrap;overflow:hidden;margin-bottom:.05em}.tab{padding:0 .15em}.tab.on{background:var(--ink);color:var(--lcd1);outline:.07em solid var(--ink);outline-offset:.05em}
+.mi .mn{display:inline-block;padding-right:.05em}.mi.on .mn{background:var(--ink);color:var(--lcd1)}
+.arr{position:absolute;right:.1em;bottom:0;font-weight:700}.arr.up{top:0;bottom:auto}
+.sr{display:flex;gap:.55em;align-items:center;padding-left:.6em;white-space:nowrap}.sl{min-width:3.6em}
+.scalc{text-align:right;margin-top:.8em}
+.errt{text-align:center;margin:.3em 0 .9em}.errt span{background:var(--ink);color:var(--lcd1);padding:0 .25em}
+.errm{text-align:center}
 .mi{padding:0 .15em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mi.on,.opt.on{background:var(--ink);color:var(--lcd1)}
+.opt.on{background:var(--ink);color:var(--lcd1)}
+.opt.cu{background:var(--ink);color:var(--lcd1)}
+#lcd.blk .opt.cu{background:none;color:inherit}
+#lcd.blk .opt.cu.on{background:none;color:inherit}
 .mn{display:inline-block;width:1.4em}
-.mr{display:flex;flex-wrap:wrap;gap:0 .55em;margin-bottom:.15em}
+.mr{display:flex;flex-wrap:nowrap;gap:0 .55em;white-space:nowrap}
 .opt{padding:0 .12em;border-radius:1px}
-.opt.cu{outline:.07em solid currentColor}
+
 .fl{padding:.02em .1em;border-left:.12em solid transparent}
 .fl.act{border-left-color:currentColor}
 .fl .lb{margin-right:.15em}
@@ -110,7 +121,7 @@ body{position:fixed;inset:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-se
 .dg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));font-size:.82em;line-height:1.3}
 .dh{justify-self:start;margin:0 0 .15em .3em;padding:0 .2em;background:var(--ink);color:var(--lcd1);font-family:"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:.72em;border-radius:.15em;line-height:1.35}
 .dh.on{outline:.08em solid var(--ink);outline-offset:.08em}
-.dc{min-height:1.3em;padding:0 .3em;text-align:right;white-space:nowrap;overflow:hidden;border-left:.08em solid currentColor}
+.dc{min-height:1.3em;padding:0 .3em;text-align:left;white-space:nowrap;overflow:hidden;border-left:.08em solid currentColor}
 .dc:nth-child(3n+1){border-left:0}
 .dc.on{background:var(--ink);color:var(--lcd1)}
 .dash{display:inline-block;width:100%;height:.12em;vertical-align:middle;background:repeating-linear-gradient(90deg,currentColor 0 .55em,transparent .55em .8em);opacity:.8}
@@ -253,23 +264,23 @@ const H={n:1n,d:2n};
 function sinDeg(dg){if(dg.d!==1n)return null;let a=Number(((dg.n%360n)+360n)%360n),sg=1;if(a>=180){a-=180;sg=-1}if(a>90)a=180-a;
  const t={0:Q(0),30:fq(H),45:S(R0,H,2n),60:S(R0,H,3n),90:Q(1)}[a];if(!t)return null;return sg<0?neg(t):t}
 const cosDeg=dg=>sinDeg(radd(dg,{n:90n,d:1n}));
-function exactDeg(x){if(state.angle==='DEG')return x.t==='q'?{n:x.n,d:x.d}:null;if(x.t==='p')return rmul(x.k,{n:180n,d:1n});if(isZ(x))return R0;return null}
+function exactDeg(x){if(state.angle==='DEG')return x.t==='q'?{n:x.n,d:x.d}:null;if(state.angle==='GRAD')return x.t==='q'?rmul({n:x.n,d:x.d},{n:9n,d:10n}):null;if(x.t==='p')return rmul(x.k,{n:180n,d:1n});if(isZ(x))return R0;return null}
 function trig(f,x){if(x.t==='c')fail('DOMAIN');
  const dg=exactDeg(x);
  if(dg){const s=sinDeg(dg);if(s){const c=cosDeg(dg);if(f==='sin')return s;if(f==='cos')return c;if(isZ(c))fail('DOMAIN');return div(s,c)}}
- let v=num(x);if(state.angle==='DEG')v=(v%360)*Math.PI/180;
+ let v=num(x);if(state.angle==='DEG')v=(v%360)*Math.PI/180;else if(state.angle==='GRAD')v=(v%400)*Math.PI/200;
  if(f==='tan'&&Math.abs(Math.cos(v))<1e-15)fail('DOMAIN');
  const r=f==='sin'?Math.sin(v):f==='cos'?Math.cos(v):Math.tan(v);return Rl(Math.abs(r)<1e-15?0:r)}
 const ATAB={asin:[-90,-60,-45,-30,0,30,45,60,90],acos:[0,30,45,60,90,120,135,150,180],atan:[-60,-45,-30,0,30,45,60]};
 function eqv(a,b){if(a.t!==b.t)return false;if(a.t==='q')return a.n===b.n&&a.d===b.d;
  if(a.t==='s')return a.m===b.m&&a.a.n===b.a.n&&a.a.d===b.a.d&&a.b.n===b.b.n&&a.b.d===b.b.d;return false}
-const fromDeg=d=>state.angle==='DEG'?Q(d):P(R(BigInt(d),180n));
+const fromDeg=d=>state.angle==='DEG'?Q(d):state.angle==='GRAD'?fq(R(BigInt(d)*10n,9n)):P(R(BigInt(d),180n));
 function atrig(f,x){
  if(x.t==='q'||x.t==='s')for(const d of ATAB[f]){const D={n:BigInt(d),d:1n};
   const v=f==='asin'?sinDeg(D):f==='acos'?cosDeg(D):(isZ(cosDeg(D))?null:div(sinDeg(D),cosDeg(D)));if(v&&eqv(v,x))return fromDeg(d)}
  if(x.t==='c')fail('DOMAIN');const v=num(x);if(f!=='atan'&&Math.abs(v)>1)fail('DOMAIN');
- const r=f==='asin'?Math.asin(v):f==='acos'?Math.acos(v):Math.atan(v);return Rl(state.angle==='DEG'?r*180/Math.PI:r)}
-const toAng=r=>state.angle==='DEG'?r*180/Math.PI:r;
+ const r=f==='asin'?Math.asin(v):f==='acos'?Math.acos(v):Math.atan(v);return Rl(toAng(r))}
+const toAng=r=>state.angle==='DEG'?r*180/Math.PI:state.angle==='GRAD'?r*200/Math.PI:r;
 // Logarithmen & Exponential
 function p10(n){if(n<1n)return-1;let k=0;while(n%10n===0n){n/=10n;k++}return n===1n?k:-1}
 function lnV(x){if(x.lnv)return x.lnv;if(x.t==='q'&&x.n===x.d)return Q(0);if(isZ(x))fail('DOMAIN');if(x.t==='c'){const z=cln(x);return C(z.re,z.im)}
@@ -466,7 +477,7 @@ function rIt(x,e){const r=t=>rRow(t,e),s=x.s;
  case'neg':return'<span class="ng">−</span>';
  case'(':case')':case',':return x.k;
  case'fn':return FNAME[x.v]+'(';
- case'var':return x.v==='Ans'?'Ans':`<i class="vr">${x.v}</i>`;
+ case'var':return x.v==='Ans'?'ans':`<i class="vr">${x.v}</i>`;
  case'const':return CSYM[x.v];
  case'post':return POSTSYM[x.v]||x.v;
  case'inf':return`<span class="inf">${x.v}</span>`;
@@ -488,18 +499,18 @@ function rIt(x,e){const r=t=>rRow(t,e),s=x.s;
 /* =====================================================================
    3) ZUSTAND & EINGABEVERARBEITUNG (Tastenlogik wie am Gerät)
    ===================================================================== */
-const state={angle:'DEG',fmt:'NORM',fix:-1,insert:true,second:false,off:false,ct:0,
+const state={cplx:'REAL',sdMem:{},statvars:null,angle:'DEG',fmt:'NORM',fix:-1,insert:true,second:false,off:false,ct:0,
  hist:[],sel:-1,vars:{},ans:Q(0),lists:{L1:[],L2:[],L3:[]},setop:null,data:null,
  mode:'home',menu:null,setup:null,tool:null,res:null,err:null};
 const resetVars=()=>{for(const v of'xyztabcd')state.vars[v]=Q(0)};resetVars();
-try{const s=JSON.parse(localStorage.getItem('calc-settings')||'{}');for(const k of['angle','fmt','fix','ct'])if(k in s)state[k]=s[k]}catch(e){}
-const saveSet=()=>{try{localStorage.setItem('calc-settings',JSON.stringify({angle:state.angle,fmt:state.fmt,fix:state.fix,ct:state.ct}))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem('calc-settings')||'{}');for(const k of['angle','fmt','fix','ct','cplx'])if(k in s)state[k]=s[k]}catch(e){}
+const saveSet=()=>{try{localStorage.setItem('calc-settings',JSON.stringify({angle:state.angle,fmt:state.fmt,fix:state.fix,ct:state.ct,cplx:state.cplx}))}catch(e){}};
 const home=newEd();let ed=home,lastTap=null;
 
 function evalTop(root){const its=root.items,si=its.findIndex(x=>x.k==='sto');
  if(si>=0){const t=its[si+1];if(!t||t.k!=='var'||t.v==='Ans'||si+2!==its.length)fail('SYNTAX');const v=evalRow({items:its.slice(0,si)});state.vars[t.v]=v;return v}
  return evalRow(root)}
-function evaluate(root,alt=false){try{evalDec=false;const v=evalTop(root);state.ans=v;
+function evaluate(root,alt=false){try{evalDec=false;let v=evalTop(root);if(v.t==='c'){if(state.cplx==='REAL')fail('NONREAL ANS');if(state.cplx==='r∠θ')v={...v,pol:true}}state.ans=v;
   state.hist.push({root:{items:clone(root.items)},v,dec:evalDec,alt,fd:false,mixed:false});if(state.hist.length>40)state.hist.shift();clearEd(home)}catch(e){showErr(e)}}
 function showErr(e){if(!(e instanceof CalcError)){console.error(e);e=new CalcError(e instanceof RangeError?'OVERFLOW':'ERROR')}state.err={msg:e.message,sel:0}}
 function autoAns(x){if(ed===home&&state.mode==='home'&&!home.root.items.length&&state.hist.length&&['op','post','inf','pow','sto'].includes(x.k))ins(it('var','Ans'))}
@@ -519,18 +530,21 @@ function toggleMixed(){const e=lastEntry();if(e)e.mixed=!e.mixed}
 function contrast(d){state.ct=Math.max(-3,Math.min(3,state.ct+d));applyContrast();saveSet()}
 function applyOp(){if(!state.setop||!state.setop.length){showErr(new CalcError('OP NOT DEFINED'));return}
  const base=home.root.items.length?[it('('),...clone(home.root.items),it(')')]:[it('var','Ans')];evaluate({items:[...base,...clone(state.setop)]})}
-function resetAll(){Object.assign(state,{angle:'DEG',fmt:'NORM',fix:-1,insert:true,ct:0,hist:[],sel:-1,ans:Q(0),setop:null,lists:{L1:[],L2:[],L3:[]}});
+function resetAll(){Object.assign(state,{cplx:'REAL',statvars:null,sdMem:{},angle:'DEG',fmt:'NORM',fix:-1,insert:true,ct:0,hist:[],sel:-1,ans:Q(0),setop:null,lists:{L1:[],L2:[],L3:[]}});
  resetVars();clearEd(home);applyContrast();saveSet()}
 function quit(){state.data=null;state.menu=null;state.setup=null;state.tool=null;state.res=null;state.mode='home';ed=home}
 
 /* ---------- Menüs ---------- */
-function openMenu(title,items){state.menu={title,items,sel:0,ret:state.mode==='menu'?state.menu.ret:state.mode};state.mode='menu'}
-function closeMenu(){state.mode=state.menu.ret;state.menu=null;if(state.mode==='data'&&state.data)ed=state.data.ed}
-function menuKey(id,sec){const m=state.menu,n=m.items.length;
+function openTabs(tabs,opt={}){const ret=opt.ret||(state.mode==='menu'?state.menu.ret:state.mode);state.menu={tabs,tab:0,sel:0,top:0,ret};state.mode='menu'}
+function openMenu(title,items,opt){openTabs([{t:title,items}],opt)}
+function closeMenu(){state.mode=state.menu.ret;state.menu=null;if(state.mode==='data'&&state.data)ed=state.data.ed;if(state.mode==='home')ed=home}
+function menuKey(id,sec){const m=state.menu,its=m.tabs[m.tab].items,n=its.length;
  if(id==='clear'||(sec&&id==='mode')){closeMenu();return}
+ if((id==='left'||id==='right')&&m.tabs.length>1){m.tab=(m.tab+(id==='left'?-1:1)+m.tabs.length)%m.tabs.length;m.sel=0;m.top=0;return}
  if(id==='up'){m.sel=(m.sel-1+n)%n;return}if(id==='down'){m.sel=(m.sel+1)%n;return}
  let pick=-1;if(id==='enter')pick=m.sel;else if(!sec&&/^\d$/.test(id)){pick=id==='0'?9:+id-1}
- if(pick>=0&&pick<n){const a=m.items[pick][1];closeMenu();a()}}
+ if(pick>=0&&pick<n){const a=its[pick][1];if(!a)return;closeMenu();a()}}
+const mLabel=j=>j<9?String(j+1):j===9?'0':String.fromCharCode(56+j);
 const iFn=v=>()=>ins(it('fn',v)),iPost=v=>()=>{const x=it('post',v);autoAns(x);ins(x)},iConst=v=>()=>ins(it('const',v));
 const menuMath=()=>openMenu('MATH',[['∑( ) Summe',insT('sum',3)],['abs(',iFn('abs')],['round(',iFn('round')],['iPart(',iFn('iPart')],['fPart(',iFn('fPart')],['int(',iFn('int')],
  ['min(',iFn('min')],['max(',iFn('max')],['lcm(',iFn('lcm')],['gcd(',iFn('gcd')],['remainder(',iFn('remainder')],['log<sub>□</sub>(',insT('logb',2)],
@@ -545,21 +559,30 @@ const menuBase=()=>openMenu('BASE N',[['▶Dec',iPost('▶Dec')],['▶Hex',iPost
 const menuComplex=()=>openMenu('COMPLEX',[['<i class="vr">i</i>',iConst('i')],['conj(',iFn('conj')],['real(',iFn('real')],['imag(',iFn('imag')],['abs(',iFn('abs')],['angle(',iFn('angle')],
  ['▶r∠θ',iPost('▶r∠θ')],['▶a+b<i class="vr">i</i>',iPost('▶a+bi')]]);
 const menuRandom=()=>openMenu('RANDOM',[['rand',iConst('rand')],['randint(',iFn('randint')]]);
-const menuRecall=()=>openMenu('RECALL VAR',[...'xyztabcd'].map(v=>[`<i class="vr">${v}</i> = ${safe(()=>fmtV(state.vars[v],{}))}`,()=>ins(it('var',v))]).concat([[`Ans = ${safe(()=>fmtV(state.ans,{}))}`,()=>ins(it('var','Ans'))]]));
+const menuRecall=()=>openMenu('RECALL VAR',[...'xyztabcd'].map(v=>[`<i class="vr">${v}</i> = ${safe(()=>fmtV(state.vars[v],{}))}`,()=>ins(it('var',v))]).concat([[`ans = ${safe(()=>fmtV(state.ans,{}))}`,()=>ins(it('var','Ans'))]]));
 const menuClearVar=()=>openMenu('CLEAR VAR?',[['No',()=>{}],['Yes',resetVars]]);
 const menuReset=()=>openMenu('RESET ALL?',[['No',()=>{}],['Yes',resetAll]]);
 const safe=f=>{try{return f()}catch(e){return'—'}};
 
 /* ---------- Modus-Einstellungen ---------- */
-const MODEROWS=[{k:'angle',o:['DEG','RAD']},{k:'fmt',o:['NORM','SCI','ENG']},{k:'fix',o:['FLOAT','0','1','2','3','4','5','6','7','8','9']},{k:'insert',o:['INSERT','OVERTYPE']}];
-const modeVal=r=>r.k==='fix'?(state.fix<0?'FLOAT':String(state.fix)):r.k==='insert'?(state.insert?'INSERT':'OVERTYPE'):state[r.k];
-function openSetup(){state.setup={r:0,c:MODEROWS[0].o.indexOf(modeVal(MODEROWS[0]))};state.mode='setup'}
+const MODEROWS=[{k:'angle',o:['DEGREE','RADIAN','GRADIAN'],v:['DEG','RAD','GRAD']},{k:'fmt',o:['NORMAL','SCI','ENG'],v:['NORM','SCI','ENG']},
+ {k:'fix',o:['FLOAT','0','1','2','3','4','5','6','7','8','9'],v:[-1,0,1,2,3,4,5,6,7,8,9]},{k:'cplx',o:['REAL','a+b<i>i</i>','r∠θ'],v:['REAL','a+bi','r∠θ']},
+ {k:'insert',o:['INSERT','OVERTYPE'],v:[true,false]}];
+const modeIdx=r=>Math.max(0,r.v.indexOf(state[r.k]));
+function openSetup(){state.setup={r:0,c:modeIdx(MODEROWS[0]),top:0};state.mode='setup'}
 function setupKey(id,sec){const S_=state.setup,row=MODEROWS[S_.r];
- if(id==='clear'||id==='mode'){state.mode='home';state.setup=null;return}
- if(id==='up'||id==='down'){S_.r=(S_.r+(id==='up'?-1:1)+MODEROWS.length)%MODEROWS.length;S_.c=Math.max(0,MODEROWS[S_.r].o.indexOf(modeVal(MODEROWS[S_.r])));return}
+ if(id==='clear'||(sec&&id==='mode')){state.mode='home';state.setup=null;return}
+ if(id==='up'||id==='down'){S_.r=Math.max(0,Math.min(MODEROWS.length-1,S_.r+(id==='up'?-1:1)));S_.c=modeIdx(MODEROWS[S_.r]);return}
  if(id==='left'||id==='right'){S_.c=(S_.c+(id==='left'?-1:1)+row.o.length)%row.o.length;return}
- if(id==='enter'){const v=row.o[S_.c];if(row.k==='fix')state.fix=v==='FLOAT'?-1:+v;else if(row.k==='insert')state.insert=v==='INSERT';else state[row.k]=v;saveSet()}}
+ if(id==='enter'){state[row.k]=row.v[S_.c];saveSet()}}
 
+/* ---------- Statistik-Dialoge (DATA/FREQ … CALC) ---------- */
+function openSD(title,rows,done){const mem=state.sdMem[title]||[];state.sd={title,rows:rows.map((r,j)=>({...r,v:mem[j]??r.v??0})),r:0,done};state.sd.c=state.sd.rows[0].v;state.mode='sdlg'}
+function sdKey(id,sec){const d=state.sd,n=d.rows.length;
+ if(id==='clear'||(sec&&id==='mode')){state.sd=null;state.mode='home';return}
+ if(id==='up'||id==='down'){d.r=Math.max(0,Math.min(n,d.r+(id==='up'?-1:1)));if(d.r<n)d.c=d.rows[d.r].v;return}
+ if((id==='left'||id==='right')&&d.r<n){const o=d.rows[d.r].o;d.c=(d.c+(id==='left'?-1:1)+o.length)%o.length;return}
+ if(id==='enter'){if(d.r<n){d.rows[d.r].v=d.c;return}state.sdMem[d.title]=d.rows.map(r=>r.v);const vals=d.rows.map(r=>r.o[r.v]);state.sd=null;state.mode='home';d.done(vals)}}
 /* ---------- Eingabemasken (Werkzeuge) & Ergebnisseiten ---------- */
 const nItems=s=>[...s].map(ch=>ch==='-'?it('neg'):it('c',ch));
 function openTool(title,fields,done,opt={}){state.tool={title,fields:fields.map(f=>{const e=newEd(clone(f.init||[]));e.fresh=e.root.items.length>0;return{l:f.l,ed:e}}),idx:0,done,opt};state.mode='tool';ed=state.tool.fields[0].ed}
@@ -594,20 +617,50 @@ function dataKey(id,sec){const d=state.data,col=state.lists[LN[d.c]];
  if(id==='del'&&(d.ed.fresh||!d.ed.root.items.length)){if(d.r<col.length){col.splice(d.r,1);dataLoad()}return true}
  if(id==='clear'){if(d.ed.root.items.length&&!d.ed.fresh)dataLoad();return true}
  return false}
-function median(a){const n=a.length;if(!n)fail('NO DATA');const m=n>>1;return n%2?a[m]:div(add(a[m-1],a[m]),Q(2))}
-function stats1(){const D=state.lists.L1;if(!D.length)fail('NO DATA (L1)');const n=Q(D.length);let sx=Q(0),sxx=Q(0);
- for(const v of D){sx=add(sx,v);sxx=add(sxx,mul(v,v))}const mean=div(sx,n),ss=sub(sxx,div(mul(sx,sx),n));
- const srt=[...D].sort((a,b)=>num(a)-num(b)),h=D.length>>1,lo=srt.slice(0,h),hi=srt.slice(D.length%2?h+1:h);
- const ls=[L('n=',D.length),L('<i class="vr">x̄</i>=',fmtD(mean)),L('Σ<i class="vr">x</i>=',fmtD(sx)),L('Σ<i class="vr">x</i>²=',fmtD(sxx)),
-  L('S<i class="vr">x</i>=',D.length>1?fmtD(sqrtV(div(ss,Q(D.length-1)))):'—'),L('σ<i class="vr">x</i>=',fmtD(sqrtV(div(ss,n)))),
-  L('min<i class="vr">X</i>=',fmtD(srt[0])),L('Q<sub>1</sub>=',lo.length?fmtD(median(lo)):'—'),L('Med=',fmtD(median(srt))),L('Q<sub>3</sub>=',hi.length?fmtD(median(hi)):'—'),L('max<i class="vr">X</i>=',fmtD(srt[srt.length-1]))];
- openRes('1-VAR STATS (L1)',ls)}
-function stats2(){const X=state.lists.L1,Y=state.lists.L2;if(!X.length||X.length!==Y.length)fail('DIM MISMATCH');const n=Q(X.length);
- let sx=Q(0),sy=Q(0),sxx=Q(0),syy=Q(0),sxy=Q(0);X.forEach((x,j)=>{const y=Y[j];sx=add(sx,x);sy=add(sy,y);sxx=add(sxx,mul(x,x));syy=add(syy,mul(y,y));sxy=add(sxy,mul(x,y))});
- const Sxy=sub(mul(n,sxy),mul(sx,sy)),Sxx=sub(mul(n,sxx),mul(sx,sx)),Syy=sub(mul(n,syy),mul(sy,sy));
- const a=div(Sxy,Sxx),b=div(sub(sy,mul(a,sx)),n),r=div(Sxy,sqrtV(mul(Sxx,Syy)));
- openRes('2-VAR / LinReg  y=ax+b',[L('n=',X.length),L('<i class="vr">x̄</i>=',fmtD(div(sx,n))),L('<i class="vr">ȳ</i>=',fmtD(div(sy,n))),L('Σ<i class="vr">xy</i>=',fmtD(sxy)),
-  L('<i class="vr">a</i>=',fmtD(a)),L('<i class="vr">b</i>=',fmtD(b)),L('<i class="vr">r</i>=',fmtD(r)),L('<i class="vr">r</i>²=',fmtD(mul(r,r)))])}
+function median(a){const n=a.length;if(!n)fail('STAT');const m=n>>1;return n%2?a[m]:div(add(a[m-1],a[m]),Q(2))}
+function getL(nm){const L_=state.lists[nm];if(!L_||!L_.length)fail('STAT');return L_}
+function getF(nm,n){if(nm==='ONE')return Array(n).fill(1);const F=state.lists[nm];if(!F||F.length!==n)fail('DIM MISMATCH');
+ return F.map(v=>{const k=num(v);if(!(k>=0)||!Number.isInteger(k))fail('STAT');return k})}
+function expand(L_,F){const E=[];L_.forEach((v,j)=>{for(let k=0;k<F[j];k++){E.push(v);if(E.length>100000)fail('STAT')}});if(!E.length)fail('STAT');return E}
+const pasteV=v=>()=>{state.mode='home';ed=home;ins(valItems(v))};
+function showStats(title,rows){const items=rows.map(([l,v])=>[`${l}=${v==null?'—':safe(()=>fmtD(v))}`,v==null?null:pasteV(v)]);state.statvars={title,items};openMenu(title,items,{ret:'home'})}
+function sums(E){let s=Q(0),s2=Q(0);for(const v of E){s=add(s,v);s2=add(s2,mul(v,v))}return[s,s2]}
+function sdev(s,s2,n,k){const ss=sub(s2,div(mul(s,s),Q(n)));return n-k>0?sqrtV(div(ss,Q(n-k))):null}
+function quart(E){const srt=[...E].sort((a,b)=>num(a)-num(b)),h=srt.length>>1,lo=srt.slice(0,h),hi=srt.slice(srt.length%2?h+1:h);
+ return{srt,q1:lo.length?median(lo):median(srt),med:median(srt),q3:hi.length?median(hi):median(srt)}}
+const XV='<i class="vr">x</i>',YV='<i class="vr">y</i>';
+function stats1(dn,fn){const D=getL(dn),E=expand(D,getF(fn,D.length)),n=E.length,[s,s2]=sums(E),qq=quart(E);
+ showStats(`1-Var:${dn},${fn==='ONE'?1:fn}`,[['n',Q(n)],[`${XV}̄`,div(s,Q(n))],[`S${XV}`,sdev(s,s2,n,1)],[`σ${XV}`,sdev(s,s2,n,0)],[`Σ${XV}`,s],[`Σ${XV}²`,s2],
+  [`min${XV.replace('x','X')}`,qq.srt[0]],['Q1',qq.q1],['Med',qq.med],['Q3',qq.q3],[`max${XV.replace('x','X')}`,qq.srt[qq.srt.length-1]]])}
+function pairs(xn,yn,fn){const X=getL(xn),Y=getL(yn);if(X.length!==Y.length)fail('DIM MISMATCH');const F=getF(fn,X.length),P_=[];
+ X.forEach((x,j)=>{for(let k=0;k<F[j];k++)P_.push([x,Y[j]])});if(!P_.length)fail('STAT');return P_}
+function stats2(xn,yn,fn){const P_=pairs(xn,yn,fn),n=P_.length,X=P_.map(p=>p[0]),Y=P_.map(p=>p[1]),[sx,sxx]=sums(X),[sy,syy]=sums(Y);
+ let sxy=Q(0);P_.forEach(([x,y])=>sxy=add(sxy,mul(x,y)));const nx=X.map(num),ny=Y.map(num),mn=a=>a.reduce((p,c)=>num(c)<num(p)?c:p),mx=a=>a.reduce((p,c)=>num(c)>num(p)?c:p);
+ showStats(`2-Var:${xn},${yn},${fn==='ONE'?1:fn}`,[['n',Q(n)],[`${XV}̄`,div(sx,Q(n))],[`S${XV}`,sdev(sx,sxx,n,1)],[`σ${XV}`,sdev(sx,sxx,n,0)],
+  [`${YV}̄`,div(sy,Q(n))],[`S${YV}`,sdev(sy,syy,n,1)],[`σ${YV}`,sdev(sy,syy,n,0)],[`Σ${XV}`,sx],[`Σ${XV}²`,sxx],[`Σ${YV}`,sy],[`Σ${YV}²`,syy],[`Σ${XV}${YV}`,sxy],
+  ['minX',mn(X)],['maxX',mx(X)],['minY',mn(Y)],['maxY',mx(Y)]])}
+function lsq(rows,ys){const k=rows[0].length,A=Array.from({length:k},()=>Array(k+1).fill(0));
+ rows.forEach((r,i)=>{for(let a=0;a<k;a++){for(let b=0;b<k;b++)A[a][b]+=r[a]*r[b];A[a][k]+=r[a]*ys[i]}});
+ for(let c=0;c<k;c++){let p=c;for(let r=c+1;r<k;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;if(Math.abs(A[p][c])<1e-300)fail('STAT');[A[c],A[p]]=[A[p],A[c]];
+  for(let r=0;r<k;r++)if(r!==c){const f=A[r][c]/A[c][c];for(let b=c;b<=k;b++)A[r][b]-=f*A[c][b]}}
+ return A.map((r,i)=>r[k]/r[i])}
+function corr(a,b){const n=a.length,ma=a.reduce((p,c)=>p+c,0)/n,mb=b.reduce((p,c)=>p+c,0)/n;let sab=0,saa=0,sbb=0;a.forEach((x,i)=>{sab+=(x-ma)*(b[i]-mb);saa+=(x-ma)**2;sbb+=(b[i]-mb)**2});if(!saa||!sbb)fail('STAT');return sab/Math.sqrt(saa*sbb)}
+function R2(ys,fit){const m=ys.reduce((p,c)=>p+c,0)/ys.length;let r=0,t=0;ys.forEach((y,i)=>{r+=(y-fit[i])**2;t+=(y-m)**2});return t?1-r/t:1}
+const RV=v=>Rl(clean(v));
+const REGS={
+ 'LinReg ax+b':(x,y)=>{const[a,b]=lsq(x.map(v=>[v,1]),y),r=corr(x,y);return[['a',a],['b',b],['r²',r*r],['r',r]]},
+ 'PropReg ax':(x,y)=>{const[a]=lsq(x.map(v=>[v]),y);return[['a',a],['r²',R2(y,x.map(v=>a*v))]]},
+ 'RecipReg a/x+b':(x,y)=>{if(x.some(v=>v===0))fail('DOMAIN');const t=x.map(v=>1/v),[a,b]=lsq(t.map(v=>[v,1]),y),r=corr(t,y);return[['a',a],['b',b],['r²',r*r],['r',r]]},
+ 'QuadraticReg':(x,y)=>{const c=lsq(x.map(v=>[v*v,v,1]),y);if(x.length<3)fail('STAT');return[['a',c[0]],['b',c[1]],['c',c[2]],['R²',R2(y,x.map(v=>c[0]*v*v+c[1]*v+c[2]))]]},
+ 'CubicReg':(x,y)=>{if(x.length<4)fail('STAT');const c=lsq(x.map(v=>[v**3,v*v,v,1]),y);return[['a',c[0]],['b',c[1]],['c',c[2]],['d',c[3]],['R²',R2(y,x.map(v=>c[0]*v**3+c[1]*v*v+c[2]*v+c[3]))]]},
+ 'LnReg a+blnx':(x,y)=>{if(x.some(v=>v<=0))fail('DOMAIN');const t=x.map(Math.log),[a,b]=lsq(t.map(v=>[1,v]),y),r=corr(t,y);return[['a',a],['b',b],['r²',r*r],['r',r]]},
+ 'PwrReg ax^b':(x,y)=>{if(x.some(v=>v<=0)||y.some(v=>v<=0))fail('DOMAIN');const t=x.map(Math.log),u=y.map(Math.log),[c0,b]=lsq(t.map(v=>[1,v]),u),r=corr(t,u);return[['a',Math.exp(c0)],['b',b],['r²',r*r],['r',r]]},
+ 'ExpReg ab^x':(x,y)=>{if(y.some(v=>v<=0))fail('DOMAIN');const u=y.map(Math.log),[c0,c1]=lsq(x.map(v=>[1,v]),u),r=corr(x,u);return[['a',Math.exp(c0)],['b',Math.exp(c1)],['r²',r*r],['r',r]]}};
+function regress(name,xn,yn,fn){const P_=pairs(xn,yn,fn),x=P_.map(p=>num(p[0])),y=P_.map(p=>num(p[1]));if(x.length<2)fail('STAT');
+ showStats(name,REGS[name](x,y).map(([l,v])=>[l.replace(/^([a-zA-Z]+)/,'<i class="vr">$1</i>'),RV(v)]))}
+const LO=['L1','L2','L3'],FO=['ONE','L1','L2','L3'];
+const dlg1=()=>openSD('1-VAR STATS',[{l:'DATA:',o:LO},{l:'FREQ:',o:FO}],v=>{try{stats1(v[0],v[1])}catch(e){showErr(e)}});
+const dlg2=(name,f)=>()=>openSD(name,[{l:'XDATA:',o:LO},{l:'YDATA:',o:LO,v:1},{l:'FREQ:',o:FO}],v=>{try{f(v[0],v[1],v[2])}catch(e){showErr(e)}});
 function erfc(x){if(x<0)return 2-erfc(-x);if(x<2.5){let s=0,t=x,k=0;const x2=x*x;while(Math.abs(t)>1e-17*Math.abs(s)||k<3){s+=t/(2*k+1);k++;t*=-x2/k}return 1-2/Math.sqrt(Math.PI)*s}
  let f=0;for(let k=80;k>=1;k--)f=k/2/(x+f);return Math.exp(-x*x)/Math.sqrt(Math.PI)/(x+f)}
 const ncdf=z=>0.5*erfc(-z/Math.SQRT2),npdf=z=>Math.exp(-z*z/2)/Math.sqrt(2*Math.PI);
@@ -622,14 +675,20 @@ function lnFact(n){let s=0;for(let k=2;k<=n;k++)s+=Math.log(k);return s}
 function binpdf(n,p,k){if(k<0||k>n)return 0;if(p===0)return k===0?1:0;if(p===1)return k===n?1:0;return Math.exp(lnFact(n)-lnFact(k)-lnFact(n-k)+k*Math.log(p)+(n-k)*Math.log(1-p))}
 const one=(t,v)=>openRes(t,[L('',fmtReal(clean(v)))]);
 const nN=v=>num(v),nI=v=>Number(needInt(v,0));
-const menuStat=()=>openMenu('STAT-REG / DISTR',[
- ['1-Var Stats (L1)',()=>{try{stats1()}catch(e){showErr(e)}}],['2-Var / LinReg (L1,L2)',()=>{try{stats2()}catch(e){showErr(e)}}],
+const statVars=()=>{if(state.statvars)openMenu(state.statvars.title,state.statvars.items,{ret:'home'});else state.notice='<div style="text-align:center;margin-top:.4em">Calculate<br>1-Var,2-Var Stat<br>or a regression.</div>'};
+const menuStat=()=>openTabs([
+ {t:'STAT-REG',items:[['StatVars',statVars],['1-VAR STATS',dlg1],['2-VAR STATS',dlg2('2-VAR STATS',stats2)],
+  ...Object.keys(REGS).map(k=>[k.replace('^b','^b'),dlg2(k,(a,b,c)=>regress(k,a,b,c))])]},
+ {t:'DISTR',items:[
  ['Normalpdf',()=>openTool('Normalpdf',[fld('x=','0'),fld('μ=','0'),fld('σ=','1')],v=>{const s=nN(v[2]);if(s<=0)fail('DOMAIN');one('Normalpdf',npdf((nN(v[0])-nN(v[1]))/s)/s)})],
- ['Normalcdf',()=>openTool('Normalcdf',[fld('lower=','-1'),fld('upper=','1'),fld('μ=','0'),fld('σ=','1')],v=>{const m=nN(v[2]),s=nN(v[3]);if(s<=0)fail('DOMAIN');one('Normalcdf',ncdf((nN(v[1])-m)/s)-ncdf((nN(v[0])-m)/s))})],
- ['invNorm',()=>openTool('invNorm',[fld('area=','0.5'),fld('μ=','0'),fld('σ=','1')],v=>one('invNorm',nN(v[1])+nN(v[2])*invN(nN(v[0]))))],
- ['Binompdf',()=>openTool('Binompdf',[fld('n=','10'),fld('p=','0.5'),fld('x=','5')],v=>one('Binompdf',binpdf(nI(v[0]),nN(v[1]),nI(v[2]))))],
- ['Binomcdf',()=>openTool('Binomcdf',[fld('n=','10'),fld('p=','0.5'),fld('x=','5')],v=>{let s=0;for(let k=0;k<=nI(v[2]);k++)s+=binpdf(nI(v[0]),nN(v[1]),k);one('Binomcdf',Math.min(1,s))})],
- ['Poissonpdf',()=>openTool('Poissonpdf',[fld('μ=','1'),fld('x=','0')],v=>{const m=nN(v[0]),k=nI(v[1]);one('Poissonpdf',Math.exp(-m+k*Math.log(m)-lnFact(k)))})]]);
+ ['Normalcdf',()=>openTool('Normalcdf',[fld('LOWER=','-1'),fld('UPPER=','1'),fld('μ=','0'),fld('σ=','1')],v=>{const m=nN(v[2]),s=nN(v[3]);if(s<=0)fail('DOMAIN');one('Normalcdf',ncdf((nN(v[1])-m)/s)-ncdf((nN(v[0])-m)/s))})],
+ ['invNormal',()=>openTool('invNormal',[fld('area=','0.5'),fld('μ=','0'),fld('σ=','1')],v=>one('invNormal',nN(v[1])+nN(v[2])*invN(nN(v[0]))))],
+ ['Binomialpdf',()=>openTool('Binomialpdf',[fld('n=','10'),fld('p=','0.5'),fld('x=','5')],v=>one('Binomialpdf',binpdf(nI(v[0]),nN(v[1]),nI(v[2]))))],
+ ['Binomialcdf',()=>openTool('Binomialcdf',[fld('n=','10'),fld('p=','0.5'),fld('x=','5')],v=>{let s=0;for(let k=0;k<=nI(v[2]);k++)s+=binpdf(nI(v[0]),nN(v[1]),k);one('Binomialcdf',Math.min(1,s))})],
+ ['Poissonpdf',()=>openTool('Poissonpdf',[fld('μ=','1'),fld('x=','0')],v=>{const m=nN(v[0]),k=nI(v[1]);one('Poissonpdf',Math.exp(-m+k*Math.log(m)-lnFact(k)))})],
+ ['Poissoncdf',()=>openTool('Poissoncdf',[fld('μ=','1'),fld('x=','0')],v=>{const m=nN(v[0]);let s=0;for(let k=0;k<=nI(v[1]);k++)s+=Math.exp(-m+k*Math.log(m)-lnFact(k));one('Poissoncdf',Math.min(1,s))})],
+ ['Geometpdf',()=>openTool('Geometpdf',[fld('p=','0.5'),fld('x=','1')],v=>{const p=nN(v[0]),k=nI(v[1]);if(k<1)fail('DOMAIN');one('Geometpdf',p*Math.pow(1-p,k-1))})],
+ ['Geometcdf',()=>openTool('Geometcdf',[fld('p=','0.5'),fld('x=','1')],v=>{const p=nN(v[0]),k=nI(v[1]);if(k<1)fail('DOMAIN');one('Geometcdf',1-Math.pow(1-p,k))})]]}]);
 // Tabelle & Ausdrucksauswertung
 const toolTable=()=>openTool('TABLE  f(x)',[{l:'f(<i class="vr">x</i>)=',init:homeInit()},fld('Start=','0'),fld('Step=','1')],(v)=>{
  const f=v[0],x0=v[1],st=v[2];if(!f.items.length)fail('SYNTAX');
@@ -731,6 +790,7 @@ function press(id){
   if(state.err){errKey(id,sec)}
   else if(state.mode==='menu')menuKey(id,sec);
   else if(state.mode==='setup')setupKey(id,sec);
+  else if(state.mode==='sdlg')sdKey(id,sec);
   else if(state.mode==='res')resKey(id,sec);
   else if(state.mode==='tool'&&toolKey(id,sec)){}
   else if(state.mode==='data'&&dataKey(id,sec)){}
@@ -749,9 +809,10 @@ function homeKey(id,sec){
   state.sel=-1}
  if(id==='up'||id==='down'){if(vert(ed,id))return true;if(id==='up'&&state.hist.length)state.sel=state.hist.length-1;return true}
  return false}
-function errKey(id,sec){if(id==='up'||id==='down'){state.err.sel^=1;return}
- const q=(id==='1'&&!sec)||(id==='enter'&&state.err.sel===0)||id==='clear';state.err=null;
+function errKey(id,sec){const q=id==='clear';state.err=null;
  if(q){if(state.mode==='home')clearEd(home);else if(state.mode==='res'){state.res=null;state.mode='home'}}}
+const EMSG={SYNTAX:'Syntax','DIVIDE BY 0':'Divide by 0',DOMAIN:'Domain',OVERFLOW:'Overflow','NONREAL ANS':'Non-real ans',ARGUMENT:'Argument',ITERATIONS:'Iterations',
+ 'NO SOLUTION FOUND':'No sign change','NO UNIQUE SOLUTION':'No solution found','DIM MISMATCH':'Dim mismatch',STAT:'Statistics','OP NOT DEFINED':'Op not defined',ERROR:'Invalid'};
 
 /* =====================================================================
    4) BENUTZEROBERFLÄCHE – Tastengeometrie aus Bildkoordinaten
@@ -827,21 +888,30 @@ document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey)return;let id=/^
 /* ---------- Displayausgabe ---------- */
 function applyContrast(){lcd.style.setProperty('--ink',['#5d6259','#4a4f47','#2c3029','#0d100c','#050605','#000','#000'][state.ct+3]);lcd.style.filter=state.ct>1?`contrast(${1+(state.ct-1)*.08})`:''}
 function renderStatus(){let up=false,dn=false;
- if(state.mode==='home'){up=state.hist.length>0&&state.sel!==0;dn=state.sel>=0}else if(state.mode==='data'){up=dn=false}else if(state.mode==='menu'||state.mode==='res'||state.mode==='tool'||state.mode==='setup'){up=dn=true}
+ if(state.mode==='home'){up=state.hist.length>0&&state.sel!==0;dn=state.sel>=0}else if(state.mode==='data'||state.mode==='sdlg'){up=dn=false}else if(state.mode==='menu'||state.mode==='res'||state.mode==='tool'||state.mode==='setup'){up=dn=true}
  const ind=[state.angle];if(state.fmt!=='NORM')ind.push(state.fmt);if(state.fix>=0)ind.push('FIX');if(!state.insert)ind.push('OVR');
  st.innerHTML=`<span class="s1">${state.second?'2ND':''}</span><span class="s2">${ind.join(' ')}</span><span class="s3">${up?'▲':''}${dn?'▼':''}</span>`;
  pad.querySelector('[data-id="2nd"]').classList.toggle('on',state.second)}
 function scrollToEl(el){if(!el)return;const t=el.offsetTop,h=el.offsetHeight;if(t<scr.scrollTop)scr.scrollTop=t;else if(t+h>scr.scrollTop+scr.clientHeight)scr.scrollTop=t+h-scr.clientHeight}
+let MZ=16;function fit(chars,lines){MZ=Math.max(10,Math.min(scr.clientHeight/(lines*1.3),scr.clientWidth/(chars*0.62)));return`style="font-size:${MZ}px"`}
+function visRows(){return Math.max(2,Math.floor(scr.clientHeight/(MZ*1.3))-1)}
 function render(){renderStatus();lcd.classList.toggle('off',state.off);if(state.off)return;let o='';
- if(state.notice){scr.innerHTML=`<div class="msg" style="margin-top:.6em">${state.notice}</div>`;return}
- if(state.err){o=`<div class="msg">${state.err.msg}${/ERROR|FOUND|SOLUTION|DEFINED|DATA|MISMATCH/.test(state.err.msg)?'':' ERROR'}</div><div class="mi${state.err.sel===0?' on':''}"><span class="mn">1:</span>Quit</div><div class="mi${state.err.sel===1?' on':''}"><span class="mn">2:</span>Goto</div>`;scr.innerHTML=o;scr.scrollTop=0;return}
+ if(state.notice){scr.innerHTML=`<div class="mz" ${fit(18,4)}>${/</.test(state.notice)?state.notice:`<div class="msg" style="margin-top:.6em">${state.notice}</div>`}</div>`;return}
+ if(state.err){scr.innerHTML=`<div class="mz" ${fit(16,4)}><div class="errt"><span>Error</span></div><div class="errm">${EMSG[state.err.msg]||state.err.msg}</div></div>`;scr.scrollTop=0;return}
  switch(state.mode){
  case'home':o=state.hist.map((e,j)=>`<div class="e${j===state.sel?' sel':''}"><div class="x">${rRow(e.root,null,true)}</div><div class="v">${safe(()=>fmtEntry(e))}</div></div>`).join('')+
   `<div class="e in"><div class="x">${rRow(home.root,home,true)}</div></div>`;scr.innerHTML=o;
   if(state.sel>=0)scrollToEl(scr.children[state.sel]);else scr.scrollTop=scr.scrollHeight;return;
- case'menu':{const m=state.menu;o=`<div class="mt">${m.title}</div>`+m.items.map((x,j)=>`<div class="mi${j===m.sel?' on':''}"><span class="mn">${j<9?j+1:j===9?0:''}${j<10?':':''}</span>${x[0]}</div>`).join('');
-  scr.innerHTML=o;const s=scr.children[m.sel+1];scr.scrollTop=Math.max(0,s.offsetTop-scr.clientHeight+s.offsetHeight+2);if(m.sel===0)scr.scrollTop=0;return}
- case'setup':o=MODEROWS.map((r,ri)=>`<div class="mr">${r.o.map((v,ci)=>`<span class="opt${modeVal(r)===v?' on':''}${state.setup.r===ri&&state.setup.c===ci?' cu':''}">${v}</span>`).join('')}</div>`).join('');scr.innerHTML=o;scr.scrollTop=0;return;
+ case'menu':{const m=state.menu,its=m.tabs[m.tab].items,fz=fit(17,4),V=visRows();if(m.sel<m.top)m.top=m.sel;if(m.sel>=m.top+V)m.top=m.sel-V+1;
+  o=`<div class="mz" ${fz}><div class="tabs">${m.tabs.map((t,j)=>`<span class="tab${j===m.tab?' on':''}">${t.t}</span>`).join(' ')}</div>`;
+  for(let j=m.top;j<Math.min(its.length,m.top+V);j++){const sep=(j===m.top&&m.top>0)?'↑':(j===m.top+V-1&&j<its.length-1)?'↓':':';
+   o+=`<div class="mi${j===m.sel?' on':''}"><span class="mn">${mLabel(j)}${sep}</span>${its[j][0]}</div>`}
+  scr.innerHTML=o+'</div>';scr.scrollTop=0;return}
+ case'setup':{const S_=state.setup,fz=fit(24,4),V=visRows()+1;if(S_.r<S_.top)S_.top=S_.r;if(S_.r>=S_.top+V)S_.top=S_.r-V+1;
+  o=`<div class="mz" ${fz}>`+MODEROWS.slice(S_.top,S_.top+V).map((r,k)=>{const ri=k+S_.top;return`<div class="mr">${r.o.map((v,ci)=>`<span class="opt${modeIdx(r)===ci?' on':''}${S_.r===ri&&S_.c===ci?' cu':''}">${v}</span>`).join('')}</div>`}).join('')+
+   (S_.top>0?'<span class="arr up">↑</span>':'')+(S_.top+V<MODEROWS.length?'<span class="arr">↓</span>':'')+'</div>';scr.innerHTML=o;scr.scrollTop=0;return}
+ case'sdlg':{const d=state.sd;o=`<div class="mz" ${fit(21,5.4)}><div class="mt">${d.title}</div>`+d.rows.map((r,ri)=>`<div class="sr"><span class="sl">${r.l}</span>${r.o.map((v,ci)=>`<span class="opt${r.v===ci?' on':''}${d.r===ri&&d.c===ci?' cu':''}">${v}</span>`).join('')}</div>`).join('')+
+  `<div class="scalc"><span class="opt${d.r===d.rows.length?' cu':''}">CALC</span></div></div>`;scr.innerHTML=o;scr.scrollTop=0;return}
  case'tool':{const T=state.tool;o=`<div class="mt">${T.title}</div>`+T.fields.map((f,j)=>`<div class="fl${j===T.idx?' act':''}"><span class="lb">${f.l}</span>${rRow(f.ed.root,j===T.idx?f.ed:null,true)}</div>`).join('');
   scr.innerHTML=o;const a=scr.children[T.idx+1];scrollToEl(a);return}
  case'data':{const d=state.data,N=4;if(d.r<d.top)d.top=d.r;if(d.r>=d.top+N)d.top=d.r-N+1;
