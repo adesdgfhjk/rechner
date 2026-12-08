@@ -452,8 +452,9 @@ function fmtReal(x){if(!Number.isFinite(x))fail('OVERFLOW');if(Object.is(x,-0))x
   const lim=mode==='ENG'?1000:10;if(parseFloat(ms)>=lim){e+=mode==='ENG'?3:1;ms=fm(e)}else if(a!==0&&parseFloat(ms)<1&&mode==='SCI'){e-=1;ms=fm(e)}
   s=ms+`<span class="x10">×10<sup>${e<0?'−'+(-e):e}</sup></span>`}
  return(ng?'−':'')+s}
-const fr=(a,b)=>`<span class="frac"><span class="nu">${a}</span><span class="de">${b}</span></span>`;
-const rad=m=>`<span class="sq"><span class="rd">√</span><span class="rb">${m}</span></span>`;
+const CL=()=>state.disp==='CL';
+const fr=(a,b)=>CL()?`${/[+−]/.test(String(a).slice(1))?`(${a})`:a}/${b}`:`<span class="frac"><span class="nu">${a}</span><span class="de">${b}</span></span>`;
+const rad=m=>CL()?`√(${m})`:`<span class="sq"><span class="rd">√</span><span class="rb">${m}</span></span>`;
 const dig=n=>babs(n).toString().length;
 function approxFrac(x){if(!Number.isFinite(x))return null;let h0=1,h1=0,k0=0,k1=1,v=x;
  for(let j=0;j<40;j++){const a=Math.floor(v);[h0,h1]=[a*h0+h1,h0];[k0,k1]=[a*k0+k1,k0];if(k0>1e6)return null;
@@ -468,7 +469,7 @@ function fmtV(v,o={}){
   if(o.dec)return fmtReal(num(v));
   if(v.d===1n)return dig(n)>10?fmtReal(num(v)):sg+n;
   if(dig(n)+dig(v.d)>12)return fmtReal(num(v));
-  if(o.mixed&&n>v.d)return sg+(n/v.d)+fr(n%v.d,v.d);
+  if(o.mixed&&n>v.d)return sg+(n/v.d)+(CL()?'⌟':'')+fr(n%v.d,v.d);
   return sg+fr(n,v.d)}
  case's':{if(o.dec)return fmtReal(num(v));const D=v.a.d*v.b.d/bgcd(v.a.d,v.b.d),A=v.a.n*(D/v.a.d),B=v.b.n*(D/v.b.d);
   if(dig(A)+dig(B)+dig(D)>13)return fmtReal(num(v));const bb=(babs(B)===1n?'':babs(B))+rad(v.m);
@@ -526,6 +527,18 @@ function rRow(row,e,top){const its=row.items,here=e&&e.row===row,cur=`<span clas
  let h='';for(let j=0;j<its.length;j++){if(here&&e.i===j)h+=cur;h+=rIt(its[j],e)}if(here&&e.i===its.length)h+=cur;
  return`<span class="row">${h}</span>`}
 function rIt(x,e){const r=t=>rRow(t,e),s=x.s;
+ if(CL()&&s){const pw=t=>t.items.length>1?`(${r(t)})`:r(t);switch(x.k){
+  case'frac':return pw(s[0])+'/'+pw(s[1]);
+  case'pow':return'^'+pw(s[0]);
+  case'sqrt':return`√(${r(s[0])})`;
+  case'root':return`${r(s[0])}<sup>x</sup>√(${r(s[1])})`;
+  case'epow':return`<i class="vr">e</i>^(${r(s[0])})`;
+  case'tpow':return`10^(${r(s[0])})`;
+  case'mixed':return r(s[0])+'⌟'+r(s[1])+'/'+r(s[2]);
+  case'logb':return`logBASE(${r(s[0])},${r(s[1])})`;
+  case'sum':return`∑(<i class="vr">x</i>,${r(s[0])},${r(s[1])},${r(s[2])})`;
+  case'deriv':return`<i class="vr">d</i>/<i class="vr">dx</i>(${r(s[0])},${r(s[1])})`;
+  case'integ':return`∫(${r(s[0])},${r(s[1])},${r(s[2])})`;}}
  switch(x.k){
  case'c':return x.v==='ᴇ'?'<span class="ee">E</span>':x.v;
  case'op':return`<span class="op">${x.v}</span>`;
