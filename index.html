@@ -661,8 +661,8 @@ const REGS={
 function regress(name,xn,yn,fn){const P_=pairs(xn,yn,fn),x=P_.map(p=>num(p[0])),y=P_.map(p=>num(p[1]));if(x.length<2)fail('STAT');
  showStats(name,REGS[name](x,y).map(([l,v])=>[l.replace(/^([a-zA-Z]+)/,'<i class="vr">$1</i>'),RV(v)]))}
 const LO=['L1','L2','L3'],FO=['ONE','L1','L2','L3'];
-const dlg1=()=>openSD('1-VAR STATS',[{l:'DATA:',o:LO},{l:'FREQ:',o:FO}],v=>{try{stats1(v[0],v[1])}catch(e){showErr(e)}});
-const dlg2=(name,f)=>()=>openSD(name,[{l:'XDATA:',o:LO},{l:'YDATA:',o:LO,v:1},{l:'FREQ:',o:FO}],v=>{try{f(v[0],v[1],v[2])}catch(e){showErr(e)}});
+const dlg1=()=>openSD('1-VAR STATS',[{l:'DATA:',o:LO},{l:'FREQ:',o:FO}],v=>{try{stats1(v[0],v[1])}catch(e){showErr(e);state.statRet=true}});
+const dlg2=(name,f)=>()=>openSD(name,[{l:'XDATA:',o:LO},{l:'YDATA:',o:LO,v:1},{l:'FREQ:',o:FO}],v=>{try{f(v[0],v[1],v[2])}catch(e){showErr(e);state.statRet=true}});
 function erfc(x){if(x<0)return 2-erfc(-x);if(x<2.5){let s=0,t=x,k=0;const x2=x*x;while(Math.abs(t)>1e-17*Math.abs(s)||k<3){s+=t/(2*k+1);k++;t*=-x2/k}return 1-2/Math.sqrt(Math.PI)*s}
  let f=0;for(let k=80;k>=1;k--)f=k/2/(x+f);return Math.exp(-x*x)/Math.sqrt(Math.PI)/(x+f)}
 const ncdf=z=>0.5*erfc(-z/Math.SQRT2),npdf=z=>Math.exp(-z*z/2)/Math.sqrt(2*Math.PI);
@@ -677,7 +677,7 @@ function lnFact(n){let s=0;for(let k=2;k<=n;k++)s+=Math.log(k);return s}
 function binpdf(n,p,k){if(k<0||k>n)return 0;if(p===0)return k===0?1:0;if(p===1)return k===n?1:0;return Math.exp(lnFact(n)-lnFact(k)-lnFact(n-k)+k*Math.log(p)+(n-k)*Math.log(1-p))}
 const one=(t,v)=>openRes(t,[L('',fmtReal(clean(v)))]);
 const nN=v=>num(v),nI=v=>Number(needInt(v,0));
-const statVars=()=>{if(state.statvars&&LO.some(k=>state.lists[k].length))openMenu(state.statvars.title,state.statvars.items,{ret:'home'});else state.notice='<div style="text-align:center;margin-top:.4em">Calculate<br>1-Var,2-Var Stat<br>or a regression.</div>'};
+const statVars=()=>{if(state.statvars&&LO.some(k=>state.lists[k].length))openMenu(state.statvars.title,state.statvars.items,{ret:'home'});else{state.statRet=true;state.notice='<div style="text-align:center;margin-top:.4em">Calculate<br>1-Var,2-Var Stat<br>or a regression.</div>'}};
 const menuStat=()=>openTabs([
  {t:'STAT-REG',items:[['StatVars',statVars],['1-VAR STATS',dlg1],['2-VAR STATS',dlg2('2-VAR STATS',stats2)],
   ...Object.keys(REGS).map(k=>[k.replace('^b','^b'),dlg2(k,(a,b,c)=>regress(k,a,b,c))])]},
@@ -782,7 +782,7 @@ const MT=new Set(['lnlog','e10','fact','pie','sin','cos','tan','var']);
 
 function press(id){
  if(state.off){if(id==='on'&&!state.second){state.off=false;render()}else if(id==='2nd'){state.second=!state.second}return}
- if(state.notice){state.notice=null;if(id==='on'||id==='clear'){render();return}}
+ if(state.notice){state.notice=null;if(state.statRet){state.statRet=false;state.second=false;toolData();render();return}if(id==='on'||id==='clear'){render();return}}
  if(id==='2nd'){state.second=!state.second;render();return}
  const sec=state.second;state.second=false;
  if(!(MT.has(id)&&!sec))lastTap=null;
@@ -809,7 +809,7 @@ function homeKey(id,sec){
   state.sel=-1}
  if(id==='up'||id==='down'){if(vert(ed,id))return true;if(id==='up'&&state.hist.length)state.sel=state.hist.length-1;return true}
  return false}
-function errKey(id,sec){const q=id==='clear';state.err=null;
+function errKey(id,sec){const q=id==='clear';state.err=null;if(state.statRet){state.statRet=false;toolData();return}
  if(q){if(state.mode==='home')clearEd(home);else if(state.mode==='res'){state.res=null;state.mode='home'}}}
 const EMSG={SYNTAX:'Syntax','DIVIDE BY 0':'Divide by 0',DOMAIN:'Domain',OVERFLOW:'Overflow','NONREAL ANS':'Non-real ans',ARGUMENT:'Argument',ITERATIONS:'Iterations',
  'NO SOLUTION FOUND':'No sign change','NO UNIQUE SOLUTION':'No solution found','DIM MISMATCH':'Dim mismatch',STAT:'Statistics','OP NOT DEFINED':'Op not defined',ERROR:'Invalid'};
