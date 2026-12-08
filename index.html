@@ -532,14 +532,15 @@ function applyOp(){if(!state.setop||!state.setop.length){showErr(new CalcError('
  const base=home.root.items.length?[it('('),...clone(home.root.items),it(')')]:[it('var','Ans')];evaluate({items:[...base,...clone(state.setop)]})}
 function resetAll(){Object.assign(state,{cplx:'REAL',statvars:null,sdMem:{},angle:'DEG',fmt:'NORM',fix:-1,insert:true,ct:0,hist:[],sel:-1,ans:Q(0),setop:null,lists:{L1:[],L2:[],L3:[]}});
  resetVars();clearEd(home);applyContrast();saveSet()}
-function quit(){state.data=null;state.menu=null;state.setup=null;state.tool=null;state.res=null;state.mode='home';ed=home}
+function quit(){state.sd=null;state.data=null;state.menu=null;state.setup=null;state.tool=null;state.res=null;state.mode='home';ed=home}
 
 /* ---------- Menüs ---------- */
 function openTabs(tabs,opt={}){const ret=opt.ret||(state.mode==='menu'?state.menu.ret:state.mode);state.menu={tabs,tab:0,sel:0,top:0,ret};state.mode='menu'}
 function openMenu(title,items,opt){openTabs([{t:title,items}],opt)}
 function closeMenu(){state.mode=state.menu.ret;state.menu=null;if(state.mode==='data'&&state.data)ed=state.data.ed;if(state.mode==='home')ed=home}
 function menuKey(id,sec){const m=state.menu,its=m.tabs[m.tab].items,n=its.length;
- if(id==='clear'||(sec&&id==='mode')){closeMenu();return}
+ if(sec&&id==='mode'){quit();return}
+ if(id==='clear')return;
  if((id==='left'||id==='right')&&m.tabs.length>1){m.tab=(m.tab+(id==='left'?-1:1)+m.tabs.length)%m.tabs.length;m.sel=0;m.top=0;return}
  if(id==='up'){m.sel=(m.sel-1+n)%n;return}if(id==='down'){m.sel=(m.sel+1)%n;return}
  let pick=-1;if(id==='enter')pick=m.sel;else if(!sec&&/^\d$/.test(id)){pick=id==='0'?9:+id-1}
@@ -579,10 +580,11 @@ function setupKey(id,sec){const S_=state.setup,row=MODEROWS[S_.r];
 /* ---------- Statistik-Dialoge (DATA/FREQ … CALC) ---------- */
 function openSD(title,rows,done){const mem=state.sdMem[title]||[];state.sd={title,rows:rows.map((r,j)=>({...r,v:mem[j]??r.v??0})),r:0,done};state.sd.c=state.sd.rows[0].v;state.mode='sdlg'}
 function sdKey(id,sec){const d=state.sd,n=d.rows.length;
- if(id==='clear'||(sec&&id==='mode')){state.sd=null;state.mode='home';return}
+ if(sec&&id==='mode'){quit();return}
+ if(id==='clear')return;
  if(id==='up'||id==='down'){d.r=Math.max(0,Math.min(n,d.r+(id==='up'?-1:1)));if(d.r<n)d.c=d.rows[d.r].v;return}
  if((id==='left'||id==='right')&&d.r<n){const o=d.rows[d.r].o;d.c=(d.c+(id==='left'?-1:1)+o.length)%o.length;return}
- if(id==='enter'){if(d.r<n){d.rows[d.r].v=d.c;return}state.sdMem[d.title]=d.rows.map(r=>r.v);const vals=d.rows.map(r=>r.o[r.v]);state.sd=null;state.mode='home';d.done(vals)}}
+ if(id==='enter'){if(d.r<n){d.rows[d.r].v=d.c;d.r++;if(d.r<n)d.c=d.rows[d.r].v;return}state.sdMem[d.title]=d.rows.map(r=>r.v);const vals=d.rows.map(r=>r.o[r.v]);state.sd=null;state.mode='home';d.done(vals)}}
 /* ---------- Eingabemasken (Werkzeuge) & Ergebnisseiten ---------- */
 const nItems=s=>[...s].map(ch=>ch==='-'?it('neg'):it('c',ch));
 function openTool(title,fields,done,opt={}){state.tool={title,fields:fields.map(f=>{const e=newEd(clone(f.init||[]));e.fresh=e.root.items.length>0;return{l:f.l,ed:e}}),idx:0,done,opt};state.mode='tool';ed=state.tool.fields[0].ed}
@@ -613,8 +615,8 @@ function dataKey(id,sec){const d=state.data,col=state.lists[LN[d.c]];
  if(sec&&id==='mode'){quit();return true}
  if(id==='up'||id==='down'){if(vert(d.ed,id))return true;dataMove(0,id==='up'?-1:1);return true}
  if((id==='left'||id==='right')&&(d.ed.fresh||!d.ed.root.items.length)){dataMove(id==='left'?-1:1,0);return true}
- if(id==='enter'){if(!d.ed.root.items.length){dataMove(0,1);return true}evalDec=false;const v=evalRow(d.ed.root);col[d.r]=v;dataMove(0,1);return true}
- if(id==='del'&&(d.ed.fresh||!d.ed.root.items.length)){if(d.r<col.length){col.splice(d.r,1);dataLoad()}return true}
+ if(id==='enter'){if(!d.ed.root.items.length){dataMove(0,1);return true}evalDec=false;const v=evalRow(d.ed.root);col[d.r]=v;state.statvars=null;dataMove(0,1);return true}
+ if(id==='del'&&(d.ed.fresh||!d.ed.root.items.length)){if(d.r<col.length){col.splice(d.r,1);state.statvars=null;dataLoad()}return true}
  if(id==='clear'){if(d.ed.root.items.length&&!d.ed.fresh)dataLoad();return true}
  return false}
 function median(a){const n=a.length;if(!n)fail('STAT');const m=n>>1;return n%2?a[m]:div(add(a[m-1],a[m]),Q(2))}
@@ -675,7 +677,7 @@ function lnFact(n){let s=0;for(let k=2;k<=n;k++)s+=Math.log(k);return s}
 function binpdf(n,p,k){if(k<0||k>n)return 0;if(p===0)return k===0?1:0;if(p===1)return k===n?1:0;return Math.exp(lnFact(n)-lnFact(k)-lnFact(n-k)+k*Math.log(p)+(n-k)*Math.log(1-p))}
 const one=(t,v)=>openRes(t,[L('',fmtReal(clean(v)))]);
 const nN=v=>num(v),nI=v=>Number(needInt(v,0));
-const statVars=()=>{if(state.statvars)openMenu(state.statvars.title,state.statvars.items,{ret:'home'});else state.notice='<div style="text-align:center;margin-top:.4em">Calculate<br>1-Var,2-Var Stat<br>or a regression.</div>'};
+const statVars=()=>{if(state.statvars&&LO.some(k=>state.lists[k].length))openMenu(state.statvars.title,state.statvars.items,{ret:'home'});else state.notice='<div style="text-align:center;margin-top:.4em">Calculate<br>1-Var,2-Var Stat<br>or a regression.</div>'};
 const menuStat=()=>openTabs([
  {t:'STAT-REG',items:[['StatVars',statVars],['1-VAR STATS',dlg1],['2-VAR STATS',dlg2('2-VAR STATS',stats2)],
   ...Object.keys(REGS).map(k=>[k.replace('^b','^b'),dlg2(k,(a,b,c)=>regress(k,a,b,c))])]},
