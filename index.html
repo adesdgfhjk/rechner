@@ -335,6 +335,8 @@ const FN={
  cross:a=>{vchk(a[0],a[1]);const u=a[0].e.length===2?[...a[0].e,Q(0)]:a[0].e,v=a[1].e.length===2?[...a[1].e,Q(0)]:a[1].e;return{t:'v',e:[sub(mul(u[1],v[2]),mul(u[2],v[1])),sub(mul(u[2],v[0]),mul(u[0],v[2])),sub(mul(u[0],v[1]),mul(u[1],v[0]))]}},
  norm:a=>{vchk(a[0]);return sqrtV(a[0].e.reduce((s,x)=>add(s,mul(x,x)),Q(0)))},
  sin:a=>trig('sin',a[0]),cos:a=>trig('cos',a[0]),tan:a=>trig('tan',a[0]),
+ sinh:a=>Rl(Math.sinh(num(a[0]))),cosh:a=>Rl(Math.cosh(num(a[0]))),tanh:a=>Rl(Math.tanh(num(a[0]))),
+ asinh:a=>Rl(Math.asinh(num(a[0]))),acosh:a=>{const v=num(a[0]);if(v<1)fail('DOMAIN');return Rl(Math.acosh(v))},atanh:a=>{const v=num(a[0]);if(Math.abs(v)>=1)fail('DOMAIN');return Rl(Math.atanh(v))},
  asin:a=>atrig('asin',a[0]),acos:a=>atrig('acos',a[0]),atan:a=>atrig('atan',a[0]),
  ln:a=>lnV(a[0]),log:a=>logV(a[0]),abs:a=>absV(a[0]),round:a=>roundV(a[0],a[1]),
  iPart:a=>iPart(a[0]),fPart:a=>sub(a[0],iPart(a[0])),int:a=>intV(a[0]),
@@ -506,7 +508,7 @@ function del(e){const{row,i}=e;
  const flat=p.item.s.flatMap(s=>s.items);p.prow.items.splice(p.pi,1,...flat);e.row=p.prow;e.i=p.pi}
 
 /* ---------- Darstellung des Baums (natürliche Schreibweise) ---------- */
-const FNAME={det:'det',ref:'ref',rref:'rref',dot:'DotP',cross:'CrossP',norm:'norm',sin:'sin',cos:'cos',tan:'tan',asin:'sin<sup>-1</sup>',acos:'cos<sup>-1</sup>',atan:'tan<sup>-1</sup>',ln:'ln',log:'log',abs:'abs',round:'round',
+const FNAME={sinh:'sinh',cosh:'cosh',tanh:'tanh',asinh:'sinh<sup>-1</sup>',acosh:'cosh<sup>-1</sup>',atanh:'tanh<sup>-1</sup>',det:'det',ref:'ref',rref:'rref',dot:'DotP',cross:'CrossP',norm:'norm',sin:'sin',cos:'cos',tan:'tan',asin:'sin<sup>-1</sup>',acos:'cos<sup>-1</sup>',atan:'tan<sup>-1</sup>',ln:'ln',log:'log',abs:'abs',round:'round',
  iPart:'iPart',fPart:'fPart',int:'int',min:'min',max:'max',gcd:'gcd',lcm:'lcm',remainder:'remainder',randint:'randint',conj:'conj',real:'real',imag:'imag',angle:'angle'};
 const CSYM={'π':'π',e:'<i class="vr">e</i>',i:'<i class="vr">i</i>',rand:'rand',c:'<b class="vr">c</b>',g:'<b class="vr">g</b>',h:'<b class="vr">h</b>',NA:'<b class="vr">N</b><sub>A</sub>',
  Rg:'<b class="vr">R</b>',me:'<b class="vr">m</b><sub>e</sub>',mp:'<b class="vr">m</b><sub>p</sub>',mn:'<b class="vr">m</b><sub>n</sub>',mu0:'<b>μ</b><sub>0</sub>',eps0:'<b>ε</b><sub>0</sub>',
@@ -826,9 +828,9 @@ const ACT={
  fact:[()=>mtap('fact',[()=>it('post','!'),()=>it('inf','nCr'),()=>it('inf','nPr')]),menuRandom],
  table:[toolTable,toolExprEval],clear:[doClear,doClear],
  pie:[()=>mtap('pie',[()=>it('const','π'),()=>it('const','e'),()=>it('const','i')]),menuComplex],
- sin:[()=>mtap('sin',[()=>it('fn','sin'),()=>it('fn','asin')]),toolNumSolv],
- cos:[()=>mtap('cos',[()=>it('fn','cos'),()=>it('fn','acos')]),menuPoly],
- tan:[()=>mtap('tan',[()=>it('fn','tan'),()=>it('fn','atan')]),menuSys],
+ sin:[()=>mtap('sin',[()=>it('fn','sin'),()=>it('fn','asin'),()=>it('fn','sinh'),()=>it('fn','asinh')]),toolNumSolv],
+ cos:[()=>mtap('cos',[()=>it('fn','cos'),()=>it('fn','acos'),()=>it('fn','cosh'),()=>it('fn','acosh')]),menuPoly],
+ tan:[()=>mtap('tan',[()=>it('fn','tan'),()=>it('fn','atan'),()=>it('fn','tanh'),()=>it('fn','atanh')]),menuSys],
  div:[insI('op','÷'),iPost('%')],pow:[insT('pow',1),insT('root',2)],frac:[insT('frac',2),()=>{const x=tpl('frac',2);x.s[0].items=[it('c','1')];ins(x,false);ed.row=x.s[1];ed.i=0}],
  lp:[insI('(',undefined),menuConst],rp:[insI(')',undefined),applyOp],mul:[insI('op','×'),toolSetOp],
  sq:[insI('post','²'),insT('sqrt',1)],
