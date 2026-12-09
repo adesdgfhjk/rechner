@@ -101,8 +101,11 @@ body{position:fixed;inset:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-se
 #lcd.blk .cur{visibility:hidden}
 #lcd.blk .ph.act{background:none;background-image:radial-gradient(circle,currentColor 0 .028em,transparent .036em);background-size:.155em .155em;background-position:.01em .01em}
 
-.cur{display:inline-block;width:.09em;height:1em;background:currentColor;vertical-align:middle;margin:0 -.045em;}
-.cur.ov{width:.55em;opacity:.55;margin:0 -.275em}
+.cur{display:inline-block;position:relative;width:0;height:.7em;vertical-align:baseline}
+.cur::after{content:'';position:absolute;left:.03em;bottom:.03em;width:.47em;height:.66em;background:currentColor}
+.cur.end{width:.6em}
+.frac .cur::after,.sp .cur::after,.lm .cur::after{width:.37em;height:.63em}
+.frac .cur.end,.sp .cur.end,.lm .cur.end{width:.533em}
 @keyframes bl{50%{opacity:0}}
 .mt{display:inline-block;max-width:100%;background:var(--ink);color:var(--lcd1);padding:0 .2em;margin-bottom:.12em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mz{line-height:1.3;position:relative;min-height:100%}
@@ -554,7 +557,7 @@ const CSYM={'π':'π',e:'<i class="vr">e</i>',i:'<i class="vr">i</i>',rand:'rand
 const POSTSYM={'²':'<sup>2</sup>','⁻¹':'<sup>-1</sup>','ᵀ':'<sup>T</sup>'};
 function rRow(row,e,top){const its=row.items,here=e&&e.row===row,cur=`<span class="cur${state.insert?'':' ov'}"></span>`;
  if(!its.length&&!top)return`<span class="ph${here?' act':''}"></span>`;
- let h='';for(let j=0;j<its.length;j++){if(here&&e.i===j)h+=cur;h+=rIt(its[j],e)}if(here&&e.i===its.length)h+=cur;
+ const curE=cur.replace('class="cur','class="cur end');let h='';for(let j=0;j<its.length;j++){if(here&&e.i===j)h+=its[j].s?curE:cur;h+=rIt(its[j],e)}if(here&&e.i===its.length)h+=curE;
  return`<span class="row">${h}</span>`}
 function rIt(x,e){const r=t=>rRow(t,e),s=x.s;
  if(CL()&&s){const pw=t=>t.items.length>1?`(${r(t)})`:r(t);switch(x.k){
@@ -616,6 +619,12 @@ function showErr(e){if(!(e instanceof CalcError)){console.error(e);e=new CalcErr
 function autoAns(x){if(ed===home&&state.mode==='home'&&!home.root.items.length&&['op','post','inf','pow','sto'].includes(x.k))ins(it('var','Ans'))}
 const insI=(k,v)=>()=>{const x=it(k,v);autoAns(x);ins(x)};
 const insT=(k,n)=>()=>{const x=tpl(k,n);autoAns(x);ins(x)};
+function fracGrab(){const e=ed,x=tpl('frac',2);
+ if(!e.fresh){const its=e.row.items;let j=e.i;
+  while(j>0&&its[j-1].k==='c'&&/^[0-9.]$/.test(its[j-1].v))j--;
+  if(j===e.i&&j>0){const p=its[j-1];if(p.s||p.k==='var'||p.k==='const')j--}
+  if(j<e.i){x.s[0].items=its.splice(j,e.i-j);e.i=j;ins(x,false);e.row=x.s[1];e.i=0;return}}
+ autoAns(x);ins(x)}
 function mtap(id,opts){let idx=0;
  if(lastTap&&lastTap.id===id){const L=lastTap,pos=L.prow.items.indexOf(L.item);
   const after=ed.row===L.prow&&ed.i===pos+1,inside=L.item.s&&L.item.s.includes(ed.row)&&L.item.s.every(s=>!s.items.length);
@@ -890,7 +899,7 @@ const ACT={
  sin:[()=>mtap('sin',[()=>it('fn','sin'),()=>it('fn','asin'),()=>it('fn','sinh'),()=>it('fn','asinh')]),toolNumSolv],
  cos:[()=>mtap('cos',[()=>it('fn','cos'),()=>it('fn','acos'),()=>it('fn','cosh'),()=>it('fn','acosh')]),menuPoly],
  tan:[()=>mtap('tan',[()=>it('fn','tan'),()=>it('fn','atan'),()=>it('fn','tanh'),()=>it('fn','atanh')]),menuSys],
- div:[insI('op','÷'),iPost('%')],pow:[insT('pow',1),insT('root',2)],frac:[insT('frac',2),()=>{const x=tpl('frac',2);x.s[0].items=[it('c','1')];ins(x,false);ed.row=x.s[1];ed.i=0}],
+ div:[insI('op','÷'),iPost('%')],pow:[insT('pow',1),insT('root',2)],frac:[fracGrab,()=>{const x=tpl('frac',2);x.s[0].items=[it('c','1')];ins(x,false);ed.row=x.s[1];ed.i=0}],
  lp:[insI('(',undefined),menuConst],rp:[insI(')',undefined),applyOp],mul:[insI('op','×'),toolSetOp],
  sq:[insI('post','²'),insT('sqrt',1)],
  7:[digit('7'),insT('mixed',3)],8:[digit('8'),menuConvert],9:[digit('9'),menuBase],sub:[insI('op','−'),()=>contrast(-1)],
