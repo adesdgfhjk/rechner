@@ -126,6 +126,13 @@ body{position:fixed;inset:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-se
 .errm{text-align:center}
 .gr{display:grid;grid-template-columns:1fr 1fr 1em;gap:0 .4em;padding-left:.4em}.gi{justify-self:start;padding:0 .1em}.gi.on{background:var(--ink);color:var(--lcd1)}.ga{text-align:right}
 .mi{padding:0 .15em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lcd .mz.lm16{--L:var(--lpx,1px);font-size:calc(var(--L)*20)!important;line-height:calc(var(--L)*16);padding-left:var(--L)}
+#lcd .mz.lm16 .tabs,#lcd .mz.lm16 .mi{display:block;height:calc(var(--L)*16);line-height:calc(var(--L)*20);margin:0;padding:0;white-space:pre;overflow:hidden;text-overflow:clip}
+#lcd .mz.lm16 .tab{padding:0 0 0 var(--L);margin-left:calc(var(--L)*-1);outline:none;display:inline-block;height:calc(var(--L)*16);vertical-align:top}
+#lcd .mz.lm16 .tab.on{background:linear-gradient(var(--ink),var(--ink)) no-repeat 0 0/calc(100% - var(--L)) 100%;color:var(--lcd1);-webkit-text-stroke:calc(var(--L)*.12) currentColor}
+#lcd .mz.lm16 .mi .mn{padding:0 0 0 var(--L);margin-left:calc(var(--L)*-1);display:inline-block;height:calc(var(--L)*16);vertical-align:top}
+#lcd .mz.lm16 .mi.on .mn{background:linear-gradient(var(--ink),var(--ink)) no-repeat 0 0/calc(100% - var(--L)) 100%;color:var(--lcd1);-webkit-text-stroke:calc(var(--L)*.12) currentColor}
+
 .opt.on{background:var(--ink);color:var(--lcd1)}
 .opt.cu{background:var(--ink);color:var(--lcd1)}
 #lcd.blk .opt.cu{background:none;color:inherit}
@@ -694,7 +701,7 @@ const menuComplex=()=>openMenu('COMPLEX',[['∠',()=>{const x=it('inf','∠');au
 const menuRandom=()=>openMenu('RANDOM',[['rand',iConst('rand')],['randint(',iFn('randint')]]);
 const menuRecall=()=>openMenu('RECALL VAR',[...'xyztabcd'].map(v=>[`<i class="vr">${v}</i> = ${safe(()=>fmtV(state.vars[v],{}))}`,()=>ins(it('var',v))]).concat([[`ans = ${safe(()=>fmtV(state.ans,{}))}`,()=>ins(it('var','Ans'))]]));
 const menuClearVar=()=>openMenu('CLEAR VAR?',[['No',()=>{}],['Yes',resetVars]]);
-const menuReset=()=>openMenu('RESET ALL?',[['No',()=>{}],['Yes',()=>{resetAll();setTimeout(()=>{quit();state.notice='MEMORY CLEARED';render()},0)}]]);
+const menuReset=()=>openMenu('RESET',[['No',()=>{}],['Yes',()=>{resetAll();setTimeout(()=>{quit();state.notice='MEMORY CLEARED';render()},0)}]]);
 const safe=f=>{try{return f()}catch(e){return'—'}};
 
 /* ---------- Modus-Einstellungen ---------- */
@@ -1064,7 +1071,7 @@ function render(){renderStatus();scr.classList.remove('nt');lcd.classList.toggle
    o+=`<div class="gr">${[0,1].map(c=>{const j=k*2+c;return j<its.length?`<span class="gi${j===m.sel?' on':''}">${its[j][0]}</span>`:'<span></span>'}).join('')}<span class="ga">${ar}</span></div>`}
   scr.innerHTML=o+'</div>';scr.scrollTop=0;return}
  case'menu':{const m=state.menu,its=m.tabs[m.tab].items,fz=fit(17,4),V=visRows();if(m.sel<m.top)m.top=m.sel;if(m.sel>=m.top+V)m.top=m.sel-V+1;
-  o=`<div class="mz" ${fz}><div class="tabs">${m.tabs.map((t,j)=>`<span class="tab${j===m.tab?' on':''}">${t.t}</span>`).join(' ')}</div>`;
+  o=`<div class="mz lm16" ${fz}><div class="tabs">${m.tabs.map((t,j)=>`<span class="tab${j===m.tab?' on':''}">${t.t}</span>`).join(' ')}</div>`;
   for(let j=m.top;j<Math.min(its.length,m.top+V);j++){const sep=(j===m.top&&m.top>0)?'↑':(j===m.top+V-1&&j<its.length-1)?'↓':':';
    o+=`<div class="mi${j===m.sel?' on':''}"><span class="mn">${mLabel(j)}${sep}</span>${its[j][0]}</div>`}
   scr.innerHTML=o+'</div>';scr.scrollTop=0;return}
