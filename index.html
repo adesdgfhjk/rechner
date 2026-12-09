@@ -134,16 +134,17 @@ body{position:fixed;inset:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-se
 .mr.mrow{height:var(--L,1.3em);align-items:center}
 .mr{display:flex;flex-wrap:nowrap;gap:0 .55em;white-space:nowrap}
 .opt{padding:0 .12em;border-radius:1px}
-#lcd .mz{--L:var(--lpx,1px);font-family:TILCDs,TILCD;font-size:calc(var(--L)*15)!important;line-height:calc(var(--L)*13);padding-top:var(--L);padding-left:var(--L)}
-#lcd .mz i{font-style:normal;font-family:inherit}
-#lcd .mz .vr{font-family:TILCDs,TILCD;font-style:normal;font-size:1em}
-#lcd .mz .opt.dg{margin-right:0}
+#lcd .mz.setup{--L:var(--lpx,1px);font-family:TILCDs,TILCD;font-size:calc(var(--L)*15)!important;line-height:calc(var(--L)*13);padding-top:var(--L);padding-left:var(--L)}
+#lcd .mz.setup i{font-style:normal;font-family:inherit}
+#lcd .mz.setup .vr{font-family:TILCDs,TILCD;font-style:normal;font-size:1em}
+#lcd .mz.setup .opt.dg{margin-right:0}
 #lcd .mr.mrow{display:block;height:calc(var(--L)*13);gap:0;white-space:pre}
-#lcd .mz .opt{display:inline-block;height:calc(var(--L)*12);line-height:calc(var(--L)*15);margin:calc(var(--L)*-1) 0 0 calc(var(--L)*-1);padding:0 0 0 var(--L);border-radius:0;vertical-align:top;overflow:hidden}
-#lcd .mz .opt.on,#lcd .mz .opt.cu{background:linear-gradient(var(--ink),var(--ink)) no-repeat 0 0/calc(100% - var(--L)) 100%}
-#lcd.blk .mz .opt.cu:not(.on){background:none}
-#lcd .mz .opt.on,#lcd .mz .opt.cu{-webkit-text-stroke:calc(var(--L)*.12) currentColor}
-#lcd.blk .mz .opt.cu:not(.on){-webkit-text-stroke:0}
+#lcd .mz.setup .opt{display:inline-block;height:calc(var(--L)*12);line-height:calc(var(--L)*15);margin:calc(var(--L)*-1) 0 0 calc(var(--L)*-1);padding:0 0 0 var(--L);border-radius:0;vertical-align:top;overflow:hidden}
+#lcd .mz.setup .opt.on,#lcd .mz.setup .opt.cu{background:linear-gradient(var(--ink),var(--ink)) no-repeat 0 0/calc(100% - var(--L)) 100%}
+#lcd.blk .mz.setup .opt.cu:not(.on){background:none}
+#lcd .mz.setup .opt.on,#lcd .mz.setup .opt.cu{-webkit-text-stroke:calc(var(--L)*.12) currentColor}
+#lcd.blk .mz.setup .opt.cu:not(.on){-webkit-text-stroke:0}
+#lcd.blk .mz.setup .opt.cu.on{background:none;-webkit-text-stroke:0;color:inherit}
 
 .fl{padding:.02em .1em;border-left:.12em solid transparent}
 .fl.act{border-left-color:currentColor}
@@ -1068,7 +1069,7 @@ function render(){renderStatus();scr.classList.remove('nt');lcd.classList.toggle
    o+=`<div class="mi${j===m.sel?' on':''}"><span class="mn">${mLabel(j)}${sep}</span>${its[j][0]}</div>`}
   scr.innerHTML=o+'</div>';scr.scrollTop=0;return}
  case'setup':{const S_=state.setup,fz=fit(28,4.4),V=4;S_.top=Math.floor(S_.r/V)*V;
-  o=`<div class="mz" ${fz}>`+MODEROWS.slice(S_.top,S_.top+V).map((r,k)=>{const ri=k+S_.top;return`<div class="mr mrow">${r.o.map((v,ci)=>`<span class="opt${/^\d$/.test(v)?' dg':''}${modeIdx(r)===ci?' on':''}${S_.r===ri&&S_.c===ci?' cu':''}">${v}</span>`).join(' ')}</div>`}).join('')+
+  o=`<div class="mz setup" ${fz}>`+MODEROWS.slice(S_.top,S_.top+V).map((r,k)=>{const ri=k+S_.top;return`<div class="mr mrow">${r.o.map((v,ci)=>`<span class="opt${/^\d$/.test(v)?' dg':''}${modeIdx(r)===ci?' on':''}${S_.r===ri&&S_.c===ci?' cu':''}">${v}</span>`).join(' ')}</div>`}).join('')+
    (S_.top>0?'<span class="arr up">↑</span>':'')+(S_.top+V<MODEROWS.length?'<span class="arr">↓</span>':'')+'</div>';scr.innerHTML=o;scr.scrollTop=0;return}
  case'sdlg':{const d=state.sd;o=`<div class="mz" ${fit(21,5.4)}><div class="mt">${d.title}</div>`+d.rows.map((r,ri)=>`<div class="sr"><span class="sl">${r.l}</span>${r.o.map((v,ci)=>`<span class="opt${r.v===ci?' on':''}${d.r===ri&&d.c===ci?' cu':''}">${v}</span>`).join('')}</div>`).join('')+
   `<div class="scalc"><span class="opt${d.r===d.rows.length?' cu':''}">CALC</span></div></div>`;scr.innerHTML=o;scr.scrollTop=0;return}
