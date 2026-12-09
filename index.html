@@ -87,7 +87,9 @@ body{position:fixed;inset:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-se
 .frac>.nu{border-bottom:var(--L) solid currentColor;padding-bottom:var(--L)}
 .sp{display:inline-block;font-size:.75em;font-family:TILCDs,TILCD;vertical-align:.62em;line-height:1}
 #lcd sup.fs{margin-right:calc(var(--lpx)*3)}
-#lcd sup,#lcd .sp{font-family:TILCDs,TILCD;font-size:calc(var(--lpx)*15);vertical-align:calc(var(--lpx)*4);line-height:0}
+#lcd sup,#lcd .sp{font-family:TILCDs,TILCD;font-size:calc(var(--lpx)*15);vertical-align:calc(var(--lpx)*10);line-height:0}
+#lcd sup.fs{vertical-align:calc(var(--lpx)*4)}
+#scr .e:has(.sp,sup:not(.fs)){padding-top:calc(var(--lpx)*4)}
 .sb{display:inline-block;font-size:.66em;vertical-align:-.35em;line-height:1}
 .sq{display:inline-flex;align-items:stretch;vertical-align:middle}
 .sq .rd{display:inline-flex;align-items:flex-end;font-size:1.05em;line-height:1;margin-right:-.06em;transform:scaleY(1.1);transform-origin:bottom}
@@ -109,9 +111,9 @@ body{position:fixed;inset:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-se
 .cur{--L:var(--lpx,1px);display:inline-block;position:relative;width:0;height:calc(var(--L)*14);vertical-align:baseline}
 .cur::after{content:'';position:absolute;left:0;bottom:0;width:calc(var(--L)*10);height:calc(var(--L)*14);background:currentColor}
 .cur.end{width:calc(var(--L)*12)}
-.frac .cur::after,.sp .cur::after,.lm .cur::after{width:calc(var(--L)*8);height:calc(var(--L)*10)}
-.frac .cur,.sp .cur,.lm .cur{height:calc(var(--L)*10)}
-.frac .cur.end,.sp .cur.end,.lm .cur.end{width:calc(var(--L)*10)}
+.frac .cur::after,.sp .cur::after,.lm .cur::after,sup .cur::after{width:calc(var(--L)*8);height:calc(var(--L)*10)}
+.frac .cur,.sp .cur,.lm .cur,sup .cur{height:calc(var(--L)*10)}
+.frac .cur.end,.sp .cur.end,.lm .cur.end,sup .cur.end{width:calc(var(--L)*10)}
 @keyframes bl{50%{opacity:0}}
 .mt{display:inline-block;max-width:100%;background:var(--ink);color:var(--lcd1);padding:0 .2em;margin-bottom:.12em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mz{line-height:1.3;position:relative;min-height:100%}
