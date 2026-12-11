@@ -20,7 +20,7 @@ Quelle: Handbuch (HB), ergänzt um Fotos. Jede Anwendung hat einen eigenen Absch
 | Standard ist **Überschreiben**: Eingabe ersetzt das Zeichen unter dem Cursor. Am Ende wird angehängt. | HB S. 2 |
 | `2nd delete` (insert) schaltet auf **Einfügen**; Cursor wird zum Unterstrich. **[offen: bis wann gilt Einfügen – bis Cursorbewegung?]** | HB S. 10, IMG_4998 |
 | `delete` löscht das Zeichen am Cursor; am Ende einen Schritt zurück und löschen. | HB S. 10 |
-| `clear` löscht die Eingabezeile; bei leerer Zeile den ganzen Bildschirm (Verlauf bleibt abrufbar). **[offen: Verhalten bei leerer Zeile prüfen]** | HB S. 10 |
+| `clear` löscht die Eingabezeile; bei leerer Zeile den ganzen Bildschirm. **In einem MathPrint-Feld** (Hochzahl, Bruch …) leert `clear` nur dieses Feld; ist es schon leer, das umgebende Feld. **[offen: 1²³⁴⁵ → 1²³ mit einem oder zwei Drücken?]** | HB S. 10, IMG_0486 |
 | ◀ ▶ bewegen den Cursor; `2nd ◀`/`2nd ▶` an Anfang/Ende. | HB S. 6 |
 | ▲ ▼ im Bruch wechseln Zähler/Nenner; sonst ▲ in den Verlauf. | HB S. 6, 14 |
 | Verlauf: Eintrag mit ▲▼ markieren, `enter` fügt ihn an der Cursorstelle ein. `2nd ▲` im Nenner springt in den Verlauf, Einfügen in den Nenner. | HB S. 6, 15 |

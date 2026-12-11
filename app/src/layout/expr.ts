@@ -73,8 +73,26 @@ export function layoutLine(l: Line, ctx: Ctx, cv: CursorView = null, depth = 0):
     if (here && here.cur.pos === i && is2D(n)) items.push(cursorBox(ctx, here));
     items.push(b);
   });
-  if (here && here.cur.pos === l.length) items.push(cursorBox(ctx, here));
+  if (here && here.cur.pos === l.length) items.push(depth > 0 && !here.insert ? mpCursor(ctx, here.blinkOff) : cursorBox(ctx, here));
   return row(items);
+}
+
+/** MathPrint-Cursor am Ende eines Feldes: gefüllter Block mit hellem Pfeil ▶ (HB S. 2, IMG_0483) */
+function mpCursor(ctx: Ctx, blinkOff: boolean): Box {
+  const w = ctx === 'big' ? 10 : 8, h = ctx === 'big' ? 14 : 10;
+  return {
+    w: w + 2, asc: h, desc: 0,
+    draw: (fb, x, b) => {
+      if (blinkOff) return;
+      const top = b - h;
+      fb.fill(x, top, w, h);
+      const n = h - 2, half = n / 2;
+      for (let j = 0; j < n; j++) {
+        const len = Math.round(half - Math.abs(j + 0.5 - half)) ; // Dreieck, Spitze rechts
+        for (let i = 0; i < len; i++) fb.set(x + 1 + i, top + 1 + j, 0);
+      }
+    },
+  };
 }
 
 function cursorBox(ctx: Ctx, cv: NonNullable<CursorView>): Box {
@@ -138,18 +156,19 @@ function nodeBox(n: Node, ctx: Ctx, cv: CursorView, depth: number, prev?: Box): 
     }
     case 'fnint': {
       const lo = f(0, small), hi = f(1, small), body = f(2);
-      const lim = stack(hi, lo, 10);
-      const tail = row([body, text('dx', ctx)]);
+      const tail = row([text('(', ctx), body, text(')', ctx), text('d', ctx), variable('x', ctx)]);
+      const lw = Math.max(lo.w, hi.w);
       return {
-        w: 6 + lim.w + 2 + tail.w, asc: Math.max(tail.asc, 22), desc: Math.max(tail.desc, 10),
+        w: 6 + lw + 1 + tail.w, asc: Math.max(tail.asc, 20), desc: Math.max(tail.desc, 6),
         draw: (fb, x, b) => {
           // Integralzeichen über die Zeilenhöhe
-          const y0 = b - 20, y1 = b + 8;
+          const y0 = b - 19, y1 = b + 5;
           fb.fill(x + 3, y0, 2, 1); fb.set(x + 5, y0 + 1);
           vline(fb, x + 2, y0 + 1, y1 - 1); vline(fb, x + 3, y0 + 1, y1 - 1);
           fb.fill(x, y1, 2, 1); fb.set(x, y1 - 1);
-          lim.draw(fb, x + 7, b - 6);
-          tail.draw(fb, x + 6 + lim.w + 2, b);
+          hi.draw(fb, x + 6, b - 9);
+          lo.draw(fb, x + 6, b + 5);
+          tail.draw(fb, x + 6 + lw + 1, b);
         },
       };
     }

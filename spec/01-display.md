@@ -38,7 +38,7 @@ Alle Maße in LCD-Pixeln. Jedes Element ist eine Box mit Breite, Höhe über und
 |---|---|---|
 | Bruch | Zähler und Nenner in kleiner Schrift, zentriert. 1 px Abstand, 1 px Bruchstrich, 1 px Abstand. Strich = breiteste Zeile + 2 px je Seite. Strich liegt auf Zeile 7 der großen Zeile. Rand außen 2 px links, 4 px rechts. | Fotos Bruch leer und gefüllt |
 | Platzhalter | 10 × 10 aus 2 × 2-Blöcken an den Stellen 0, 4, 8, Mitte frei. Klein-Variante entsprechend. | Foto leerer Bruch |
-| Hochzahl `^` | Kleine Schrift, Unterkante 4 px unter Oberkante der großen Ziffer (Anhebung 10). | Foto x²+2³ |
+| Hochzahl `^` | Kleine Schrift, Unterkante 4 px unter Oberkante der großen Ziffer (Anhebung 10). Verschachtelte Hochzahlen je 6 px höher (1²³⁴⁵). | Foto x²+2³, IMG_0483 |
 | Funktions-Hochzahl `⁻¹` | Oben bündig (Anhebung 4), `⁻` 4 px breit, Vorschub 4. | Foto sin⁻¹ |
 | Wurzel | Haken + Überstrich über dem Radikanden; Höhe wächst mit Inhalt. | Foto √8, √(10/10) |
 | x-te Wurzel | Kleiner Wurzelexponent links oben am Haken, Überstrich über dem Radikanden | IMG_5007 |
@@ -47,7 +47,7 @@ Alle Maße in LCD-Pixeln. Jedes Element ist eine Box mit Breite, Höhe über und
 | Kehrwert-Vorlage (`2nd □/□`) | Bruch mit 1 im Zähler; auf leerer Zeile steht `ans` (klein) im Nenner | IMG_5022 |
 | Gemischte Zahl (`2nd 7`) | Großer Platzhalter (gepunktet) für den Ganzzahlteil, daneben kleiner Bruch mit zwei Platzhaltern | IMG_5023 |
 | nDeriv | d über dx (klein, als Bruch), dann `(Ausdruck)`, dann senkrechter Strich und klein tiefgestellt `x=Wert`. Leere Felder als gepunktete Platzhalter | IMG_5008, IMG_5011 |
-| ∫ | Integralzeichen über die Zeilenhöhe, obere/untere Grenze klein rechts oben/unten, dann `(Ausdruck)dx` | IMG_5009 |
+| ∫ | Integralzeichen über die Zeilenhöhe, obere/untere Grenze klein rechts oben/unten, dann Integrand **in Klammern** und `dx` | IMG_5009, IMG_0480 |
 | logBASE leer | `log`, Cursor als kleiner Block in der Basis, `(⬚)` | IMG_5012 |
 | Summe, Produkt | Lehrbuchform. **[offen: Pixelfoto]** | – |
 
@@ -59,7 +59,7 @@ Alle Maße in LCD-Pixeln. Jedes Element ist eine Box mit Breite, Höhe über und
 | Einfügen | Unterstrich über die volle Zeichenbreite am unteren Zellrand, blinkt; zeigt die Stelle **vor** dem Zeichen rechts davon | Nach 2nd + delete (IMG_4998) |
 | Grenze erreicht | Schachbrettmuster | Eingabegrenze/Verschachtelungsgrenze |
 | Platzhalter | Leeres Kästchen wie 1.3 | Leeres MathPrint-Element |
-| MathPrint-Cursor | Block blinkt im Element, kleiner Pfeil rechts. **[offen: Pixelfoto]** | Cursor in Bruch, Hochzahl usw. |
+| MathPrint-Cursor | Am Ende eines nicht leeren Feldes: gefüllter Block mit hell ausgespartem Pfeil ▶ (zeigt: ▶ verlässt das Element). Leeres aktives Feld: voller Block. | IMG_0483, IMG_0486 |
 
 Blinkrhythmus: **[offen: am Gerät messen, vorläufig 0,5 s an / 0,5 s aus]**.
 

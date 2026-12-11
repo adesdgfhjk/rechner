@@ -115,3 +115,9 @@ describe('Testkatalog 5.1–5.5', () => {
     expect(calc('fPart(x)', e)).toBe('0.9');
   });
 });
+describe('Vergleichsfotos IMG_0478–0482', () => {
+  test('9.9*8.25-93*⁴ᵉ√32', () => expect(calc('9.9*8.25-93*root{4e}{32}')).toBe('-46.23702718'));
+  test('34992log9.5(8.4)', () => expect(calc('34992logb{9.5}(8.4)')).toBe('33079.2676'));
+  test('8!', () => expect(calc('8!')).toBe('40320'));
+  test('555555-te Wurzel', () => expect(calc('root{555555}{55555}')).toBe('1.000019665'));
+});

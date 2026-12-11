@@ -11,6 +11,7 @@ function keys(c: Calc, seq: string) {
 }
 const last = (c: Calc) => c.displayText(c.history[c.history.length - 1]);
 function calc(seq: string, setup?: (c: Calc) => void) { const c = new Calc(); setup?.(c); keys(c, seq); return c; }
+const c2 = (seq: string) => last(calc(seq));
 
 const cases: [string, string, string][] = [
   ['G01', 'frac 1 down 2 right add frac 1 down 3 right enter', '5/6'],
@@ -77,6 +78,17 @@ describe('Tastenfolgen', () => {
     c.press('7');
     expect(c.idle).toBe(false);
     expect(new Calc().idle).toBe(false);
+  });
+  test('clear im Exponenten leert nur das Feld, dann das umgebende (IMG_0486)', () => {
+    const c = calc('1 pow 2 pow 3 pow 4 pow 5 clear');
+    expect(c.ed.line.length).toBe(2); // 1 und Hochzahl bleiben
+    c.press('clear');
+    const P = (k: any[]) => ({ t: 'pow', k: [k] });
+    const C = (s: string) => ({ t: 'c', s });
+    expect(c.ed.line).toEqual([C('1'), P([C('2'), P([C('3'), P([])])])]);
+  });
+  test('1/1001 mit Bruchvorlage ist dezimal (IMG_5058)', () => {
+    expect(c2('frac 1 down 1001 right enter')).toBe('0.000999001');
   });
   test('2nd 1 liefert A (Hinweis Philipp)', () => {
     const c = calc('2nd 1 2nd 6');

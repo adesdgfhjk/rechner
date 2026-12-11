@@ -7,7 +7,7 @@ export type NumMode = { notation: 'normal' | 'sci' | 'eng'; fix: number | null }
 export const DEFAULT_MODE: NumMode = { notation: 'normal', fix: null };
 
 const DIGITS = 10; // Anzeigestellen (HB S. 3)
-/** Größter Nenner, der als Bruch angezeigt wird. Vorlage 1/1000 bleibt Bruch (IMG_5052), 1/9999 wird dezimal (IMG_5055) [offen: 1/1001] */
+/** Größter Nenner, der als Bruch angezeigt wird. Vorlage 1/1000 bleibt Bruch (IMG_5052), 1/1001 und 1/9999 werden dezimal (IMG_5058, IMG_5055) */
 export const FRAC_DEN_MAX = 1000n;
 
 /** Rundet |v| auf n Nachkommastellen (halbe weg von null). Liefert [ganzzahlige Ziffern, Exponent]. */

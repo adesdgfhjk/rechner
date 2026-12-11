@@ -177,6 +177,13 @@ export class Calc {
       case 'down': e.vertical(1); return;
       case 'del': e.del(); return;
       case 'clear':
+        // In einem MathPrint-Feld nur dieses Feld leeren; ist es schon leer, das umgebende Feld (IMG_0483/0486)
+        if (e.depth > 0) {
+          if (e.curLine.length) { e.curLine.splice(0); e.cur.pos = 0; return; }
+          const pp = e.cur.path.slice(0, -1);
+          if (pp.length) { e.cur = { path: pp, pos: 0 }; e.curLine.splice(0); return; }
+          e.clear(); return;
+        }
         if (!e.isEmpty()) e.clear(); else this.history = [];
         return;
       case 'enter': return this.enter();
