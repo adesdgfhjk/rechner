@@ -126,9 +126,10 @@ export function evalNode(n: Node, env: Env): Real {
         case '*': return checkRange(mul(a, b));
         case '/': return checkRange(div(a, b));
         case 'div': {
-          // Taste ÷ liefert dezimal, außer bei ganzzahligem Ergebnis (1÷3 → 0.333333333, IMG_5047)
+          // Taste ÷: ein rein rationales, nicht ganzzahliges Ergebnis wird dezimal (1÷3 → 0.333333333, IMG_5047);
+          // π- und Wurzelformen bleiben exakt (π÷2 → π/2, √8÷2 → √2, IMG_5053–5054)
           const r = checkRange(div(a, b));
-          return isExact(r) && asInt(r) === null ? R.dec(toDec(r)) : r;
+          return r.t === 'q' && r.q.d !== 1n ? R.dec(toDec(r)) : r;
         }
         case 'nPr': case 'nCr': {
           const N = needInt(a), K = needInt(b);

@@ -32,7 +32,7 @@ Quelle: Handbuch (HB), ergänzt um Fotos. Jede Anwendung hat einen eigenen Absch
 | `answer` (`2nd (−)`) fügt `ans` ein; ans = 13 Stellen. | HB S. 7–8 |
 | `2nd □/□` fügt die Kehrwert-Vorlage 1/□ ein; auf leerer Zeile mit `ans` im Nenner. | IMG_5022 |
 | `2nd 7` fügt die Vorlage für die gemischte Zahl □ □/□ ein. | IMG_5023, HB S. 14 |
-| Taste ÷ erscheint als `/` und liefert dezimale Ergebnisse (03, 3.1); die Bruchvorlage liefert Brüche. | IMG_5029, IMG_5046–5048 |
+| Taste ÷ erscheint als `/`; rein rationale Quotienten werden dezimal, π-/Wurzelformen bleiben exakt (03, 3.1). Die Bruchvorlage liefert Brüche. | IMG_5029, IMG_5046–5054 |
 | `◀▶≈` schaltet das letzte Ergebnis zwischen exakt und dezimal (Bruch, Wurzel, π). `2nd ◀▶≈` = f◀▶d. | HB S. 7, 14 |
 
 ## 2.3 Modi (HB S. 3–4)

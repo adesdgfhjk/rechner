@@ -79,6 +79,8 @@ Schreibweise: Tasten in eckigen Klammern, `2nd` als `[2nd]`, Brucheingabe `[n/d]
 | Z09 | √1003 ; √10007 | 31.67017524 ; 100.0349939 |
 | Z11 | 1÷999 ; 1÷3 ; Vorlage 1/3 | 0.001001001 ; 0.333333333 ; 1/3 |
 | Z12 | √999 ; √1000 ; √998 | 3√111 ; 10√10 ; √998 |
+| Z13 | Vorlage 1/999 ; Vorlage 1/1000 | 1/999 ; 1/1000 |
+| Z14 | π÷2 ; √8÷2 | π/2 ; √2 |
 | Z10 | 1+1+1+1+1+1+1+1+1+1 | 10 (Eingabe mit ▶ gekürzt, IMG_5041) |
 
 ## 5.5 Analysis

@@ -37,6 +37,7 @@ Ein Verhalten, das weder durch Foto noch Handbuch belegt ist, wird als **[offen]
 | 11.12.2026 | Neuaufbau nach Spezifikation, Phase für Phase gegen den Testkatalog | Philipp |
 | 11.12.2026 | Spezifikation freigegeben („sieht gut aus“) | Philipp |
 | 11.12.2026 | Startbildschirm nur nach Reset; beim Öffnen letzter Zustand | Philipp |
+| 11.12.2026 | Fotos IMG_5052–5054: ÷ nur bei rein rationalen Quotienten dezimal, Vorlage 1/1000 bleibt Bruch | Claude |
 | 11.12.2026 | Fotos IMG_5046–5051: Taste ÷ liefert dezimal, Wurzelgrenze = vereinfachter Radikand ≤ 999 | Claude |
 | 11.12.2026 | Fotos IMG_5038–5045 eingearbeitet (Bruch-/Wurzelgrenze enger, Ergebnisplatzierung, kein Umbruch) | Claude |
 | 11.12.2026 | Fotos IMG_4999–5016, 5024–5036 eingearbeitet (Zahlenformat, Brüche/Wurzeln dezimal ab Grenze, sin 15° exakt, Fehlerbilder, Vorlagen, Scrollen) | Claude |
