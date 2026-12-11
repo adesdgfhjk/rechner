@@ -46,6 +46,7 @@ function stack(top: Box, bottom: Box, gap: number): { w: number; draw: (fb: FB, 
 
 // Darstellung der Zeichen-Knoten
 const SHOW: Record<string, string> = { '*': '∗', '∗': '∗', '-': '−', '~': '⁻', '/': '/', 'E': 'ᴇ', '→': '→' };
+const SHOW_SMALL: Record<string, string> = { '~': '-', '-': '−' };
 const INVFN = /^(sin|cos|tan|sinh|cosh|tanh)⁻¹\($/;
 
 function charBox(s: string, ctx: Ctx): Box {
@@ -54,7 +55,7 @@ function charBox(s: string, ctx: Ctx): Box {
   if (m) return row([text(m[1], ctx), fnSup(text('⁻1', 'small')), text('(', ctx)]);
   if (s === '²') return sup(text('2', 'small'), ctx === 'big' ? 10 : 6);
   if (s === '⁻¹') return sup(text('⁻1', 'small'), ctx === 'big' ? 10 : 6);
-  return text(SHOW[s] ?? s, ctx);
+  return text((ctx === 'small' ? SHOW_SMALL[s] : undefined) ?? SHOW[s] ?? s, ctx);
 }
 
 /** Zeile → Box. cv: Cursor, falls er in dieser Zeile oder darunter liegt. */
@@ -175,6 +176,7 @@ function nodeBox(n: Node, ctx: Ctx, cv: CursorView, depth: number, prev?: Box): 
 function numPart(s: string, ctx: Ctx): Box {
   // Zahlen, √n, π, +, − in einer Zeile
   const items: Box[] = [];
+  if (s.startsWith('-')) { items.push(text(ctx === 'big' ? '⁻' : '-', ctx)); s = s.slice(1); }
   const re = /(\d+(?:\.\d+)?)|√(\d+)|(π)|([+\-])|(∗)|\^(\d+)|([°′″])/g;
   let m: RegExpExecArray | null;
   while ((m = re.exec(s))) {
@@ -192,9 +194,9 @@ function numPart(s: string, ctx: Ctx): Box {
 export function resultBox(s: string): Box {
   // E-Schreibweise: Mantisse groß, kleines E, Exponent groß (IMG_4986)
   let m = /^(-?[\d.]+)E(-?\d+)$/.exec(s);
-  if (m) return row([text(m[1].replace('-', '−'), 'big'), text('ᴇ', 'big'), text(m[2].replace('-', '−'), 'big')]);
+  if (m) return row([text(m[1].replace('-', '⁻'), 'big'), text('ᴇ', 'big'), text(m[2].replace('-', '⁻'), 'big')]);
   m = /^(-?)(\d+) (\d+)\/(\d+)$/.exec(s);
-  if (m) return row([...(m[1] ? [text('−', 'big')] : []), text(m[2], 'big'), frac(text(m[3], 'small'), text(m[4], 'small'), 'big')]);
+  if (m) return row([...(m[1] ? [text('⁻', 'big')] : []), text(m[2], 'big'), frac(text(m[3], 'small'), text(m[4], 'small'), 'big')]);
   // Bruch auf oberster Ebene
   let depth = 0, slash = -1;
   for (let i = 0; i < s.length; i++) {
@@ -206,7 +208,7 @@ export function resultBox(s: string): Box {
     if (num.startsWith('-') && !num.slice(1).match(/[+\-]/)) { neg = true; num = num.slice(1); }
     if (num.startsWith('(') && num.endsWith(')')) num = num.slice(1, -1);
     const fr = frac(numPart(num, 'small'), numPart(den, 'small'), 'big');
-    return neg ? row([text('−', 'big'), fr]) : fr;
+    return neg ? row([text('⁻', 'big'), fr]) : fr;
   }
   return numPart(s, 'big');
 }

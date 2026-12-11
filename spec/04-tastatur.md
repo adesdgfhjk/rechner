@@ -22,6 +22,8 @@ Beleg: IMG_4995 (Gesamtansicht von oben), IMG_4996/4997 (Nahaufnahmen), ältere 
 
 ## 4.2 Farben (aus IMG_4995, Tageslicht; Feinabgleich in Phase 5)
 
+Nach Vergleich Seite an Seite (IMG_0467–0476) neutraler gewählt, weil das iPhone die ersten Werte lila wiedergab: Gehäuse #252527, Funktionstasten #121213, Ziffern #8f9297, Operatoren #535e6b, Navigationsfeld #56616c, 2nd #a9c6ef, LCD #aab39b. Die Tabelle unten bleibt als Messung aus dem Foto.
+
 | Element | Farbe ca. |
 |---|---|
 | Gehäuse | dunkles Braun-Anthrazit #2e252a, Rand heller grau |

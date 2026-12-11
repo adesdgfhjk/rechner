@@ -1,7 +1,7 @@
 import { FB, W, H } from './fb';
 
 export interface LcdStyle { bg: string; on: string; ghost: string; dot: number }
-export const DEFAULT_STYLE: LcdStyle = { bg: '#b6b9b0', on: '#0d100c', ghost: 'rgba(0,0,0,0.035)', dot: 0.9 };
+export const DEFAULT_STYLE: LcdStyle = { bg: '#aab39b', on: '#141711', ghost: 'rgba(0,0,0,0.035)', dot: 0.9 };
 
 /** Malt den Pixelpuffer gestochen scharf auf ein Canvas (ganzzahlige Pixelgrößen). */
 export function paint(cv: HTMLCanvasElement, fb: FB, st: LcdStyle = DEFAULT_STYLE, availCss?: number) {

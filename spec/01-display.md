@@ -27,7 +27,8 @@ Regeln:
 - Die Null hat einen diagonalen Strich (IMG_4995). Ergebnis-`E` ist ein kleines E auf der Grundlinie (IMG_4986).
 - Malzeichen auf dem Display: **∗** (Sternform), nicht × (IMG_4988).
 - Divisionszeichen auf dem Display: **/** (Schrägstrich), nicht ÷ (IMG_5029).
-- Großes Minus: 10 × 2 auf Zeilen 6–7. Kleines Minus: 6 × 2 auf Zeilen 4–5.
+- Großes Minus (Subtraktion): 10 × 2 auf Zeilen 6–7. Kleines Minus: 6 × 2 auf Zeilen 4–5.
+- Negationszeichen (−) groß: 6 × 2, 4 px nach rechts eingerückt, Zeilen 5–6, Vorschub 12; auch als Vorzeichen negativer Ergebnisse (IMG_0474: `666−−666`).
 
 ## 1.3 MathPrint-Layout
 
@@ -61,6 +62,8 @@ Alle Maße in LCD-Pixeln. Jedes Element ist eine Box mit Breite, Höhe über und
 | MathPrint-Cursor | Block blinkt im Element, kleiner Pfeil rechts. **[offen: Pixelfoto]** | Cursor in Bruch, Hochzahl usw. |
 
 Blinkrhythmus: **[offen: am Gerät messen, vorläufig 0,5 s an / 0,5 s aus]**.
+
+Nach `enter` ist **kein Cursor** sichtbar, bis wieder eine Taste gedrückt wird. Nur bei leerem Speicher (nach Reset) blinkt der Cursor auf der leeren Zeile (Hinweis Philipp 11.12., IMG_0468).
 
 ## 1.5 Hauptbildschirm und Verlauf
 

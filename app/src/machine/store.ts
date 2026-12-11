@@ -38,6 +38,7 @@ export function load(c: Calc): boolean {
     c.env.ans = s.ans as Real;
     c.history = s.history;
     c.ed.load(s.line ?? []);
+    c.idle = c.ed.isEmpty() && c.history.length > 0;
     return true;
   } catch { return false; }
 }

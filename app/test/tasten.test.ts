@@ -71,6 +71,17 @@ describe('Tastenfolgen', () => {
     const c = calc('4 enter 2nd frac enter');
     expect(last(c)).toBe('1/4');
   });
+  test('Nach enter kein Cursor, bis getippt wird; leerer Speicher: Cursor', () => {
+    const c = calc('5 enter');
+    expect(c.idle).toBe(true);
+    c.press('7');
+    expect(c.idle).toBe(false);
+    expect(new Calc().idle).toBe(false);
+  });
+  test('2nd 1 liefert A (Hinweis Philipp)', () => {
+    const c = calc('2nd 1 2nd 6');
+    expect(c.ed.line).toEqual([{ t: 'c', s: 'A' }, { t: 'c', s: 'F' }]);
+  });
   test('Reset zeigt Startbildschirm', () => {
     const c = calc('5 enter 2nd 0 2');
     expect(c.screen).toBe('splash');

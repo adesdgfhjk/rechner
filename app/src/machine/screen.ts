@@ -118,8 +118,9 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
       rows.push({ right: res, rightSel: rs });
     }
   });
-  const editBox = layoutLine(c.ed.line, 'big', c.histSel === null ? { cur: c.ed.cur, blinkOff, insert: c.ed.insert } : null);
-  rows.push({ left: editBox, edit: true, cursorX: cursorX(c) });
+  const showCursor = c.histSel === null && !(c.idle && c.ed.isEmpty());
+  const editBox = layoutLine(c.ed.line, 'big', showCursor ? { cur: c.ed.cur, blinkOff, insert: c.ed.insert } : null);
+  if (showCursor || !c.ed.isEmpty() || !c.history.length) rows.push({ left: editBox, edit: true, cursorX: cursorX(c) });
 
   // Höhen bestimmen und so scrollen, dass Editorzeile bzw. Auswahl sichtbar ist
   const heights = rows.map(r => Math.max(r.left?.asc ?? 0, r.right?.asc ?? 0, 14) + Math.max(r.left?.desc ?? 0, r.right?.desc ?? 0) + 2);
@@ -131,6 +132,6 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
   if (selRow >= 0 && tops[selRow] < scroll) scroll = tops[selRow];
   rows.forEach((r, i) => { if (tops[i] - scroll + heights[i] > 0 && tops[i] - scroll < H) drawRow(fb, r, tops[i] - scroll); });
   status.up = c.history.length > 0;
-  status.down = c.histSel !== null;
+  status.down = c.histSel !== null || (c.history.length > 0 && c.ed.isEmpty());
   return { fb, status };
 }

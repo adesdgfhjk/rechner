@@ -72,7 +72,8 @@ export class Calc {
   modeCur = { r: 0, c: 0 };
   error: { code: ErrCode } | null = null;
   private multi: { key: Key; idx: number } | null = null;
-  ticks = 0;
+  /** Nach enter blinkt kein Cursor, bis wieder getippt wird (Hinweis Philipp 11.12.) */
+  idle = false;
 
   get multiActive() { return this.multi !== null; }
 
@@ -111,6 +112,7 @@ export class Calc {
     }
     const wasMulti = this.multi;
     this.multi = null;
+    if (k !== 'toggle') this.idle = false;
     switch (this.screen) {
       case 'splash': this.screen = 'home'; if (k !== 'clear' && k !== 'on') this.homeKey(k, second, null); return;
       case 'error': return this.errorKey(k, second);
@@ -211,6 +213,8 @@ export class Calc {
       case 'neg': return this.typeChar('ans');
       case 'toggle': this.startEntry(); return this.typeChar('f◀▶d');
       case '0': return this.openMenu('reset');
+      case '1': case '2': case '3': case '4': case '5': case '6':
+        return this.typeChar('ABCDEF'[Number(k) - 1]); // Hex-Ziffern (Beschriftung über 1–6)
       case 'xvar': return this.openMenu('clearvar');
       default: return;
     }
@@ -251,6 +255,7 @@ export class Calc {
       this.history.push({ input: clone(e.line), value: r.value, text: r.text });
       if (this.history.length > 30) this.history.shift();
       e.clear();
+      this.idle = true;
     } catch (err) {
       if (err instanceof CalcError) { this.error = { code: err.code }; this.screen = 'error'; return; }
       throw err;

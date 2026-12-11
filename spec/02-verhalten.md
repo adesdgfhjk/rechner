@@ -30,6 +30,7 @@ Quelle: Handbuch (HB), ergänzt um Fotos. Jede Anwendung hat einen eigenen Absch
 | Verschachtelung bis 4 Ebenen; Eingabegrenze → Schachbrett-Cursor. | HB S. 1, 76 |
 | Nach Ergebnis: neue Zahl beginnt neuen Ausdruck; Operator setzt `ans` fort. | HB S. 7 |
 | `answer` (`2nd (−)`) fügt `ans` ein; ans = 13 Stellen. | HB S. 7–8 |
+| `2nd 1` … `2nd 6` tippen die Hex-Ziffern A … F (Beschriftung über den Tasten; in DEC führt das zu Syntax) (Hinweis Philipp 11.12.) | Tastatur |
 | `2nd □/□` fügt die Kehrwert-Vorlage 1/□ ein; auf leerer Zeile mit `ans` im Nenner. | IMG_5022 |
 | `2nd 7` fügt die Vorlage für die gemischte Zahl □ □/□ ein. | IMG_5023, HB S. 14 |
 | Taste ÷ erscheint als `/`; rein rationale Quotienten werden dezimal, π-/Wurzelformen bleiben exakt (03, 3.1). Die Bruchvorlage liefert Brüche. | IMG_5029, IMG_5046–5054 |
