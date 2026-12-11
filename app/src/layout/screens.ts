@@ -27,7 +27,7 @@ export function drawMenu(fb: FB, tabs: string[], tab: number, items: string[], s
 }
 
 /** Mode-Menü: kleine Schrift, 13 px pro Zeile, gewählte Option schwarz hinterlegt */
-export function drawMode(fb: FB, rows: { opts: string[]; val: number }[], cur: { r: number; c: number }, blinkOff = false) {
+export function drawMode(fb: FB, rows: { opts: string[]; val: number }[], cur: { r: number; c: number }, blinkOff = false, page = 0) {
   rows.forEach((r, ri) => {
     const top = 1 + ri * 13;
     let x = 2;
@@ -40,7 +40,8 @@ export function drawMode(fb: FB, rows: { opts: string[]; val: number }[], cur: {
       x += w + SMALL.cell - (/^\d$/.test(o) ? 2 : 0);
     });
   });
-  drawText(fb, BIG, '↓', W - 11, 49);
+  // Seite 1: ↓ unten rechts, Seite 2: ↑ oben rechts (IMG_5021)
+  if (page === 0) drawText(fb, BIG, '↓', W - 11, 49); else drawText(fb, BIG, '↑', W - 11, 1);
 }
 
 /** Rechenzeile: Box auf Grundlinie setzen. Liefert benötigte Höhe. */

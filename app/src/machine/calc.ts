@@ -1,0 +1,385 @@
+// Zustandsautomat: Taste → neuer Zustand (Spezifikation 02). Ohne Oberfläche, vollständig testbar.
+import { Editor, Line, Kind2D, ch, clone, toTokens, is2D, lineAt } from '../editor/model';
+import { parse } from '../eval/parse';
+import { run, newEnv, Env, Angle } from '../eval/evaluate';
+import { CalcError, ErrCode } from '../num/errors';
+import { NumMode } from '../num/format';
+import { Real, toDec, R, isExact } from '../num/real';
+import { formatReal } from '../num/format';
+
+export type Key =
+  | '2nd' | 'mode' | 'del' | 'up' | 'down' | 'left' | 'right'
+  | 'lnlog' | 'math' | 'data' | 'exp' | 'ee' | 'fact' | 'table' | 'clear'
+  | 'pi' | 'sin' | 'cos' | 'tan' | 'div' | 'pow' | 'frac' | 'lpar' | 'rpar' | 'mul'
+  | 'sq' | '7' | '8' | '9' | 'sub' | 'xvar' | '4' | '5' | '6' | 'add'
+  | 'sto' | '1' | '2' | '3' | 'toggle' | 'on' | '0' | 'dot' | 'neg' | 'enter';
+
+export type Mode = {
+  angle: Angle; notation: 'normal' | 'sci' | 'eng'; fix: number | null;
+  complex: 'real' | 'rect' | 'polar'; base: 'dec' | 'hex' | 'bin' | 'oct'; print: 'mathprint' | 'classic';
+};
+export const DEFAULT_MODE: Mode = { angle: 'deg', notation: 'normal', fix: null, complex: 'real', base: 'dec', print: 'mathprint' };
+
+export type Entry = { input: Line; value: Real; text: string; approx?: boolean };
+export type Menu = { id: string; tabs: string[]; items: string[][]; tab: number; sel: number; top: number };
+export type Screen = 'home' | 'mode' | 'menu' | 'error' | 'splash';
+
+// Mehrfachtasten (HB S. 5)
+type Variant = { c?: string; d2?: Kind2D };
+const MULTI: Partial<Record<Key, Variant[]>> = {
+  xvar: 'xyztabcd'.split('').map(c => ({ c })),
+  sin: [{ c: 'sin(' }, { c: 'sin⁻¹(' }, { c: 'sinh(' }, { c: 'sinh⁻¹(' }],
+  cos: [{ c: 'cos(' }, { c: 'cos⁻¹(' }, { c: 'cosh(' }, { c: 'cosh⁻¹(' }],
+  tan: [{ c: 'tan(' }, { c: 'tan⁻¹(' }, { c: 'tanh(' }, { c: 'tanh⁻¹(' }],
+  lnlog: [{ c: 'ln(' }, { c: 'log(' }, { d2: 'logb' }],
+  exp: [{ d2: 'expE' }, { d2: 'exp10' }],
+  fact: [{ c: '!' }, { c: 'nCr' }, { c: 'nPr' }],
+  pi: [{ c: 'π' }, { c: 'e' }, { c: 'i' }],
+};
+
+const MENUS: Record<string, { tabs: string[]; items: string[][] }> = {
+  math: {
+    tabs: ['MATH', 'NUM', 'DMS', 'R▶P'],
+    items: [
+      ['▶n/d◀▶Un/d', 'lcm(', 'gcd(', '▶Pfactor', 'sum(', 'prod(', 'nDeriv(', 'fnInt('],
+      ['abs(', 'round(', 'iPart(', 'fPart(', 'int(', 'min(', 'max(', 'mod('],
+      ['°', '′', '″', 'r', 'g', '▶DMS'],
+      ['P▶Rx(', 'P▶Ry(', 'R▶Pr(', 'R▶Pθ('],
+    ],
+  },
+  reset: { tabs: ['RESET'], items: [['No', 'Yes']] },
+  clearvar: { tabs: ['CLEAR VAR'], items: [['Yes', 'No']] },
+};
+
+export const MODE_ROWS = [
+  ['DEGREE', 'RADIAN', 'GRADIAN'],
+  ['NORMAL', 'SCI', 'ENG'],
+  ['FLOAT', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'],
+  ['REAL', 'a+bi', 'r∠θ'],
+  ['DEC', 'HEX', 'BIN', 'OCT'],
+  ['MATHPRINT', 'CLASSIC'],
+];
+
+export class Calc {
+  ed = new Editor();
+  mode: Mode = { ...DEFAULT_MODE };
+  env: Env = newEnv();
+  history: Entry[] = [];
+  screen: Screen = 'home';
+  second = false;
+  histSel: number | null = null; // Index in selectables()
+  menu: Menu | null = null;
+  modeCur = { r: 0, c: 0 };
+  error: { code: ErrCode } | null = null;
+  private multi: { key: Key; idx: number } | null = null;
+  ticks = 0;
+
+  get multiActive() { return this.multi !== null; }
+
+  numMode(): NumMode { return { notation: this.mode.notation, fix: this.mode.fix }; }
+
+  /** Auswählbare Verlaufselemente von oben nach unten: [Eintrag, 0 = Eingabe | 1 = Ergebnis] */
+  selectables(): [number, 0 | 1][] {
+    const out: [number, 0 | 1][] = [];
+    this.history.forEach((_, i) => { out.push([i, 0]); out.push([i, 1]); });
+    return out;
+  }
+
+  press(k: Key) {
+    const second = this.second;
+    this.second = false;
+    if (k === '2nd') { this.second = !second; return; }
+    // Mehrfachtaste fortsetzen?
+    const m = MULTI[k];
+    if (m && !second && this.multi?.key === k && this.screen === 'home') {
+      const prev = m[this.multi.idx];
+      this.multi.idx = (this.multi.idx + 1) % m.length;
+      const v = m[this.multi.idx];
+      const e = this.ed;
+      if (prev.c && v.c) e.replaceLast(() => ({ node: ch(v.c!) }));
+      else if (prev.d2 && v.d2) e.replaceLast(() => ({ d2: v.d2 }));
+      else if (prev.c && v.d2) { e.curLine.splice(e.cur.pos - 1, 1); e.cur.pos--; e.insert2D(v.d2); }
+      else if (prev.d2 && v.c) {
+        // 2D-Element verlassen und entfernen, dann Zeichen setzen
+        const pp = e.cur.path.slice(0, -1), ni = e.cur.path[e.cur.path.length - 1][0];
+        const parent = lineAt(e.line, pp);
+        parent.splice(ni, 1);
+        e.cur = { path: pp, pos: ni };
+        e.type(v.c);
+      }
+      return;
+    }
+    const wasMulti = this.multi;
+    this.multi = null;
+    switch (this.screen) {
+      case 'splash': this.screen = 'home'; if (k !== 'clear' && k !== 'on') this.homeKey(k, second, null); return;
+      case 'error': return this.errorKey(k, second);
+      case 'mode': return this.modeKey(k, second);
+      case 'menu': return this.menuKey(k, second);
+      default: return this.homeKey(k, second, wasMulti);
+    }
+  }
+
+  // ---------- Hauptbildschirm ----------
+  private startEntry() {
+    // Operator am Zeilenanfang setzt ans davor (HB S. 7)
+    if (this.ed.isEmpty() && this.history.length) this.ed.type('ans');
+  }
+  private typeChar(s: string) { this.leaveHist(); this.ed.type(s); }
+  private leaveHist() {
+    if (this.histSel !== null) this.histSel = null;
+  }
+
+  private homeKey(k: Key, second: boolean, wasMulti: { key: Key; idx: number } | null) {
+    const e = this.ed;
+    // Verlaufsauswahl
+    if (this.histSel !== null) {
+      if (k === 'up') { this.histSel = Math.max(0, this.histSel - 1); return; }
+      if (k === 'down') { const n = this.selectables().length; this.histSel = this.histSel + 1 >= n ? null : this.histSel + 1; return; }
+      if (k === 'enter') { this.pasteSel(); return; }
+      if (k === 'clear' || k === 'left' || k === 'right') { this.histSel = null; if (k === 'clear') return; }
+    }
+    if (second) return this.homeSecond(k);
+    if (/^[0-9]$/.test(k)) return this.typeChar(k);
+    const multi = MULTI[k];
+    if (multi) {
+      this.leaveHist();
+      const v = multi[0];
+      if (k === 'fact') this.startEntry();
+      if (v.c) e.type(v.c);
+      else if (v.d2 === 'logb') { e.insert2D('logb'); }
+      else if (v.d2) e.insert2D(v.d2);
+      this.multi = { key: k, idx: 0 };
+      return;
+    }
+    switch (k) {
+      case 'dot': return this.typeChar('.');
+      case 'neg': return this.typeChar('~');
+      case 'ee': return this.typeChar('E');
+      case 'add': this.startEntry(); return this.typeChar('+');
+      case 'sub': this.startEntry(); return this.typeChar('-');
+      case 'mul': this.startEntry(); return this.typeChar('∗');
+      case 'div': this.startEntry(); return this.typeChar('/');
+      case 'sq': this.startEntry(); return this.typeChar('²');
+      case 'pow': this.startEntry(); this.leaveHist(); e.power(); return;
+      case 'frac': this.leaveHist(); e.insert2D('frac', { grab: true }); return;
+      case 'lpar': return this.typeChar('(');
+      case 'rpar': return this.typeChar(')');
+      case 'sto': this.startEntry(); return this.typeChar('→');
+      case 'left': if (wasMulti) return; e.left(); return;
+      case 'right': if (wasMulti) return; e.right(); return;
+      case 'up':
+        if (e.vertical(-1)) return;
+        if (this.history.length) this.histSel = this.selectables().length - 1;
+        return;
+      case 'down': e.vertical(1); return;
+      case 'del': e.del(); return;
+      case 'clear':
+        if (!e.isEmpty()) e.clear(); else this.history = [];
+        return;
+      case 'enter': return this.enter();
+      case 'mode': this.screen = 'mode'; this.modeCur = { r: 0, c: 0 }; return;
+      case 'math': return this.openMenu('math');
+      case 'toggle': return this.toggleLast();
+      case 'on': return;
+      default: return; // weitere Tasten folgen in späteren Phasen
+    }
+  }
+
+  private homeSecond(k: Key) {
+    const e = this.ed;
+    switch (k) {
+      case 'mode': this.ed.clear(); this.histSel = null; return; // quit
+      case 'del': e.insert = !e.insert; return; // insert
+      case 'left': e.home(); return;
+      case 'right': e.end(); return;
+      case 'up': if (this.history.length) this.histSel = this.selectables().length - 1; return;
+      case 'sq': this.leaveHist(); e.insert2D('sqrt'); return;
+      case 'pow': this.leaveHist(); e.insert2D('root', { grab: true }); return;
+      case 'frac': {
+        // Kehrwert-Vorlage 1/□, auf leerer Zeile mit ans im Nenner (IMG_5022)
+        this.leaveHist();
+        const useAns = e.isEmpty() && this.history.length > 0;
+        e.insert2D('frac', { fill: [[ch('1')], useAns ? [ch('ans')] : []], focus: useAns ? -1 : 1 });
+        return;
+      }
+      case '7': this.leaveHist(); e.insert2D('mixed', { grab: true }); return;
+      case 'lnlog': this.leaveHist(); e.insert2D('nderiv'); return;
+      case 'exp': this.leaveHist(); e.insert2D('fnint'); return;
+      case 'div': this.startEntry(); return this.typeChar('%');
+      case 'dot': return this.typeChar(',');
+      case 'neg': return this.typeChar('ans');
+      case 'toggle': this.startEntry(); return this.typeChar('f◀▶d');
+      case '0': return this.openMenu('reset');
+      case 'xvar': return this.openMenu('clearvar');
+      default: return;
+    }
+  }
+
+  private pasteSel() {
+    const [i, part] = this.selectables()[this.histSel!];
+    const h = this.history[i];
+    this.histSel = null;
+    const nodes = part === 0 ? clone(h.input) : textToLine(this.displayText(h));
+    for (const n of nodes) {
+      const l = this.ed.curLine;
+      l.splice(this.ed.cur.pos, 0, n);
+      this.ed.cur.pos++;
+    }
+  }
+
+  displayText(h: Entry): string {
+    if (h.approx) return formatReal(isExact(h.value) ? R.dec(toDec(h.value)) : h.value, this.numMode());
+    return h.text;
+  }
+
+  private toggleLast() {
+    if (!this.ed.isEmpty() || !this.history.length) return;
+    const h = this.history[this.history.length - 1];
+    if (isExact(h.value) && !/^-?\d+$/.test(h.text)) h.approx = !h.approx;
+  }
+
+  private enter() {
+    const e = this.ed;
+    if (e.isEmpty()) {
+      // leere Zeile: letzten Eintrag erneut auswerten [offen]
+      if (!this.history.length) return;
+      e.load(this.history[this.history.length - 1].input);
+    }
+    try {
+      const r = run(parse(toTokens(e.line)), this.env, this.numMode());
+      this.history.push({ input: clone(e.line), value: r.value, text: r.text });
+      if (this.history.length > 30) this.history.shift();
+      e.clear();
+    } catch (err) {
+      if (err instanceof CalcError) { this.error = { code: err.code }; this.screen = 'error'; return; }
+      throw err;
+    }
+  }
+
+  private errorKey(k: Key, second: boolean) {
+    if (second && k === 'mode') { this.screen = 'home'; this.error = null; this.ed.clear(); return; }
+    if (k === 'clear' || k === 'left' || k === 'right' || k === 'del') { this.screen = 'home'; this.error = null; return; }
+  }
+
+  // ---------- Mode-Menü ----------
+  private modeVal(r: number): number {
+    const m = this.mode;
+    switch (r) {
+      case 0: return ['deg', 'rad', 'grad'].indexOf(m.angle);
+      case 1: return ['normal', 'sci', 'eng'].indexOf(m.notation);
+      case 2: return m.fix === null ? 0 : m.fix + 1;
+      case 3: return ['real', 'rect', 'polar'].indexOf(m.complex);
+      case 4: return ['dec', 'hex', 'bin', 'oct'].indexOf(m.base);
+      default: return ['mathprint', 'classic'].indexOf(m.print);
+    }
+  }
+  modeValues() { return MODE_ROWS.map((_, r) => this.modeVal(r)); }
+  private modeKey(k: Key, second: boolean) {
+    const c = this.modeCur;
+    if (k === 'clear' || (second && k === 'mode') || k === 'mode') { this.screen = 'home'; return; }
+    if (k === 'up') { c.r = Math.max(0, c.r - 1); c.c = Math.min(c.c, MODE_ROWS[c.r].length - 1); return; }
+    if (k === 'down') { c.r = Math.min(MODE_ROWS.length - 1, c.r + 1); c.c = Math.min(c.c, MODE_ROWS[c.r].length - 1); return; }
+    if (k === 'left') { c.c = Math.max(0, c.c - 1); return; }
+    if (k === 'right') { c.c = Math.min(MODE_ROWS[c.r].length - 1, c.c + 1); return; }
+    if (k === 'enter') {
+      const m = this.mode;
+      switch (c.r) {
+        case 0: m.angle = (['deg', 'rad', 'grad'] as const)[c.c]; this.env.angle = m.angle; break;
+        case 1: m.notation = (['normal', 'sci', 'eng'] as const)[c.c]; break;
+        case 2: m.fix = c.c === 0 ? null : c.c - 1; break;
+        case 3: m.complex = (['real', 'rect', 'polar'] as const)[c.c]; break;
+        case 4: m.base = (['dec', 'hex', 'bin', 'oct'] as const)[c.c]; break;
+        case 5: m.print = (['mathprint', 'classic'] as const)[c.c]; break;
+      }
+    }
+  }
+
+  // ---------- Menüs ----------
+  private openMenu(id: string) {
+    const d = MENUS[id];
+    this.menu = { id, tabs: d.tabs, items: d.items, tab: 0, sel: 0, top: 0 };
+    this.screen = 'menu';
+  }
+  private menuKey(k: Key, second: boolean) {
+    const m = this.menu!;
+    const items = m.items[m.tab];
+    if (k === 'clear' || (second && k === 'mode')) { this.screen = 'home'; this.menu = null; return; }
+    if (k === 'left' || k === 'right') {
+      if (m.tabs.length > 1) { m.tab = (m.tab + (k === 'right' ? 1 : m.tabs.length - 1)) % m.tabs.length; m.sel = 0; m.top = 0; }
+      return;
+    }
+    if (k === 'up') { m.sel = (m.sel + items.length - 1) % items.length; }
+    else if (k === 'down') { m.sel = (m.sel + 1) % items.length; }
+    else if (/^[1-9]$/.test(k) && Number(k) <= items.length) { m.sel = Number(k) - 1; return this.choose(); }
+    else if (k === 'enter') return this.choose();
+    if (m.sel < m.top) m.top = m.sel;
+    if (m.sel > m.top + 2) m.top = m.sel - 2;
+  }
+  private choose() {
+    const m = this.menu!;
+    const item = m.items[m.tab][m.sel];
+    this.screen = 'home';
+    this.menu = null;
+    const e = this.ed;
+    switch (m.id) {
+      case 'reset':
+        if (item === 'Yes') this.reset();
+        return;
+      case 'clearvar':
+        if (item === 'Yes') for (const v of Object.keys(this.env.vars)) this.env.vars[v] = R.int(0);
+        return;
+      case 'math': {
+        const tab = m.tabs[m.tab];
+        if (tab === 'MATH') {
+          if (item === 'sum(') { e.insert2D('sum'); return; }
+          if (item === 'prod(') { e.insert2D('prod'); return; }
+          if (item === 'nDeriv(') { e.insert2D('nderiv'); return; }
+          if (item === 'fnInt(') { e.insert2D('fnint'); return; }
+          if (item.startsWith('▶')) this.startEntry();
+        }
+        if (tab === 'DMS') {
+          const map: Record<string, string> = { '°': '°', '′': '′', '″': '″', r: 'ʳ', g: 'ᵍ', '▶DMS': '▶DMS' };
+          if (item === '▶DMS') this.startEntry();
+          e.type(map[item]); return;
+        }
+        e.type(item);
+        return;
+      }
+    }
+  }
+
+  reset() {
+    this.ed.clear();
+    this.mode = { ...DEFAULT_MODE };
+    this.env = newEnv();
+    this.history = [];
+    this.histSel = null;
+    this.screen = 'splash';
+  }
+}
+
+/** Ergebnistext → Editorzeile (beim Einfügen aus dem Verlauf) */
+export function textToLine(s: string): Line {
+  const out: Line = [];
+  const m = /^(-?)(.+)\/(\d+)$/.exec(s);
+  if (m && !s.includes('E')) {
+    const num = m[2].replace(/^\((.*)\)$/, '$1');
+    const fr = { t: 'frac' as const, k: [textToLine(num), textToLine(m[3])] };
+    if (m[1]) out.push(ch('~'));
+    out.push(fr);
+    return out;
+  }
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (c === '√') {
+      let j = i + 1; while (j < s.length && /\d/.test(s[j])) j++;
+      out.push({ t: 'sqrt', k: [s.slice(i + 1, j).split('').map(ch)] });
+      i = j - 1; continue;
+    }
+    if (c === '-') { out.push(ch(out.length && !is2D(out[out.length - 1]) && (out[out.length - 1] as { s: string }).s !== 'E' ? '-' : '~')); continue; }
+    if (c === '∗') { out.push(ch('∗')); continue; }
+    out.push(ch(c));
+  }
+  return out;
+}

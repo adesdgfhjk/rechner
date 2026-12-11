@@ -1,0 +1,43 @@
+// Speichern/Laden des Zustands (Spezifikation 02, 2.8): Beim Öffnen erscheint der letzte Stand.
+import { Calc } from './calc';
+import { Dec } from '../num/dec';
+import type { Real } from '../num/real';
+
+const KEY = 'rechner-v2-state';
+const VERSION = 1;
+
+function enc(_k: string, v: unknown): unknown {
+  if (typeof v === 'bigint') return { $b: v.toString() };
+  if (v instanceof Dec) return { $d: [v.m.toString(), v.e] };
+  return v;
+}
+function dec(_k: string, v: any): unknown {
+  if (v && typeof v === 'object') {
+    if ('$b' in v) return BigInt(v.$b);
+    if ('$d' in v) return new Dec(BigInt(v.$d[0]), v.$d[1]);
+  }
+  return v;
+}
+
+export function save(c: Calc) {
+  try {
+    const s = { v: VERSION, mode: c.mode, vars: c.env.vars, ans: c.env.ans, history: c.history, line: c.ed.line };
+    localStorage.setItem(KEY, JSON.stringify(s, enc));
+  } catch { /* Speicher voll oder gesperrt: ohne Speichern weiterarbeiten */ }
+}
+
+export function load(c: Calc): boolean {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return false;
+    const s = JSON.parse(raw, dec);
+    if (s.v !== VERSION) return false;
+    c.mode = { ...c.mode, ...s.mode };
+    c.env.angle = c.mode.angle;
+    c.env.vars = s.vars as Record<string, Real>;
+    c.env.ans = s.ans as Real;
+    c.history = s.history;
+    c.ed.load(s.line ?? []);
+    return true;
+  } catch { return false; }
+}

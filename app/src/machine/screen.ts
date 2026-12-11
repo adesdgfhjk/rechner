@@ -1,0 +1,136 @@
+// Bildschirmaufbau aus dem Zustand (Spezifikation 01).
+import { FB, W, H } from '../lcd/fb';
+import { BIG, textWidth, drawText } from '../lcd/font';
+import { Box } from '../layout/box';
+import { layoutLine, resultBox } from '../layout/expr';
+import { drawMenu, drawMode } from '../layout/screens';
+import { Calc, MODE_ROWS } from './calc';
+import { ERR_TEXT } from '../num/errors';
+
+export type Status = {
+  second: boolean; fix: boolean; base: '' | 'H' | 'B' | 'O'; notation: '' | 'SCI' | 'ENG';
+  angle: 'DEG' | 'RAD' | 'GRAD'; up: boolean; down: boolean; multi: boolean;
+};
+
+const GAP = 12; // mindestens ein Zeichen Abstand zwischen Eingabe und Ergebnis (IMG_5043–5045)
+
+type Row = { left?: Box; right?: Box; leftSel?: boolean; rightSel?: boolean; edit?: boolean; cursorX?: number };
+
+/** Zeichnet eine Box beschnitten auf die Displaybreite; liefert Höhe. */
+function drawRow(fb: FB, r: Row, top: number) {
+  const asc = Math.max(r.left?.asc ?? 0, r.right?.asc ?? 0, 14);
+  const desc = Math.max(r.left?.desc ?? 0, r.right?.desc ?? 0);
+  const h = asc + desc + 2;
+  const base = top + 1 + asc;
+  if (r.left) {
+    const b = r.left;
+    if (b.w + 1 <= W) {
+      b.draw(fb, 1, base);
+      if (r.leftSel) fb.invert(0, top, b.w + 1, h);
+    } else {
+      // zu breit: Ausschnitt mit Pfeilen ◀ ▶ (IMG_5036, IMG_5040–5041)
+      const off = new FB(b.w + 24, h);
+      b.draw(off, 0, 1 + asc);
+      const view = W - 12;
+      let sx = 0;
+      if (r.edit && r.cursorX !== undefined) sx = Math.max(0, Math.min(b.w - view + 12, r.cursorX - view + 14));
+      const leftArrow = sx > 0;
+      const dx = leftArrow ? 12 : 1;
+      const avail = W - dx - (sx + (W - dx) < b.w ? 12 : 0);
+      fb.blit(off, sx, 0, avail, h, dx, top);
+      if (leftArrow) drawText(fb, BIG, '◀', 0, base - 14);
+      if (sx + avail < b.w) drawText(fb, BIG, '▶', W - 11, base - 14);
+      if (r.leftSel) fb.invert(0, top, W, h);
+    }
+  }
+  if (r.right) {
+    const x = W - r.right.w;
+    r.right.draw(fb, x, base);
+    if (r.rightSel) fb.invert(x - 1, top, r.right.w + 1, h);
+  }
+  return h;
+}
+
+/** x-Position des Cursors in der Editorzeile (für das seitliche Scrollen) */
+function cursorX(c: Calc): number {
+  const l = c.ed.line;
+  const upTo = l.slice(0, c.ed.cur.path.length ? c.ed.cur.path[0][0] + 1 : c.ed.cur.pos);
+  return layoutLine(upTo, 'big').w;
+}
+
+export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
+  const fb = new FB();
+  const m = c.mode;
+  const status: Status = {
+    second: c.second, fix: m.fix !== null, base: ({ dec: '', hex: 'H', bin: 'B', oct: 'O' } as const)[m.base],
+    notation: ({ normal: '', sci: 'SCI', eng: 'ENG' } as const)[m.notation],
+    angle: ({ deg: 'DEG', rad: 'RAD', grad: 'GRAD' } as const)[m.angle],
+    up: false, down: false, multi: c.multiActive,
+  };
+  if (c.screen === 'splash') {
+    // Startbildschirm nach Reset, neutrale Zeilen (01, 1.7)
+    ['MEMORY CLEARED', 'RECHNER v2', 'v2.0.0', '(C)2026 P.B.'].forEach((s, i) => {
+      const w = textWidth(BIG, s);
+      drawText(fb, BIG, s, Math.floor((W - w) / 2), 1 + i * 16);
+    });
+    return { fb, status };
+  }
+  if (c.screen === 'error') {
+    const w = textWidth(BIG, 'Error');
+    const x = Math.floor((W - w) / 2);
+    drawText(fb, BIG, 'Error', x, 1);
+    fb.invert(x - 1, 0, w + 1, 16);
+    const lines = ERR_TEXT[c.error!.code];
+    const first = lines.length === 1 ? 2 : 1;
+    lines.forEach((s, i) => {
+      const lw = textWidth(BIG, s);
+      drawText(fb, BIG, s, Math.floor((W - lw) / 2), 1 + (first + i) * 16);
+    });
+    return { fb, status };
+  }
+  if (c.screen === 'mode') {
+    const vals = c.modeValues();
+    const page = c.modeCur.r < 4 ? 0 : 1;
+    const rows = MODE_ROWS.slice(page * 4, page * 4 + 4).map((opts, i) => ({ opts, val: vals[page * 4 + i] }));
+    drawMode(fb, rows, { r: c.modeCur.r - page * 4, c: c.modeCur.c }, blinkOff, page);
+    return { fb, status };
+  }
+  if (c.screen === 'menu' && c.menu) {
+    const mn = c.menu;
+    drawMenu(fb, mn.tabs, mn.tab, mn.items[mn.tab], mn.sel, mn.top);
+    status.up = mn.top > 0; status.down = mn.top + 3 < mn.items[mn.tab].length;
+    return { fb, status };
+  }
+
+  // Hauptbildschirm: Verlauf + Editorzeile
+  const rows: Row[] = [];
+  const sel = c.histSel !== null ? c.selectables()[c.histSel] : null;
+  let selRow = -1;
+  c.history.forEach((h, i) => {
+    const inp = layoutLine(h.input, 'big');
+    const res = resultBox(c.displayText(h));
+    const ls = !!sel && sel[0] === i && sel[1] === 0, rs = !!sel && sel[0] === i && sel[1] === 1;
+    if (inp.w + GAP + res.w <= W) { if (ls || rs) selRow = rows.length; rows.push({ left: inp, right: res, leftSel: ls, rightSel: rs }); }
+    else {
+      if (ls) selRow = rows.length;
+      rows.push({ left: inp, leftSel: ls });
+      if (rs) selRow = rows.length;
+      rows.push({ right: res, rightSel: rs });
+    }
+  });
+  const editBox = layoutLine(c.ed.line, 'big', c.histSel === null ? { cur: c.ed.cur, blinkOff, insert: c.ed.insert } : null);
+  rows.push({ left: editBox, edit: true, cursorX: cursorX(c) });
+
+  // Höhen bestimmen und so scrollen, dass Editorzeile bzw. Auswahl sichtbar ist
+  const heights = rows.map(r => Math.max(r.left?.asc ?? 0, r.right?.asc ?? 0, 14) + Math.max(r.left?.desc ?? 0, r.right?.desc ?? 0) + 2);
+  const tops: number[] = [];
+  let y = 0;
+  for (const h of heights) { tops.push(y); y += h; }
+  const focus = selRow >= 0 ? selRow : rows.length - 1;
+  let scroll = Math.max(0, tops[focus] + heights[focus] - H);
+  if (selRow >= 0 && tops[selRow] < scroll) scroll = tops[selRow];
+  rows.forEach((r, i) => { if (tops[i] - scroll + heights[i] > 0 && tops[i] - scroll < H) drawRow(fb, r, tops[i] - scroll); });
+  status.up = c.history.length > 0;
+  status.down = c.histSel !== null;
+  return { fb, status };
+}

@@ -64,8 +64,8 @@ test/
 | Phase | Inhalt | Abnahme |
 |---|---|---|
 | 1 ✓ | Bildpuffer, Schriften, erste Layoutboxen | erledigt (v2/) |
-| 2 | Zahlenmodell `num/` + Parser `eval/` (nur Rechnen, ohne Oberfläche) | Testkatalog 5.1–5.5 rechnerisch grün |
-| 3 | Editor + Hauptbildschirm + Verlauf + Cursor + Mode-Menü | Pixel-Sollbilder D-01 … D-05; Tastenfolgen 5.1–5.5 |
+| 2 ✓ | Zahlenmodell `num/` + Parser `eval/` (nur Rechnen, ohne Oberfläche) | Testkatalog 5.1–5.5 rechnerisch grün (erledigt 11.12.) |
+| 3 (läuft) | Editor + Hauptbildschirm + Verlauf + Cursor + Mode-Menü; erste Tastatur zum Testen | Pixel-Sollbilder D-01 … D-05; Tastenfolgen 5.1–5.5. Stand 11.12.: Editor, Verlauf, Mode-Menü, MATH-Menü, Fehlerbild, Reset, Testlink /rechner/v2/ |
 | 4 | Tastatur nach 04 + iPhone-Bedienung + Speicherung + Veröffentlichung | Test auf Philipps iPhone |
 | 5 | Menüs math/recall/clear var/reset/constants/convert/complex, Zahlensysteme | 5.3, 5.9, Menüfotos |
 | 6 | Daten, Statistik, Verteilungen, Tabelle, op, expr-eval | 5.6, 5.8 |

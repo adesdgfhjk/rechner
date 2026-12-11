@@ -1,0 +1,86 @@
+// Testkatalog über Tastenfolgen (Spezifikation 05), Ausgabe wie auf dem Display
+import { Calc, Key } from '../src/machine/calc';
+import { render } from '../src/machine/screen';
+
+/** Tastenfolge: Leerzeichen-getrennt; Ziffernfolgen werden zerlegt; 2nd als "2nd" */
+function keys(c: Calc, seq: string) {
+  for (const t of seq.trim().split(/\s+/)) {
+    if (/^\d+$/.test(t) && t.length > 1) for (const d of t) c.press(d as Key);
+    else c.press(t as Key);
+  }
+}
+const last = (c: Calc) => c.displayText(c.history[c.history.length - 1]);
+function calc(seq: string, setup?: (c: Calc) => void) { const c = new Calc(); setup?.(c); keys(c, seq); return c; }
+
+const cases: [string, string, string][] = [
+  ['G01', 'frac 1 down 2 right add frac 1 down 3 right enter', '5/6'],
+  ['G02', '2nd sq 8 enter', '2√2'],
+  ['G03', 'frac 3 down 4 right add 1 2nd 7 7 down 12 right enter', '7/3'],
+  ['G04', '9 frac 2 right math 1 enter', '4 1/2'],
+  ['G05', 'frac 1 dot 2 add 1 dot 3 down 4 right enter', '0.625'],
+  ['G06', '2 2nd div mul 150 enter', '3'],
+  ['G09', '2 pow 3 pow 2 enter', '512'],
+  ['G10', '3 sq sq enter', '81'],
+  ['G11', 'neg 3 sq enter', '-9'],
+  ['G12', '10 pow neg 2 enter', '1/100'],
+  ['G13', '6 2nd pow 64 enter', '2'],
+  ['P01', 'pi mul 12 sq enter', '144π'],
+  ['T02', 'tan tan 1 rpar enter', '45'],
+  ['T02b', '5 mul cos 60 rpar enter', '5/2'],
+  ['L01', 'lnlog lnlog 1 rpar enter', '0'],
+  ['L03', 'lnlog lnlog lnlog 7 right 8 enter', '1.068621561'],
+  ['L02', 'exp exp 2 right enter', '100'],
+  ['E45', 'exp 45 right enter', '3.493427106E19'],
+  ['D1', '1 dot 5 math right right 6 enter', '1°30′0″'],
+  ['M03', '253 math 4 enter', '11∗23'],
+  ['N06', 'math right 8 17 2nd dot 12 rpar enter', '5'],
+  ['ANS', '3 enter add 4 enter', '7'],
+  ['DIV', '1 div 3 enter', '0.333333333'],
+  ['REC', '2nd frac', ''],
+];
+describe('Tastenfolgen', () => {
+  for (const [id, seq, want] of cases.filter(c => c[2])) test(`${id}: ${seq}`, () => expect(last(calc(seq))).toBe(want));
+
+  test('Überschreiben ist Standard, 2nd delete fügt ein', () => {
+    const c = calc('1 2 3 left left 9 enter');
+    expect(last(c)).toBe('193');
+    const d = calc('1 2 3 left left 2nd del 9 enter');
+    expect(last(d)).toBe('1923');
+  });
+  test('Mehrfachtaste x: x y z t …', () => {
+    const c = calc('7 sto xvar enter xvar xvar');
+    expect(c.ed.line).toEqual([{ t: 'c', s: 'y' }]);
+  });
+  test('Fehler Division by 0 und Rückkehr mit clear', () => {
+    const c = calc('1 div 0 enter');
+    expect(c.screen).toBe('error');
+    expect(c.error?.code).toBe('DIV0');
+    c.press('clear');
+    expect(c.screen).toBe('home');
+  });
+  test('Mode RADIAN wirkt auf Rechnung', () => {
+    const c = calc('mode right enter clear tan tan 1 rpar enter');
+    expect(c.mode.angle).toBe('rad');
+    expect(last(c)).toBe('π/4');
+  });
+  test('Verlauf: ▲ wählt Ergebnis, enter fügt ein', () => {
+    const c = calc('frac 1 down 2 right add frac 1 down 3 right enter up enter mul 6 enter');
+    expect(last(c)).toBe('5');
+  });
+  test('Kehrwert-Vorlage mit ans (IMG_5022)', () => {
+    const c = calc('4 enter 2nd frac enter');
+    expect(last(c)).toBe('1/4');
+  });
+  test('Reset zeigt Startbildschirm', () => {
+    const c = calc('5 enter 2nd 0 2');
+    expect(c.screen).toBe('splash');
+    expect(c.history.length).toBe(0);
+  });
+  test('Rendern ohne Fehler (alle Bildschirme)', () => {
+    for (const seq of ['', 'frac 1 down 2 right add 1 enter', 'mode', 'math', '1 div 0 enter', '2nd 0 2', '2nd sq 8 enter up',
+      '1 add 1 add 1 add 1 add 1 add 1 add 1 add 1 add 1 add 1', 'exp 2 right add lnlog lnlog lnlog 3 right lpar 4']) {
+      const c = calc(seq);
+      for (const b of [false, true]) expect(() => render(c, b)).not.toThrow();
+    }
+  });
+});
