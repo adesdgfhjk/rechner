@@ -2,10 +2,13 @@
 import { Dec, p10 } from './dec';
 import { Real, Q, gcd, toDec } from './real';
 
+
 export type NumMode = { notation: 'normal' | 'sci' | 'eng'; fix: number | null };
 export const DEFAULT_MODE: NumMode = { notation: 'normal', fix: null };
 
 const DIGITS = 10; // Anzeigestellen (HB S. 3)
+/** Größter Nenner, der als Bruch angezeigt wird [offen: am Gerät eingrenzen; 1/1234567 ist dezimal, IMG_5029] */
+export const FRAC_DEN_MAX = 9999n;
 
 /** Rundet |v| auf n Nachkommastellen (halbe weg von null). Liefert [ganzzahlige Ziffern, Exponent]. */
 function roundAt(v: Dec, decimals: number): Dec {
@@ -64,9 +67,9 @@ export function formatDec(v: Dec, mode: NumMode = DEFAULT_MODE): string {
       const [m, e] = sciParts(v, DIGITS, false);
       return plain(m, mode.fix, true) + 'E' + e;
     }
-    // Gleitkomma: höchstens 10 Ziffernstellen einschließlich führender 0 (IMG_4987, IMG_4988)
-    // Umschaltgrenzen [offen]: ≥ 1E10 und < 1E-3 in E-Schreibweise
-    if (E < 10 && E >= -3) {
+    // Gleitkomma: höchstens 10 Ziffernstellen einschließlich führender 0 (IMG_4987, IMG_4988).
+    // Positionsschreibweise für 1E-9 ≤ |x| < 1E10, sonst E-Schreibweise (IMG_5024–5029)
+    if (E < 10 && E >= -9) {
       const decimals = DIGITS - (E >= 0 ? E + 1 : 1);
       const s = plain(v, decimals, false);
       if (s.replace('-', '').split('.')[0].length <= DIGITS) return s;
@@ -83,6 +86,18 @@ const lcm = (a: bigint, b: bigint) => (a / gcd(a, b)) * b;
 
 /** Textform eines Ergebnisses. */
 export function formatReal(x: Real, mode: NumMode = DEFAULT_MODE): string {
+  if (tooBigForFraction(x)) return formatDec(toDec(x), mode);
+  return formatExact(x, mode);
+}
+function tooBigForFraction(x: Real): boolean {
+  // Ganzzahlen und Zähler mit mehr als 10 Stellen erscheinen dezimal (12345678901 → 1.23456789E10, IMG_5025)
+  if (x.t === 'q') return x.q.d > FRAC_DEN_MAX || (x.q.n < 0n ? -x.q.n : x.q.n) >= 10n ** 10n;
+  if (x.t === 'p') return x.c.d > FRAC_DEN_MAX;
+  if (x.t === 'r') { let L = 1n; for (const t of x.terms) L = lcm(L, t.c.d); return L > FRAC_DEN_MAX; }
+  return false;
+}
+/** Exakte Textform ohne Größenprüfung (auch als Vergleichsschlüssel). */
+export function formatExact(x: Real, mode: NumMode = DEFAULT_MODE): string {
   switch (x.t) {
     case 'q': return qstr(x.q);
     case 'd': return formatDec(x.v, mode);
@@ -94,7 +109,9 @@ export function formatReal(x: Real, mode: NumMode = DEFAULT_MODE): string {
     case 'r': {
       let L = 1n;
       for (const t of x.terms) L = lcm(L, t.c.d);
-      const parts = x.terms.map(t => {
+      // Reihenfolge: rationaler Teil zuerst, dann Radikanden absteigend (√6−√2, IMG_5035) [offen: weitere Fälle]
+      const ordered = [...x.terms].sort((a, b) => (a.r === 1n ? -1 : b.r === 1n ? 1 : a.r > b.r ? -1 : 1));
+      const parts = ordered.map(t => {
         const a = (t.c.n * L) / t.c.d;
         if (t.r === 1n) return `${a}`;
         const c = a === 1n ? '' : a === -1n ? '-' : `${a}`;

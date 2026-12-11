@@ -5,8 +5,8 @@
 | Typ | Beschreibung | Quelle |
 |---|---|---|
 | Dezimal | **13 signifikante Stellen** intern, Exponent −99 … +99. Anzeige im FLOAT-Modus bis 10 Stellen plus Vorzeichen und Komma. Rundung auf Anzeige erst bei der Ausgabe. | HB S. 3, 8 |
-| Bruch | Ganzzahliger Zähler/Nenner, automatisch gekürzt, unecht ausgegeben. Grenze des Bruchformats **[offen: am Gerät ermitteln, z. B. Nenner ≤ 10000?]**. Darüber Dezimal. | HB S. 14 |
-| Wurzelterm | a·√b / c in einfachster Form, auch Summen wie (a+b√c)/d. **[offen: welche Formen das Gerät exakt ausgibt – Testreihe am Gerät]** | HB S. 7, Fotos |
+| Bruch | Ganzzahliger Zähler/Nenner, automatisch gekürzt, unecht ausgegeben. 1/1234567 erscheint dezimal (IMG_5029). Vorläufige Grenze: Nenner ≤ 9999 **[offen: 1/999, 1/1000, 1/9999, 1/10000 am Gerät]**. Ganzzahlen ab 11 Stellen erscheinen dezimal (IMG_5025). | HB S. 14 |
+| Wurzelterm | a·√b / c in einfachster Form, auch Summen aus zwei Gliedern wie (√6−√2)/4 (IMG_5035). Reihenfolge: rationaler Teil zuerst, dann Radikanden absteigend. √1000001, √10000012, √100000001 erscheinen dezimal (IMG_5030–5033). Vorläufige Grenze: Radikand ≤ 10⁶ **[offen: √1003 und √10007 am Gerät]** | HB S. 7, Fotos |
 | π-Vielfaches | (a/b)·π | HB S. 19 |
 | Komplex | Paar aus zwei Zahlen obiger Typen; Ausgabe a+bi oder r∠θ nach Modus | HB S. 71 |
 | Matrix / Vektor | Bis 3 × 3 bzw. Dimension 3, Elemente reell | HB S. 54–57 |
@@ -23,7 +23,7 @@ Regeln:
 
 | Modus | Regel |
 |---|---|
-| NORMAL FLOAT | Höchstens **10 Ziffernstellen einschließlich der führenden 0** (0.036373067, 0.003637307 – IMG_4987/4988), Endnullen entfallen. E-Schreibweise mit 10-stelliger Mantisse ab ≥ 1E10 und unter 1E−3 **[offen: Grenzen am Gerät bestätigen, z. B. 12345678901 und 0.0001234]** |
+| NORMAL FLOAT | Höchstens **10 Ziffernstellen einschließlich der führenden 0**, Endnullen entfallen. Positionsschreibweise für 1E−9 ≤ \|x\| < 1E10, sonst E-Schreibweise mit 10-stelliger Mantisse. Belege: 1234567890 · 12345678901 → 1.23456789E10 · 0.00001234 · 0.000000001234 → 0.000000001 · 1.234E−10 · 1/1234567 → 0.00000081 (IMG_5024–5029). Genaue Grenze zwischen 1E−10 und 1E−9 nicht belegt. |
 | SCI | Eine Stelle vor dem Komma + E-Exponent |
 | ENG | Mantisse 1–999, Exponent Vielfaches von 3 |
 | FIX 0–9 | Feste Nachkommastellen, gerundet |
@@ -53,7 +53,7 @@ Gleiche Ebene: links nach rechts. Endoperatoren (▶Bin, ▶DMS, ▶Pfactor, ▶
 | Gruppe | Funktionen | Grenzen/Regeln |
 |---|---|---|
 | Grundrechenarten, %, x², x^□, √, x-te Wurzel, x⁻¹ | | √ negativer Werte nur in a+bi/r∠θ; x-te Wurzel negativ nur bei ungeradem ganzem x |
-| Trigonometrie | sin cos tan und Umkehrungen, DEG/RAD/GRAD | tan(90°) → Domain; asin/acos |x|>1 → Domain |
+| Trigonometrie | sin cos tan und Umkehrungen, DEG/RAD/GRAD. Exakte Werte für Vielfache von 15° (sin 15° = (√6−√2)/4, IMG_5035), Umkehrfunktionen exakt für diese Werte | tan(90°) → Domain; asin/acos \|x\|>1 → Domain |
 | Hyperbel | sinh cosh tanh und Umkehrungen | unabhängig vom Winkelmodus |
 | Log/Exp | ln, log, logBASE, e^x, 10^x | Argument ≤ 0 → Domain |
 | MATH | lcm gcd Pfactor sum prod nDeriv fnInt | nDeriv: symmetrischer Differenzenquotient, H = 1E−5; fnInt: Toleranz 1E−5 **[offen: Verfahren – Gauß-Kronrod]** |

@@ -62,6 +62,19 @@ Schreibweise: Tasten in eckigen Klammern, `2nd` als `[2nd]`, Brucheingabe `[n/d]
 | L01 | | log(1); ln(5)∗2 | 0; 3.218875825 | S. 28 |
 | L02 | | 10^2; e^.5 | 100; 1.648721271 | S. 28 |
 | L03 | | log₇(8) | 1.068621561 | IMG_5010 |
+| T06 | DEG | sin(15); cos(15); tan(15) | (√6−√2)/4; (√6+√2)/4; 2−√3 | IMG_5035 |
+
+## 5.4a Anzeigeformat (Fotos IMG_5024–5033)
+
+| ID | Eingabe | Soll |
+|---|---|---|
+| Z01 | 1234567890 | 1234567890 |
+| Z02 | 12345678901 | 1.23456789E10 |
+| Z03 | 0.0001234 ; 0.00001234 | 0.0001234 ; 0.00001234 |
+| Z04 | 0.000000001234 ; 0.0000000001234 | 0.000000001 ; 1.234E−10 |
+| Z05 | 1÷1234567 | 0.00000081 |
+| Z06 | √1000001 ; √10000012 ; √100000001 | 1000.0005 ; 3162.279558 ; 10000.00005 |
+| Z07 | ⁸√48394333583 | 21.65705075 |
 
 ## 5.5 Analysis
 
@@ -134,6 +147,9 @@ Für jedes Foto mit eindeutig lesbarem Display wird ein 192 × 64-Sollbild erste
 | D-09 | IMG_5010 | logBASE mit Ergebnis |
 | D-10 | IMG_5017–5021 | Mode-Menü Seite 1/2, Statuszeile FIX/O/SCI/ENG/GRAD |
 | D-11 | IMG_5022, 5023 | Vorlagen 1/ans und gemischte Zahl |
-| D-12 … | ältere Referenzfotos | Bruch leer, Hochzahl, sin⁻¹, Mode-Menü, RESET, math-Menü |
+| D-12 | IMG_5004–5006 | Fehler Division by 0, Domain |
+| D-13 | IMG_5007–5012 | x-te Wurzel, d/dx, ∫, logBASE leer, Mehrfachtasten-Symbol |
+| D-14 | IMG_5024–5036 | Anzeigeformate, sin(15) exakt, seitliches Scrollen |
+| D-15 … | ältere Referenzfotos | Bruch leer, Hochzahl, sin⁻¹, Mode-Menü, RESET, math-Menü |
 
 **[offen: Sollergebnisse in 5.1–5.9, die im HB nur als Bild stehen, am Gerät gegenprüfen – Liste folgt in Phase 3]**

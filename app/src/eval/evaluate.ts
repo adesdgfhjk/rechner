@@ -8,7 +8,7 @@ import {
   Real, R, ZERO, ONE, q, Q, add, sub, mul, div, neg, pow, sqrt, root, toDec, isZero, sign, asInt, asQ, cmp,
   qmul, qdiv, qadd, qzero, mapErr, E13, isExact, checkRange,
 } from '../num/real';
-import { formatReal, formatMixed, formatDMS, NumMode, DEFAULT_MODE } from '../num/format';
+import { formatReal, formatExact, formatMixed, formatDMS, NumMode, DEFAULT_MODE } from '../num/format';
 
 export type Angle = 'deg' | 'rad' | 'grad';
 export type Env = { angle: Angle; vars: Record<string, Real>; ans: Real };
@@ -46,6 +46,8 @@ const S2_2 = (): Real => ({ t: 'r', terms: [{ c: q(1, 2), r: 2n }] });
 const S3 = (): Real => ({ t: 'r', terms: [{ c: q(1), r: 3n }] });
 const S3_3 = (): Real => ({ t: 'r', terms: [{ c: q(1, 3), r: 3n }] });
 const HALF = () => R.q(q(1, 2));
+const S15 = (): Real => ({ t: 'r', terms: [{ c: q(-1, 4), r: 2n }, { c: q(1, 4), r: 6n }] }); // (√6−√2)/4, IMG_5035
+const S75 = (): Real => ({ t: 'r', terms: [{ c: q(1, 4), r: 2n }, { c: q(1, 4), r: 6n }] }); // (√6+√2)/4
 /** sin für Vielfache von 1/24 Umdrehung (30°, 45°, …); null wenn nicht exakt. */
 function exactSin(t: Q): Real | null {
   // t mod 1, in Vierundzwanzigsteln
@@ -53,7 +55,7 @@ function exactSin(t: Q): Real | null {
   if (n24.d !== 1n) return null;
   const k = Number(((n24.n % 24n) + 24n) % 24n);
   const table: Record<number, () => Real> = {
-    0: () => ZERO, 2: HALF, 3: S2_2, 4: S3_2, 6: () => ONE, 8: S3_2, 9: S2_2, 10: HALF, 12: () => ZERO,
+    0: () => ZERO, 1: S15, 2: HALF, 3: S2_2, 4: S3_2, 5: S75, 6: () => ONE, 7: S75, 8: S3_2, 9: S2_2, 10: HALF, 11: S15, 12: () => ZERO,
   };
   if (k <= 12) return table[k]?.() ?? null;
   const v = table[k - 12]?.();
@@ -62,19 +64,30 @@ function exactSin(t: Q): Real | null {
 const exactCos = (t: Q) => exactSin(qadd(t, q(1, 4)));
 
 /** Umkehrfunktion exakter Werte: liefert Winkel in Umdrehungen. */
+const keyOf = (f: () => Real) => formatExact(f());
+let ASIN_MAP: Record<string, Q> | null = null;
+let ATAN_MAP: Record<string, Q> | null = null;
 function exactAsin(x: Real): Q | null {
-  const key = formatReal(x);
-  const map: Record<string, Q> = { '0': q(0), '1/2': q(1, 12), '√2/2': q(1, 8), '√3/2': q(1, 6), '1': q(1, 4) };
+  const key = formatExact(x);
+  const map = ASIN_MAP ??= {
+    [keyOf(() => ZERO)]: q(0), [keyOf(S15)]: q(1, 24), [keyOf(HALF)]: q(1, 12), [keyOf(S2_2)]: q(1, 8),
+    [keyOf(S3_2)]: q(1, 6), [keyOf(S75)]: q(5, 24), [keyOf(() => ONE)]: q(1, 4),
+  };
   if (map[key]) return map[key];
-  const nk = formatReal(neg(x));
+  const nk = formatExact(neg(x));
   if (map[nk]) return qmul(map[nk], q(-1));
   return null;
 }
+const T15 = (): Real => ({ t: 'r', terms: [{ c: q(2), r: 1n }, { c: q(-1), r: 3n }] }); // 2−√3
+const T75 = (): Real => ({ t: 'r', terms: [{ c: q(2), r: 1n }, { c: q(1), r: 3n }] }); // 2+√3
 function exactAtan(x: Real): Q | null {
-  const key = formatReal(x);
-  const map: Record<string, Q> = { '0': q(0), '√3/3': q(1, 12), '1': q(1, 8), '√3': q(1, 6) };
+  const key = formatExact(x);
+  const map = ATAN_MAP ??= {
+    [keyOf(() => ZERO)]: q(0), [keyOf(T15)]: q(1, 24), [keyOf(S3_3)]: q(1, 12), [keyOf(() => ONE)]: q(1, 8),
+    [keyOf(S3)]: q(1, 6), [keyOf(T75)]: q(5, 24),
+  };
   if (map[key]) return map[key];
-  const nk = formatReal(neg(x));
+  const nk = formatExact(neg(x));
   if (map[nk]) return qmul(map[nk], q(-1));
   return null;
 }

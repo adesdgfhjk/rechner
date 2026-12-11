@@ -37,6 +37,7 @@ Ein Verhalten, das weder durch Foto noch Handbuch belegt ist, wird als **[offen]
 | 11.12.2026 | Neuaufbau nach Spezifikation, Phase für Phase gegen den Testkatalog | Philipp |
 | 11.12.2026 | Spezifikation freigegeben („sieht gut aus“) | Philipp |
 | 11.12.2026 | Startbildschirm nur nach Reset; beim Öffnen letzter Zustand | Philipp |
+| 11.12.2026 | Fotos IMG_4999–5016, 5024–5036 eingearbeitet (Zahlenformat, Brüche/Wurzeln dezimal ab Grenze, sin 15° exakt, Fehlerbilder, Vorlagen, Scrollen) | Claude |
 | 11.12.2026 | Fotos IMG_4998, 5005, 5010, 5017–5023 eingearbeitet (Einfüge-Cursor, Fehlerbild, logBASE, Statuszeile, Vorlagen) | Claude |
 
 ## Ablauf

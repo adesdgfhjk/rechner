@@ -162,7 +162,7 @@ export function div(a: Real, b: Real): Real {
       const t = tb[0]; // c√r → 1/(c√r) = √r/(c r)
       return mul(a, mkRad([{ c: qdiv(q(1), qmul(t.c, q(t.r))), r: t.r }]));
     }
-    if (tb.length === 2 && (tb[0].r === 1n || tb[1].r === 1n)) {
+    if (tb.length === 2) {
       const conj = mkRad([tb[0], { c: qneg(tb[1].c), r: tb[1].r }]);
       const den = mul(b, conj);
       if (den.t === 'q') return div(mul(a, conj), den);
