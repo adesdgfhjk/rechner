@@ -97,3 +97,4 @@ Die Werte werden in Phase 5 mit entzerrtem Foto auf ±1 % genau vermessen.
 - Kontur wird vor dem Vektorisieren geglättet (Gauß 2,2 px bei 4 px je Modellpixel).
 - Begradigung von Text nur, wenn zwei unabhängige Messungen (Profilschärfe und Grundlinie) auf 0,3° übereinstimmen; Symbole mit Waagerechter (−, ÷, Bruch, (−), +) nach Profil; sonst Winkel der Tastenfläche (helle Tasten) oder unverändert.
 - Bekannte Grenze: Die blauen Beschriftungen oben links (quit, insert, d/dx, ∫, matrix, random …) liegen in IMG_5078 im Glanzbereich und sind dort etwas unruhiger als der Rest.
+- „(“ wird als Spiegelbild von „)“ erzeugt (Staubkorn im Foto auf der „(“-Taste); beide dadurch gleich groß und gleich hoch. Auf schwarzen Tasten werden waagerechte Glanzkanten und alles, was bis an den Rand der Tastenfläche reicht, verworfen (hatte bei „)“ einen Strich und eine falsche Lage erzeugt).

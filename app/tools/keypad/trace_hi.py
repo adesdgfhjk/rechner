@@ -110,8 +110,12 @@ if __name__=='__main__':
                 lo,hi=np.percentile(g,[50,99.6]); m=(g>lo+0.66*(hi-lo)).astype(np.uint8)
             band=np.ones(m.shape,bool); q=int((9 if k['kind']!='fn' else 14)*K); band[q:-q,q:-q]=False
             n,lab,st,_=cv2.connectedComponentsWithStats(m); inb=np.bincount(lab[band].ravel(),minlength=n)
+            Hm,Wm=m.shape; e6=int(6*K)
             for i in range(1,n):
-                if inb[i]>0.6*st[i,cv2.CC_STAT_AREA] or st[i,cv2.CC_STAT_AREA]<8*K*K: m[lab==i]=0
+                x_,y_,w_,h_,a_=st[i]
+                glint = h_<6*K and w_>22*K                                   # dünner waagerechter Strich = Glanzkante
+                atedge = x_<e6 or y_<e6 or x_+w_>Wm-e6 or y_+h_>Hm-e6        # reicht bis an den Rand der Tastenfläche
+                if inb[i]>0.5*a_ or a_<8*K*K or (k['kind']=='fn' and (glint and y_<Hm*0.25 or atedge)): m[lab==i]=0
             m=cv2.morphologyEx(m,cv2.MORPH_CLOSE,np.ones((3,3),np.uint8))
             return (hi-lo)/(g[m==0].std()+1e-3), m, x0, y0
         al=[keymask(sr)+(sr,) for sr in cs]; top=max(v[0] for v in al); src=next(v for v in al if v[0]>=0.6*top)[-1]; k['src']=src
@@ -170,6 +174,14 @@ if __name__=='__main__':
         nn=[float(v) for v in re.findall(r'-?\d+\.?\d*',k['path'])]; lx=(min(nn[0::2])+max(nn[0::2]))/2-k['cx'] if nn else 0; ly=(min(nn[1::2])+max(nn[1::2]))/2-k['cy'] if nn else 0
         print(f"{k['id']:7s} {k['src']} {k['how']} shift=({dx:+.1f},{dy:+.1f}) Beschriftung zur Tastenmitte=({lx:+.1f},{ly:+.1f})")
         out['keys'].append({a:k[a] for a in ('id','kind','x','y','w','h','path')})
+    # „(“ ist das Spiegelbild von „)“ (auf der „(“-Taste sitzt im Foto ein Staubkorn im Strich) → identische Größe und Höhe
+    import re as _re
+    kp={k['id']:k for k in ks}; rp=next(o for o in out['keys'] if o['id']=='rpar'); lp=next(o for o in out['keys'] if o['id']=='lpar')
+    cxr,cxl=kp['rpar']['cx'],kp['lpar']['cx']
+    def _mir(mt):
+        cmd=mt.group(1); nums=[float(v) for v in mt.group(2).split()]
+        return cmd+' '.join(f"{(cxl-(v-cxr)) if j%2==0 else v:.1f}" for j,v in enumerate(nums))
+    lp['path']=_re.sub(r'([MLC])([-0-9. ]+)',_mir,rp['path'])
     # ---- blaue Zweitbeschriftungen: Form aus den Nahaufnahmen, Lage wie in IMG_4995 ----
     lm=cv2.imread('/tmp/kp/labmask.png',0)>0; LJ=json.load(open('/tmp/kp/labmask.json')); LX,LY=LJ['x'],LJ['y']
     grp=cv2.dilate(lm.astype(np.uint8),np.ones((int(8*K),int(26*K)),np.uint8))
