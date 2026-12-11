@@ -1,0 +1,25 @@
+// Fehlercodes mit Anzeigetexten wörtlich nach HB S. 74–78 (Spezifikation 02, 2.7)
+export const ERR_TEXT = {
+  ARGUMENT: ['Argument'],
+  BAD_GUESS: ['Bad Guess'],
+  BREAK: ['Break'],
+  DIM_MISMATCH: ['Dimension', 'mismatch'],
+  DIV0: ['Division', 'by 0'],
+  DOMAIN: ['Domain'],
+  TOO_LONG: ['Expression', 'is too long'],
+  INPUT_REAL: ['Input', 'must be Real'],
+  DATA_TYPE: ['Invalid', 'data type'],
+  INVALID_DIM: ['Invalid Dimension'],
+  INVALID_FUNC: ['Invalid', 'function'],
+  MEMORY: ['Memory limit', 'reached'],
+  OVERFLOW: ['Overflow'],
+  SINGULAR: ['Singular', 'matrix'],
+  SYNTAX: ['Syntax'],
+  TOLERANCE: ['Tolerance', 'not met'],
+  UNDEFINED: ['Undefined'],
+} as const;
+export type ErrCode = keyof typeof ERR_TEXT;
+
+export class CalcError extends Error {
+  constructor(readonly code: ErrCode, readonly pos?: number) { super(code); }
+}

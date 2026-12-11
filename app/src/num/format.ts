@@ -1,0 +1,135 @@
+// Ausgabeformate (Spezifikation 03, 3.2). Ergebnis ist eine Textform; die Pixeldarstellung macht layout/.
+import { Dec, p10 } from './dec';
+import { Real, Q, gcd, toDec } from './real';
+
+export type NumMode = { notation: 'normal' | 'sci' | 'eng'; fix: number | null };
+export const DEFAULT_MODE: NumMode = { notation: 'normal', fix: null };
+
+const DIGITS = 10; // Anzeigestellen (HB S. 3)
+
+/** Rundet |v| auf n Nachkommastellen (halbe weg von null). Liefert [ganzzahlige Ziffern, Exponent]. */
+function roundAt(v: Dec, decimals: number): Dec {
+  // Wert auf 10^-decimals runden
+  const e = -decimals;
+  if (v.e >= e) return v;
+  const k = e - v.e;
+  const div = p10(k);
+  const a = v.m < 0n ? -v.m : v.m;
+  let qq = a / div;
+  if (2n * (a % div) >= div) qq += 1n;
+  return new Dec(v.m < 0n ? -qq : qq, e);
+}
+
+function plain(v: Dec, decimals: number, keepZeros: boolean): string {
+  const r = roundAt(v, decimals);
+  const neg = r.m < 0n;
+  let digits = (neg ? -r.m : r.m).toString();
+  let s: string;
+  if (r.e >= 0) s = digits + '0'.repeat(r.e) + (keepZeros && decimals > 0 ? '.' + '0'.repeat(decimals) : '');
+  else {
+    const fd = -r.e;
+    digits = digits.padStart(fd + 1, '0');
+    let ip = digits.slice(0, digits.length - fd), fp = digits.slice(digits.length - fd);
+    if (keepZeros) fp = fp.padEnd(decimals, '0'); else fp = fp.replace(/0+$/, '');
+    s = ip + (fp ? '.' + fp : '');
+  }
+  if (/^[0.]*$/.test(s)) return keepZeros ? s : '0';
+  return (neg ? '-' : '') + s;
+}
+
+function sciParts(v: Dec, sig: number, eng: boolean): [Dec, number] {
+  let E = v.mag();
+  if (eng) E = Math.floor(E / 3) * 3;
+  let mant = new Dec(v.m, v.e - E);
+  const intDigits = mant.mag() + 1;
+  mant = roundAt(mant, Math.max(0, sig - intDigits));
+  // Übertrag (9.99… → 10)
+  if (mant.mag() >= (eng ? 3 : 1)) {
+    E += eng ? 3 : 1;
+    mant = new Dec(v.m, v.e - E);
+    mant = roundAt(mant, Math.max(0, sig - (mant.mag() + 1)));
+  }
+  return [mant, E];
+}
+
+export function formatDec(v: Dec, mode: NumMode = DEFAULT_MODE): string {
+  if (v.isZero()) return mode.fix !== null && mode.notation === 'normal' ? plain(v, mode.fix, true) : '0';
+  if (mode.notation === 'normal') {
+    const E = v.mag();
+    if (mode.fix !== null) {
+      if (E < 10) {
+        const s = plain(v, mode.fix, true);
+        if (!/^-?0\.0*$/.test(s) || v.isZero()) return s;
+      }
+      const [m, e] = sciParts(v, DIGITS, false);
+      return plain(m, mode.fix, true) + 'E' + e;
+    }
+    // Gleitkomma: höchstens 10 Ziffernstellen einschließlich führender 0 (IMG_4987, IMG_4988)
+    // Umschaltgrenzen [offen]: ≥ 1E10 und < 1E-3 in E-Schreibweise
+    if (E < 10 && E >= -3) {
+      const decimals = DIGITS - (E >= 0 ? E + 1 : 1);
+      const s = plain(v, decimals, false);
+      if (s.replace('-', '').split('.')[0].length <= DIGITS) return s;
+    }
+  }
+  const eng = mode.notation === 'eng';
+  const [m, e] = sciParts(v, DIGITS, eng);
+  const ms = mode.fix !== null ? plain(m, mode.fix, true) : plain(m, 20, false);
+  return ms + 'E' + e;
+}
+
+function qstr(a: Q): string { return a.d === 1n ? `${a.n}` : `${a.n}/${a.d}`; }
+const lcm = (a: bigint, b: bigint) => (a / gcd(a, b)) * b;
+
+/** Textform eines Ergebnisses. */
+export function formatReal(x: Real, mode: NumMode = DEFAULT_MODE): string {
+  switch (x.t) {
+    case 'q': return qstr(x.q);
+    case 'd': return formatDec(x.v, mode);
+    case 'p': {
+      const n = x.c.n, d = x.c.d;
+      const c = n === 1n ? '' : n === -1n ? '-' : `${n}`;
+      return d === 1n ? `${c}π` : `${c}π/${d}`;
+    }
+    case 'r': {
+      let L = 1n;
+      for (const t of x.terms) L = lcm(L, t.c.d);
+      const parts = x.terms.map(t => {
+        const a = (t.c.n * L) / t.c.d;
+        if (t.r === 1n) return `${a}`;
+        const c = a === 1n ? '' : a === -1n ? '-' : `${a}`;
+        return `${c}√${t.r}`;
+      });
+      let num = parts[0];
+      for (const p of parts.slice(1)) num += p.startsWith('-') ? p : '+' + p;
+      if (L === 1n) return num;
+      return parts.length > 1 ? `(${num})/${L}` : `${num}/${L}`;
+    }
+  }
+}
+
+/** ▶n/d◀▶Un/d: gemischte Zahl "4 1/2" */
+export function formatMixed(x: Real): string {
+  if (x.t !== 'q' || x.q.d === 1n) return formatReal(x);
+  const n = x.q.n, d = x.q.d;
+  const a = n < 0n ? -n : n;
+  const w = a / d, r = a % d;
+  if (w === 0n) return formatReal(x);
+  return `${n < 0n ? '-' : ''}${w} ${r}/${d}`;
+}
+
+/** ▶DMS: 1°30′0″ (Grad in Dezimal) */
+export function formatDMS(x: Real): string {
+  let v = toDec(x, 20);
+  const neg = v.sign() < 0;
+  if (neg) v = v.neg();
+  const deg = v.trunc();
+  const minF = Dec.mul(Dec.sub(v, deg, 20), Dec.fromInt(60), 20);
+  const min = minF.trunc();
+  let sec = Dec.mul(Dec.sub(minF, min, 20), Dec.fromInt(60), 20);
+  let secS = formatDec(sec.round(10));
+  let d = deg.toBigInt(), m = min.toBigInt();
+  if (secS === '60') { secS = '0'; m += 1n; }
+  if (m === 60n) { m = 0n; d += 1n; }
+  return `${neg ? '-' : ''}${d}°${m}′${secS}″`;
+}

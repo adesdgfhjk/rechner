@@ -23,7 +23,7 @@ Regeln:
 
 | Modus | Regel |
 |---|---|
-| NORMAL FLOAT | Bis 10 signifikante Stellen; bei Bedarf automatisch E-Schreibweise **[offen: Umschaltgrenzen messen, z. B. ≥ 1E10 und < 1E−3?]** |
+| NORMAL FLOAT | Höchstens **10 Ziffernstellen einschließlich der führenden 0** (0.036373067, 0.003637307 – IMG_4987/4988), Endnullen entfallen. E-Schreibweise mit 10-stelliger Mantisse ab ≥ 1E10 und unter 1E−3 **[offen: Grenzen am Gerät bestätigen, z. B. 12345678901 und 0.0001234]** |
 | SCI | Eine Stelle vor dem Komma + E-Exponent |
 | ENG | Mantisse 1–999, Exponent Vielfaches von 3 |
 | FIX 0–9 | Feste Nachkommastellen, gerundet |

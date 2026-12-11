@@ -1,0 +1,42 @@
+import bigJ from '../font/big.json';
+import smallJ from '../font/small.json';
+import varJ from '../font/var.json';
+import { FB } from './fb';
+
+export interface Glyph { t: number; r: string[]; a: number }
+export interface Font { name: string; cell: number; h: number; glyphs: Record<string, Glyph> }
+
+export const BIG: Font = { name: 'big', ...(bigJ as any) };
+export const SMALL: Font = { name: 'small', ...(smallJ as any) };
+export const VAR: Font = { name: 'var', ...(varJ as any) };
+
+const SPACE: Glyph = { t: 0, r: [], a: 0 };
+
+export function glyph(f: Font, ch: string): Glyph {
+  if (ch === ' ') return { ...SPACE, a: f.cell };
+  const g = f.glyphs[ch];
+  if (g) return g;
+  // Fallback: Zeichen aus der großen Schrift oder Kästchen, damit Lücken sofort auffallen
+  if (f !== BIG && BIG.glyphs[ch] && f.h === BIG.h) return BIG.glyphs[ch];
+  const box = ['#'.repeat(f.cell - 2)].concat(Array(f.h - 2).fill('#' + '.'.repeat(f.cell - 4) + '#'), ['#'.repeat(f.cell - 2)]);
+  return { t: 0, r: box, a: f.cell };
+}
+
+export function textWidth(f: Font, s: string) {
+  let w = 0;
+  for (const ch of s) w += glyph(f, ch).a;
+  return w;
+}
+
+/** Zeichnet Text; (x, top) = linke obere Ecke der Zeichenzelle. Liefert die Breite. */
+export function drawText(fb: FB, f: Font, s: string, x: number, top: number, v = 1) {
+  let cx = x;
+  for (const ch of s) {
+    const g = glyph(f, ch);
+    g.r.forEach((row, y) => {
+      for (let i = 0; i < row.length; i++) if (row[i] === '#') fb.set(cx + i, top + g.t + y, v);
+    });
+    cx += g.a;
+  }
+  return cx - x;
+}
