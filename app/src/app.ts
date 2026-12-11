@@ -1,12 +1,8 @@
 // App: verbindet Rechenautomat, Pixeldisplay und Tastatur (Spezifikation 04, 4.5)
-import '@fontsource/pt-sans-narrow/700.css';
-import '@fontsource/tinos/700-italic.css';
-import '@fontsource/source-sans-3/500.css';
-import '@fontsource/source-sans-3/600.css';
 import { Calc, Key } from './machine/calc';
 import { render } from './machine/screen';
 import { paint } from './lcd/render';
-import { ROWS } from './keypad/layout';
+import { KEYS, LABELS, NAV, VIEW } from './keypad/traced';
 import { load, save } from './machine/store';
 
 const calc = new Calc();
@@ -46,30 +42,28 @@ function press(k: Key) {
   saveTimer = window.setTimeout(() => save(calc), 300);
 }
 
-// ---------- Tastatur aufbauen ----------
+// ---------- Tastatur aufbauen (Lage und Beschriftung vom Gerätefoto abgenommen) ----------
 const grid = document.getElementById('keys')!;
-ROWS.forEach((row, r) => {
-  row.forEach((k, c) => {
-    if (!k) return;
-    const cell = document.createElement('div');
-    cell.className = 'cell';
-    cell.style.gridRow = String(r + 1);
-    cell.style.gridColumn = String(c + 1);
-    cell.innerHTML = `<div class="lab">${k.second ?? ''}</div><button class="key ${k.kind}${/^[0-9]$/.test(k.id) || ['dot', 'neg'].includes(k.id) ? ' tall' : ''}" data-k="${k.id}"><span>${k.main}</span></button>`;
-    grid.appendChild(cell);
-  });
-});
-// Navigationsfeld: Reihe 1–2, Spalte 4–5
-const nav = document.createElement('div');
-nav.className = 'nav';
-nav.innerHTML = '<div class="pad"><i class="tu"></i><i class="td"></i><i class="tl"></i><i class="tr"></i></div>';
-grid.appendChild(nav);
+{
+  const n = NAV, cx = n.x + n.w / 2, cy = n.y + n.h / 2, t = 13;
+  const tri = (x: number, y: number, dx: number, dy: number) =>
+    `M${x + dx * t} ${y + dy * t}L${x - dx * t * 0.6 + dy * t} ${y - dy * t * 0.6 + dx * t}L${x - dx * t * 0.6 - dy * t} ${y - dy * t * 0.6 - dx * t}Z`;
+  const keys = KEYS.map(k =>
+    `<g class="key ${k.kind}" data-k="${k.id}"><rect class="sh" x="${k.x}" y="${k.y + 7}" width="${k.w}" height="${k.h}" rx="17"/>` +
+    `<g class="cap"><rect x="${k.x}" y="${k.y}" width="${k.w}" height="${k.h}" rx="17"/><path d="${k.d}"/></g></g>`).join('');
+  grid.innerHTML =
+    `<svg viewBox="${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}" xmlns="http://www.w3.org/2000/svg">` +
+    `<defs><radialGradient id="ng" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#6a737d"/><stop offset="1" stop-color="#4a525b"/></radialGradient></defs>` +
+    keys +
+    `<g class="pad"><rect class="sh" x="${n.x}" y="${n.y + 7}" width="${n.w}" height="${n.h}" rx="46"/><g class="cap"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="46" fill="url(#ng)"/>` +
+    `<path class="arr" d="${tri(cx, n.y + 46, 0, -1)}${tri(cx, n.y + n.h - 46, 0, 1)}${tri(n.x + 48, cy, -1, 0)}${tri(n.x + n.w - 48, cy, 1, 0)}"/></g></g><path class="lab" d="${LABELS}"/></svg>`;
+}
 
-function down(el: HTMLElement) { el.classList.add('down'); setTimeout(() => el.classList.remove('down'), 120); }
+function down(el: Element) { el.classList.add('down'); setTimeout(() => el.classList.remove('down'), 120); }
 
 grid.addEventListener('pointerdown', ev => {
-  const t = ev.target as HTMLElement;
-  const pad = t.closest('.pad') as HTMLElement | null;
+  const t = ev.target as Element;
+  const pad = t.closest('.pad');
   if (pad) {
     ev.preventDefault();
     const r = pad.getBoundingClientRect();
@@ -79,7 +73,7 @@ grid.addEventListener('pointerdown', ev => {
     press(k);
     return;
   }
-  const b = t.closest('button.key') as HTMLElement | null;
+  const b = t.closest('g.key') as SVGGElement | null;
   if (!b) return;
   ev.preventDefault();
   down(b);
