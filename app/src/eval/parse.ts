@@ -7,7 +7,7 @@ export type Node =
   | { k: 'const'; name: 'pi' | 'e' | 'i' }
   | { k: 'var'; name: string }
   | { k: 'ans' }
-  | { k: 'bin'; op: '+' | '-' | '*' | '/' | 'nPr' | 'nCr' | 'dms+'; a: Node; b: Node }
+  | { k: 'bin'; op: '+' | '-' | '*' | '/' | 'div' | 'nPr' | 'nCr' | 'dms+'; a: Node; b: Node } // '/' = Bruchvorlage, 'div' = Taste ÷
   | { k: 'neg'; a: Node }
   | { k: 'post'; name: PostName; a: Node }
   | { k: 'pow'; a: Node; b: Node }
@@ -47,7 +47,7 @@ export function parse(toks: Tok[]): Parsed {
     let a = pPerm();
     for (;;) {
       const t = peek();
-      if (t && t.k === 'op' && (t.v === '*' || t.v === '/')) { i++; a = { k: 'bin', op: t.v, a, b: pPerm() }; continue; }
+      if (t && t.k === 'op' && (t.v === '*' || t.v === '/')) { i++; a = { k: 'bin', op: t.v === '/' ? 'div' : '*', a, b: pPerm() }; continue; }
       if (startsOperand(t)) {
         const b = pPerm();
         // 12°31′45″ wird addiert (HB S. 23)

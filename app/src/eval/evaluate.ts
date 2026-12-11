@@ -125,6 +125,11 @@ export function evalNode(n: Node, env: Env): Real {
         case '-': return checkRange(sub(a, b));
         case '*': return checkRange(mul(a, b));
         case '/': return checkRange(div(a, b));
+        case 'div': {
+          // Taste ÷ liefert dezimal, außer bei ganzzahligem Ergebnis (1÷3 → 0.333333333, IMG_5047)
+          const r = checkRange(div(a, b));
+          return isExact(r) && asInt(r) === null ? R.dec(toDec(r)) : r;
+        }
         case 'nPr': case 'nCr': {
           const N = needInt(a), K = needInt(b);
           if (N < 0n || K < 0n) throw new CalcError('DOMAIN');
