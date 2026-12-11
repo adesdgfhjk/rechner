@@ -118,3 +118,8 @@ Die Werte werden in Phase 5 mit entzerrtem Foto auf ±1 % genau vermessen.
 ### Nachbesserung 11.12.2026 – r von „distr“, d von d/dx, x von ∫dx
 - Kursive Gruppen (d/dx, ∫…dx): nach dem Verbinden der Strichenden wird jedes Zeichen einzeln geschlossen (Ellipse 2,9 px), damit Kerben an Strichkreuzungen verschwinden, ohne dass Nachbarzeichen verschmelzen.
 - r von „distr“: Die Fahne endete als Klecks. Sie wird auf die Höhe der Stammoberkante begrenzt und auf gleichmäßige Strichdicke (5,5 px) gebracht. Die Nahaufnahme war hier wegen Lichtreflex schlechter als das Gesamtfoto.
+
+### Zeichen übernommen (11.12.2026, Wunsch Philipp)
+- r von „distr“ = r von „matrix“ (gleiche Grundlinie, linke Kante des alten r).
+- Beide d von „d/dx“ = d aus „∫…dx“. Dort hängen d und x zusammen: an der dünnsten Stelle getrennt, Ansatz des x am Fuß abgeschnitten, Kerbe unten geschlossen.
+- Umsetzung: Gruppen werden erst gesammelt, dann getauscht, dann vektorisiert (`trace_hi.py`, Abschnitt „Zeichen zwischen Gruppen übernehmen“).

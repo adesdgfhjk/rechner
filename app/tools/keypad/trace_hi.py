@@ -250,7 +250,7 @@ if __name__=='__main__':
         if py>=0: msk[py:py+dh,px:px+dw]|=DOT
         return msk
     n,lab,st,_=cv2.connectedComponentsWithStats(grp)
-    paths=[]
+    paths=[]; groups=[]
     for i in range(1,n):
         x,y,w,h=st[i,:4]; P=14
         gx0,gy0,gx1,gy1=LX+x/K-P,LY+y/K-P,LX+(x+w)/K+P,LY+(y+h)/K+P
@@ -375,8 +375,34 @@ if __name__=='__main__':
             m=rest|bx_
             m=(cv2.GaussianBlur(m.astype(np.float32),(0,0),K*0.6)>0.5).astype(np.uint8); dx=dy=0
         if DBG: cv2.imwrite(f'/tmp/hi/dbg/g{i}.png',cv2.hconcat([m0*255,m*255]))
-        paths.append(trace(m,gx0-dx/K,gy0-dy/K))
+        groups.append([m.copy(),gx0-dx/K,gy0-dy/K,(gx0+gx1)/2,(gy0+gy1)/2])
         print('Label',i,src,int(dist),'dx,dy=%.1f,%.1f score=%.2f'%(dx/K,dy/K,score))
+    # Zeichen zwischen Gruppen übernehmen (Wunsch 11.12.2026): r von „matrix“ → „distr“, d von „∫…dx“ → beide d von „d/dx“
+    def grp_at(cx,cy): return min(groups,key=lambda g:(g[3]-cx)**2+(g[4]-cy)**2)
+    def comps(msk):
+        n_,l_,s_,_=cv2.connectedComponentsWithStats(msk); js=sorted([j for j in range(1,n_) if s_[j,cv2.CC_STAT_AREA]>30*K*K],key=lambda j:s_[j,cv2.CC_STAT_LEFT])
+        return l_,s_,js
+    def glyph(g,idx):
+        l_,s_,js=comps(g[0]); j=js[idx]; x,y,w,h=s_[j,:4]; return (l_[y:y+h,x:x+w]==j).astype(np.uint8)
+    def put(g,idx,tpl):
+        l_,s_,js=comps(g[0]); j=js[idx]; x,y,w,h=s_[j,:4]; g[0][l_==j]=0
+        th,tw=tpl.shape; y0=y+h-th; print('   Zeichen ersetzt: alt %dx%d neu %dx%d'%(w,h,tw,th))
+        g[0][y0:y0+th,x:x+tw]|=tpl
+    gm,gd,gdd,gi=grp_at(1245,1745),grp_at(1600,1745),grp_at(960,1745),grp_at(965,1965)
+    for nm,g in (('matrix',gm),('distr',gd),('d/dx',gdd),('int',gi)):
+        l_,s_,js=comps(g[0]); print('  ',nm,[tuple(int(v) for v in s_[j,:4]) for j in js])
+    put(gd,-1,glyph(gm,3))
+    dxm=glyph(gi,-1); cs=dxm.sum(0); a_,b_=int(.45*len(cs)),int(.60*len(cs)); cutc=a_+int(cs[a_:b_].argmin())   # d und x hängen zusammen: an der dünnsten Stelle trennen
+    dtpl=dxm[:,:cutc].copy(); n_,l_,s_,_=cv2.connectedComponentsWithStats(dtpl); jb=1+int(s_[1:,cv2.CC_STAT_AREA].argmax()); dtpl=(l_==jb).astype(np.uint8)
+    ys_,xs_=np.nonzero(dtpl); dtpl=dtpl[ys_.min():ys_.max()+1,xs_.min():xs_.max()+1]; th_,tw_=dtpl.shape; dtpl[int(.78*th_):,int(.865*tw_):]=0      # Ansatz des x am Fuß abschneiden: bleibt ein kurzer Fuß
+    pd=cv2.copyMakeBorder(dtpl,20,20,20,20,cv2.BORDER_CONSTANT); pd=cv2.morphologyEx(pd,cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(17,17))); dtpl=pd[20:-20,20:-20]
+    ys_,xs_=np.nonzero(dtpl); dtpl=dtpl[ys_.min():ys_.max()+1,xs_.min():xs_.max()+1]
+    cv2.imwrite('/tmp/hi/dtpl.png',dtpl*255); print('   d-Vorlage',dtpl.shape,'Schnitt bei',cutc,'Dicke',int(cs[cutc]))
+    l_,s_,js=comps(gdd[0]); tg=[((l_==js[q]),tuple(s_[js[q],:4])) for q in (0,2)]
+    for cm,(x,y,w,h) in tg: gdd[0][cm]=0
+    for cm,(x,y,w,h) in tg:
+        th,tw=dtpl.shape; y0=y+h-th; x0=x+(w-tw)//2; gdd[0][y0:y0+th,x0:x0+tw]|=dtpl; print('   d ersetzt: alt %dx%d neu %dx%d'%(w,h,tw,th))
+    paths=[trace(g[0],g[1],g[2]) for g in groups]
     out['labels']=''.join(paths)
     json.dump(out,open('keys_hi.json','w'))
     svg=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="800 1480 1430 2140" width="1430" height="2140"><rect x="800" y="1480" width="1430" height="2140" fill="#252527"/>']

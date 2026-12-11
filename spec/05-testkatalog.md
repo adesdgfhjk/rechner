@@ -165,3 +165,6 @@ Für jedes Foto mit eindeutig lesbarem Display wird ein 192 × 64-Sollbild erste
 
 ## D-Golden: Pixelvergleich mit Geräte-Fotos
 - `app/test/geraet.test.ts`: 17 Fälle IMG_5059–5075, Raster aus `app/test/ref/`, Grenze = gemessene Abweichung + 15 Pixel.
+
+### Offener Fehler Rechenlogik (gemeldet 11.12.2026)
+- Leere Eingabezeile, Taste x²: Anzeige zeigt nur „^2“ (dargestellt als Hochzahl), erwartet „Ans²“. Wie bei + − × ÷ muss am Zeilenanfang „Ans“ vorangestellt werden. Auch für x^, x⁻¹, ! und % prüfen. Beim nächsten Eingriff in die Rechenlogik beheben und Test ergänzen.
