@@ -1,6 +1,7 @@
 import bigJ from '../font/big.json';
 import smallJ from '../font/small.json';
 import varJ from '../font/var.json';
+import mediumJ from '../font/medium.json';
 import { FB } from './fb';
 
 export interface Glyph { t: number; r: string[]; a: number }
@@ -9,6 +10,8 @@ export interface Font { name: string; cell: number; h: number; glyphs: Record<st
 export const BIG: Font = { name: 'big', ...(bigJ as any) };
 export const SMALL: Font = { name: 'small', ...(smallJ as any) };
 export const VAR: Font = { name: 'var', ...(varJ as any) };
+/** Mittlere Schrift der Umrechnungs-Untermenüs: 10 Zeilen, Breite je Zeichen */
+export const MEDIUM: Font = { name: 'medium', ...(mediumJ as any) };
 
 const SPACE: Glyph = { t: 0, r: [], a: 0 };
 

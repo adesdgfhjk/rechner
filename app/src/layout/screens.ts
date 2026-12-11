@@ -1,6 +1,6 @@
 // Bildschirmaufbau aus Bausteinen: Menüs, Mode-Menü, Rechenzeilen.
 import { FB, W } from '../lcd/fb';
-import { BIG, SMALL, textWidth, drawText } from '../lcd/font';
+import { BIG, SMALL, MEDIUM, textWidth, drawText } from '../lcd/font';
 import { Box } from './box';
 
 /** Markierung wie am Gerät: 1 px Rand oben/unten/links, rechts 1 px nach der letzten Spalte */
@@ -52,4 +52,27 @@ export function drawLine(fb: FB, b: Box, top: number, right = false) {
   const base = top + 1 + b.asc;
   b.draw(fb, right ? W - b.w : 1, base);
   return b.asc + b.desc + 2;
+}
+
+/**
+ * Untermenü der Umrechnungen: Titel invertiert, darunter zwei Spalten in mittlerer Schrift, 4 Zeilen je Seite
+ * (HB-Bilder 71-341/343/345, IMG_5128–5131). Markierung: 9 px links vom Text bis 1 px nach dem Text.
+ */
+export function drawGrid(fb: FB, title: string, items: string[], sel: number) {
+  const tw = textWidth(MEDIUM, title);
+  drawText(fb, MEDIUM, title, 1, 1);
+  fb.invert(0, 0, tw, 12);
+  const page = Math.floor((sel >> 1) / 4), rows = Math.ceil(items.length / 2);
+  for (let r = page * 4; r < Math.min(rows, page * 4 + 4); r++) {
+    for (let c = 0; c < 2; c++) {
+      const i = r * 2 + c;
+      if (i >= items.length) continue;
+      const x = c === 0 ? 9 : 119, top = 12 + 12 * (r - page * 4);
+      const w = drawText(fb, MEDIUM, items[i], x, top + 1);
+      if (i === sel) fb.invert(x - 9, top, w + 8, 12);
+    }
+  }
+  const up = ['..##..', '.####.', '######', '######', '..##..', '..##..', '..##..', '..##..', '..##..', '..##..'];
+  up.forEach((row, y) => { for (let i = 0; i < 6; i++) if (row[i] === '#') fb.set(185 + i, 1 + y); });
+  if (rows > page * 4 + 4) up.forEach((row, y) => { for (let i = 0; i < 6; i++) if (row[i] === '#') fb.set(185 + i, 58 - y); });
 }

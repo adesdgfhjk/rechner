@@ -1,6 +1,7 @@
 // Auswertung des Baums (Spezifikation 03, 3.4).
 import { Node, Parsed, parse } from './parse';
 import { Tok, lex } from './tokens';
+import { convert } from './units';
 import { CalcError } from '../num/errors';
 import { Dec } from '../num/dec';
 import * as T from '../num/transc';
@@ -418,6 +419,9 @@ export function run(p: Parsed, env: Env, mode: NumMode = DEFAULT_MODE): Result {
       const n = asInt(value);
       if (n === null || n < 2n) throw new CalcError('DOMAIN');
       text = primeFactors(n).map(([b, e]) => (e > 1 ? `${b}^${e}` : `${b}`)).join('∗');
+    } else if (c.startsWith('u:')) {
+      value = convert(c.slice(2), value);
+      text = formatReal(value, mode);
     } else if (c === 'fd') {
       value = isExact(value) ? R.dec(toDec(value)) : value;
       text = formatReal(value, mode);

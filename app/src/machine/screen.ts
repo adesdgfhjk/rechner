@@ -3,7 +3,8 @@ import { FB, W, H } from '../lcd/fb';
 import { BIG, textWidth, drawText } from '../lcd/font';
 import { Box, row, text, variable } from '../layout/box';
 import { layoutLine, resultBox } from '../layout/expr';
-import { drawMenu, drawMode } from '../layout/screens';
+import { drawMenu, drawMode, drawGrid } from '../layout/screens';
+import { GROUPS, gridShow } from '../eval/units';
 import { Calc, MODE_ROWS } from './calc';
 import { ERR_TEXT } from '../num/errors';
 
@@ -96,6 +97,10 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
     const page = c.modeCur.r < 4 ? 0 : 1;
     const rows = MODE_ROWS.slice(page * 4, page * 4 + 4).map((opts, i) => ({ opts, val: vals[page * 4 + i] }));
     drawMode(fb, rows, { r: c.modeCur.r - page * 4, c: c.modeCur.c }, blinkOff, page);
+    return { fb, status };
+  }
+  if (c.screen === 'grid' && c.grid) {
+    drawGrid(fb, GROUPS[c.grid.g].title, c.grid.items.map(gridShow), c.grid.sel);
     return { fb, status };
   }
   if (c.screen === 'menu' && c.menu) {

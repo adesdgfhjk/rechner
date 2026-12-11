@@ -118,3 +118,9 @@ MEMORY CLEARED
 - Wurzel groß: Haken beginnt 1 Spalte links vom bisherigen Maß und 6 Zeilen über der Grundlinie; Breite = 9 + Inhalt + 3 (HB 07-028, 09-036).
 - Zeichenformen übernommen: 0, !, Komma, Punkt, %, (, Y, d, y, z, π, Negationszeichen (1 Zeile höher), →, kursives x.
 - `nCr`, `nPr` mit je einem Leerzeichen davor und danach (HB 44-205).
+
+## 1.10 Mittlere Schrift (Untermenüs der Umrechnungen)
+- 10 Zeilen hoch, Breite je Zeichen, 2 Spalten Abstand, Leerzeichen 4 Spalten. Tabelle `app/src/font/medium.json`.
+- Quelle: Handbuch-Bilder 71-341, 71-343, 71-345 (pixelgenau). Aus den Gerätefotos IMG_5128–5131 abgelesen: f, M, ², U, z, Bindestrich. Nachgebildet, weil im Foto zu klein: b, H.
+- Aufbau: Titel ab Spalte 1, Zeilen 1–10, invertiert bis 1 Spalte nach dem Text. Einträge alle 12 Zeilen ab Zeile 13, linke Spalte ab x = 9, rechte ab x = 119. Markierung von 9 Spalten links des Textes bis 1 Spalte danach. `K▶°C` steht um die Breite des Gradzeichens eingerückt.
+- Weitere Zeichenformen der großen Schrift aus den Handbuch-Bildern übernommen: k, /, W, J, g.

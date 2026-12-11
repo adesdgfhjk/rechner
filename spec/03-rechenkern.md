@@ -76,3 +76,7 @@ Gleiche Ebene: links nach rechts. Endoperatoren (▶Bin, ▶DMS, ▶Pfactor, ▶
 - Jede Funktion bekommt Unit-Tests mit Sollwerten aus HB und aus Gerätefotos.
 - Zusätzlich Vergleich gegen eine hochgenaue Referenz (Python mpmath, 30 Stellen) zur Prüfung der 13-Stellen-Rundung.
 - Abweichungen zum Gerät werden als Testfall mit Foto aufgenommen.
+
+## 3.6 Umrechnungsfaktoren (`app/src/eval/units.ts`)
+in = 2.54 cm · ft = 0.3048 m · yd = 0.9144 m · mile = 1.609344 km · acre = 4046.8564224 m² · gal US = 3.785411784 L · gal UK = 4.54609 L · oz = 28.349523125 gm · lb = 0.45359237 kg · °C = (°F − 32)·5/9 · K = °C + 273.15 · m/s = km/h ÷ 3.6 · LitYr = 9.4607304725808E15 m · pc = 3.085677581491E16 m · Ang = 1E−10 m · atm = 101325 Pa · mmHg = 133.322387415 Pa · kWh = 3600000 J · cal = 4.184 J · hp = 0.745699871582 kW.
+Belegt durch Handbuchbeispiele: °F▶°C, km/h▶m/s, kWh▶J. **[offen: cal, hp, pc, LitYr am Gerät gegenprüfen]**

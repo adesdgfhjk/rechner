@@ -63,8 +63,19 @@ describe('Tastenfolgen', () => {
     expect(c.history.length).toBe(2);
     expect(last(c)).toBe('2.828427125');
     c.press('toggle');
-    expect(c.history.length).toBe(2);
+    expect(c.history.length).toBe(3); // jeder Druck eine neue Zeile (IMG_5110)
+    expect(c.history[2].input.map(n => (n as { s: string }).s).join('')).toBe('2.828427124746↔');
     expect(last(c)).toBe('2√2');
+  });
+  test('Umrechnungen wie im Handbuch S. 71', () => {
+    expect(last(calc('lpar neg 22 rpar 2nd 8 2 enter enter'))).toBe('-30');
+    expect(last(calc('lpar 60 rpar 2nd 8 3 enter enter'))).toBe('16.66666667');
+    expect(last(calc('lpar 200 rpar 2nd 8 5 right enter enter'))).toBe('720000000');
+    expect(last(calc('1 2nd 8 1 enter enter'))).toBe('2.54');
+    expect(last(calc('1 2nd 8 4 right enter enter'))).toBe('0.000009869');
+    const c = calc('2nd 8 1 down down down down'); // zweite Seite
+    expect(c.grid!.sel).toBe(8);
+    c.press('clear'); expect(c.screen).toBe('menu');
   });
   test('Überschreiben ist Standard, 2nd delete fügt ein', () => {
     const c = calc('1 2 3 left left 9 enter');

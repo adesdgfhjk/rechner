@@ -34,7 +34,7 @@ Quelle: Handbuch (HB), ergänzt um Fotos. Jede Anwendung hat einen eigenen Absch
 | `2nd □/□` fügt die Kehrwert-Vorlage 1/□ ein; auf leerer Zeile mit `ans` im Nenner. | IMG_5022 |
 | `2nd 7` fügt die Vorlage für die gemischte Zahl □ □/□ ein. | IMG_5023, HB S. 14 |
 | Taste ÷ erscheint als `/`; rein rationale Quotienten werden dezimal, π-/Wurzelformen bleiben exakt (03, 3.1). Die Bruchvorlage liefert Brüche. | IMG_5029, IMG_5046–5054 |
-| `◀▶≈` legt eine neue Zeile „Ergebnis↔“ mit der umgewandelten Darstellung an (exakt ↔ dezimal: Bruch, Wurzel, π). Weiteres Drücken schaltet diese Zeile um **[offen: am Gerät prüfen, ob jeder Druck eine neue Zeile anlegt]**. `2nd ◀▶≈` = f◀▶d. | HB S. 7, 14, Bilder 07-028, 19-086 |
+| `◀▶≈` legt bei **jedem** Druck eine neue Zeile an: Eingabe = bisher angezeigtes Ergebnis + ↔, Ergebnis = andere Darstellung (exakt ↔ dezimal). Die dezimale Eingabe steht in voller Länge: `2.828427124746↔` → `2√2`. `2nd ◀▶≈` = f◀▶d. | IMG_5109–5112, HB-Bilder 07-028, 19-086 |
 
 ## 2.3 Modi (HB S. 3–4)
 
@@ -71,8 +71,8 @@ Bedienung: Pfeile wählen, `enter` übernimmt, `clear` oder `2nd mode` (quit) zu
 | `2nd math` (matrix) | NAMES: 1:[A] 2:[B] 3:[C] 4:[Ans] 5:[I2] 6:[I3] · MATH: 1:Determinant 2:T Transpose 3:Inverse 4:ref 5:rref · EDIT: 1:[A] 2:[B] 3:[C] | S. 54–55 |
 | `2nd EE` (vector) | NAMES: 1:[u] 2:[v] 3:[w] 4:[Ans] · MATH: 1:DotProduct 2:CrossProduct 3:norm · EDIT: 1:[u] 2:[v] 3:[w] | S. 57 |
 | `2nd 9` (base n) | CONVR: 1:▶Hex 2:▶Bin 3:▶Dec 4:▶Oct · TYPE: 1:h 2:b 3:d 4:o · LOGIC: 1:and 2:or 3:xor 4:xnor 5:not( 6:2's( 7:nand | S. 64–66 |
-| `2nd (` (constants) | NAMES / UNITS, je 20 Konstanten (Tabelle in 03-rechenkern.md) | S. 67–69 |
-| `2nd 8` (convert) | 1:English-Metric 2:Temperature 3:Speed,Length 4:Pressure 5:Power,Energy, Untermenüs laut HB | S. 69–70 |
+| `2nd (` (constants) | NAMES: 1:c Speed Light 2:g GravityAccel 3:h Planck Const 4:NA AvogadroNum 5:R IdealGasCnst 6:me ElectrnMass 7:mp ProtonMass 8:mn NeutronMass 9:mμ MuonMass, ab hier ohne Nummer: G UnvrslGravty · F FaradayConst · a0 Bohr Radius · re ElectronRad · k Boltzmann · e ElectronChrg · u AtomicMassU · atm StdAtmsphr · ε0 PrmttvtyVac · μ0 **[offen]** · Cc **[offen]**. UNITS: c m/s · g m/s² · h J s · NA molculs/mol · R J/mol/K · me kg · mp kg · mn kg · mμ kg · G m³/kg/s² · F Coulombs/mol · a0 m · re m · k J/K · e Coulombs · u kg · atm Pa · ε0 F/m · μ0 N/A² · Cc m/F. Werte in 03-rechenkern.md. **[offen: Anzeige auf dem Hauptbildschirm nach Auswahl]** | S. 67–69, IMG_4838–4843, IMG_5113–5127 |
+| `2nd 8` (convert) | CONVERSIONS: 1:English-Metric 2:Temperature 3:Speed, Length 4:Pressure 5:Power, Energy. Untermenü: Titel invertiert, zwei Spalten in mittlerer Schrift (links hin, rechts zurück), 4 Zeilen je Seite, ↑ oben rechts immer, ↓ unten rechts bei weiteren Seiten. English-Metric: in/cm, ft/m, yd/m, mile/km · acre/m², gal US/L, gal UK/L, oz/gm · lb/kg. Temperature: °F/°C, °C/K. Speed, Length: km/h / m/s, LitYr/m, pc/m, Ang/m. Pressure: atm/Pa, mmHg/Pa. Power, Energy: J/kWh, J/cal, hp/kW. `enter` fügt ` a▶b` ans Ende der Eingabe, `clear` zurück zu CONVERSIONS. Ergebnis immer dezimal. | S. 69–71, HB-Bilder 69-339 … 71-346, IMG_5128–5131 |
 | `2nd π` (complex) | 1:∠ 2:polar angle 3:magnitude 4:▶r∠θ 5:▶a+bi 6:conjugate 7:real 8:imaginary | S. 72–73 |
 
 Exakte Schreibweise, Reiternamen und Zeilenumbrüche werden vor der Umsetzung je Menü per Foto geprüft. **[offen: Fotos aller Menüs, soweit noch nicht in Referenzfotos]**

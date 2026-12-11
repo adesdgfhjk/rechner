@@ -1,6 +1,7 @@
 // Zustandsautomat: Taste → neuer Zustand (Spezifikation 02). Ohne Oberfläche, vollständig testbar.
 import { Editor, Line, Kind2D, ch, clone, toTokens, is2D, lineAt } from '../editor/model';
 import { parse } from '../eval/parse';
+import { GROUPS, gridItems } from '../eval/units';
 import { run, newEnv, Env, Angle } from '../eval/evaluate';
 import { CalcError, ErrCode } from '../num/errors';
 import { NumMode } from '../num/format';
@@ -22,7 +23,7 @@ export const DEFAULT_MODE: Mode = { angle: 'deg', notation: 'normal', fix: null,
 
 export type Entry = { input: Line; value: Real; text: string; approx?: boolean; toggled?: boolean };
 export type Menu = { id: string; tabs: string[]; items: string[][]; tab: number; sel: number; top: number };
-export type Screen = 'home' | 'mode' | 'menu' | 'error' | 'splash';
+export type Screen = 'home' | 'mode' | 'menu' | 'grid' | 'error' | 'splash';
 
 // Mehrfachtasten (HB S. 5)
 type Variant = { c?: string; d2?: Kind2D };
@@ -50,6 +51,7 @@ const MENUS: Record<string, { tabs: string[]; items: string[][] }> = {
   reset: { tabs: ['RESET'], items: [['No', 'Yes']] },
   clearvar: { tabs: ['CLEAR VAR'], items: [['Yes', 'No']] },
   random: { tabs: ['RANDOM'], items: [['rand', 'randint(']] },
+  convert: { tabs: ['CONVERSIONS'], items: [GROUPS.map(g => g.menu)] },
   recall: { tabs: ['RECALL VAR'], items: [[]] }, // Einträge mit den aktuellen Werten, siehe openMenu
 };
 
@@ -71,6 +73,8 @@ export class Calc {
   second = false;
   histSel: number | null = null; // Index in selectables()
   menu: Menu | null = null;
+  /** Untermenü der Umrechnungen: Gruppe und markierter Eintrag (gerade = linke Spalte) */
+  grid: { g: number; items: string[]; sel: number } | null = null;
   modeCur = { r: 0, c: 0 };
   error: { code: ErrCode } | null = null;
   private multi: { key: Key; idx: number } | null = null;
@@ -120,6 +124,7 @@ export class Calc {
       case 'error': return this.errorKey(k, second);
       case 'mode': return this.modeKey(k, second);
       case 'menu': return this.menuKey(k, second);
+      case 'grid': return this.gridKey(k, second);
       default: return this.homeKey(k, second, wasMulti);
     }
   }
@@ -229,6 +234,7 @@ export class Calc {
       case 'xvar': return this.openMenu('clearvar');
       case 'sto': return this.openMenu('recall');
       case 'fact': return this.openMenu('random');
+      case '8': return this.openMenu('convert');
       default: return;
     }
   }
@@ -254,10 +260,10 @@ export class Calc {
     if (!this.ed.isEmpty() || !this.history.length) return;
     const h = this.history[this.history.length - 1];
     if (!isExact(h.value) || /^-?\d+$/.test(h.text)) return;
-    // Erster Druck: neue Zeile „Ergebnis↔“ mit der umgewandelten Darstellung (HB-Bilder 07-028, 19-086).
-    // Weiterer Druck schaltet diese Zeile um. [offen: am Gerät prüfen, ob jeder Druck eine neue Zeile anlegt]
-    if (h.toggled) { h.approx = !h.approx; return; }
-    this.history.push({ input: [...textToLine(h.text), ch('↔')], value: h.value, text: h.text, approx: true, toggled: true });
+    // Jeder Druck legt eine neue Zeile an: Eingabe = bisher angezeigtes Ergebnis + ↔, Ergebnis = andere Darstellung.
+    // Die dezimale Eingabe steht in voller Länge (13 Stellen): 2.828427124746↔ (IMG_5109–5112, HB-Bild 07-028).
+    const shown = h.approx ? fullDec(h.value) : h.text;
+    this.history.push({ input: [...textToLine(shown), ch('↔')], value: h.value, text: h.text, approx: !h.approx, toggled: true });
     if (this.history.length > 30) this.history.shift();
   }
 
@@ -353,6 +359,7 @@ export class Calc {
         if (item === 'Yes') this.reset();
         return;
       case 'random': e.type(item); return;
+      case 'convert': this.grid = { g: m.sel, items: gridItems(m.sel), sel: 0 }; this.screen = 'grid'; return;
       case 'recall': {
         // Der Wert (nicht der Name) wird eingefügt, in voller Länge unabhängig von SCI/ENG (HB-Bild 017-054: 150∗196000)
         const v = this.env.vars['xyztabcd'[m.sel]];
@@ -382,6 +389,21 @@ export class Calc {
     }
   }
 
+  private gridKey(k: Key, second: boolean) {
+    const g = this.grid!, n = g.items.length;
+    if (second && k === 'mode') { this.screen = 'home'; this.grid = null; return; }
+    if (k === 'clear') { const sel = g.g; this.grid = null; this.openMenu('convert'); this.menu!.sel = sel; this.menu!.top = Math.max(0, Math.min(sel, 2)); return; }
+    if (k === 'left' || k === 'right') { g.sel ^= 1; return; }
+    if (k === 'down' && g.sel + 2 < n) { g.sel += 2; return; }
+    if (k === 'up' && g.sel >= 2) { g.sel -= 2; return; }
+    if (k === 'enter') {
+      // Umrechnung steht am Ende des Ausdrucks, mit Leerzeichen davor (HB-Bild 71-342)
+      this.screen = 'home'; this.grid = null;
+      this.startEntry();
+      this.ed.type(' ' + g.items[g.sel]);
+    }
+  }
+
   reset() {
     this.ed.clear();
     this.mode = { ...DEFAULT_MODE };
@@ -390,6 +412,19 @@ export class Calc {
     this.histSel = null;
     this.screen = 'splash';
   }
+}
+
+/** Dezimalwert in voller Länge (13 Stellen) ohne E-Schreibweise, soweit möglich */
+function fullDec(x: Real): string {
+  const v = toDec(x);
+  let d = (v.m < 0n ? -v.m : v.m).toString();
+  if (v.e < -30 || v.e > 12) return formatReal(R.dec(v), FLOAT);
+  if (v.e >= 0) d += '0'.repeat(v.e);
+  else {
+    d = d.padStart(-v.e + 1, '0');
+    d = (d.slice(0, d.length + v.e) + '.' + d.slice(d.length + v.e)).replace(/0+$/, '').replace(/\.$/, '');
+  }
+  return (v.m < 0n ? '-' : '') + d;
 }
 
 /** Ergebnistext → Editorzeile (beim Einfügen aus dem Verlauf) */

@@ -21,6 +21,11 @@ const S: Record<string, string> = {
   r5073: 'math right right down down down down down',
   r5074: 'math left',
   r5075: 'math left down down down',
+  r5128: '2nd 8 1',
+  r5129: '2nd 8 1 down down down down',
+  r5130: '2nd 8 1 down down down down down down down down',
+  r5131: '2nd 8 4',
+  r5109: '2nd sq 8 right enter toggle',
 };
 test('snap', () => {
   mkdirSync('/tmp/snap', { recursive: true });

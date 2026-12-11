@@ -7,6 +7,7 @@ seen=collections.defaultdict(collections.Counter)
 for f in sorted(glob.glob(sys.argv[1]+'/*.json')):
     j=json.load(open(f)); ref=j['ref']
     for g in j['glyphs']:
+        if g['font'] not in fonts: continue
         F=fonts[g['font']]; gl=F['glyphs'].get(g['ch'])
         if not gl or g['ch']==' ': continue
         w=max(len(r) for r in gl['r']) if gl['r'] else 0; x,top=g['x'],g['top']; H=F['h']
