@@ -1,6 +1,6 @@
 import { Calc, Key } from '../src/machine/calc';
 import { render } from '../src/machine/screen';
-import { writeFileSync } from 'fs';
+import { writeFileSync, mkdirSync } from 'fs';
 function keys(c: Calc, seq: string) { for (const t of seq.trim().split(/\s+/).filter(Boolean)) { if (/^\d+$/.test(t) && t.length > 1) for (const d of t) c.press(d as Key); else c.press(t as Key); } }
 const S: Record<string, string> = {
   hist: 'frac 1 down 2 right add frac 1 down 3 right enter 2nd sq 8 enter',
@@ -20,5 +20,6 @@ const S: Record<string, string> = {
   root: '8 2nd pow 48394333583 enter',
 };
 test('snap', () => {
+  mkdirSync('/tmp/snap', { recursive: true });
   for (const [n, seq] of Object.entries(S)) { const c = new Calc(); keys(c, seq); const { fb, status } = render(c, false); writeFileSync(`/tmp/snap/${n}.txt`, JSON.stringify(status) + '\n' + fb.ascii()); }
 });
