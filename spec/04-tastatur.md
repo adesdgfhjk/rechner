@@ -77,3 +77,11 @@ Die Werte werden in Phase 5 mit entzerrtem Foto auf ±1 % genau vermessen.
 - Nachzeichnen: Foto in einem Schritt entzerrt (2-fach), entrauscht, entfaltet (Richardson–Lucy), Schwelle 55 %; Glanzlichter an Tastenkanten werden verworfen.
 - Grenze: Schärfe der Umrisse = Schärfe des Fotos (≈214 px je Taste). Für gestochen scharfe Umrisse Nahaufnahmen verwenden.
 - Neu erzeugen: Foto nach /tmp/ref/4995.jpg, dann `python3 rect.py && python3 trace.py` (braucht opencv, potracer).
+
+## Beschriftungen aus Nahaufnahmen (IMG_5078–5081, Dez. 2026)
+- Quelle der Umrisse sind jetzt vier iPhone-Nahaufnahmen (ca. 560 px je Taste statt 214); IMG_4995 liefert nur noch das Tastenraster und die Lage der blauen Beschriftungen.
+- Ablauf: `reg.py` passt die Nahaufnahmen auf das entzerrte Bild ein (SIFT + Homographie, Abweichung ca. 1 px), `trace_hi.py` zeichnet nach.
+- Tastenbeschriftung: Lage wird relativ zur Deckfläche der Taste gemessen (helle Tasten direkt, schwarze über ein Parallaxenmodell je Aufnahme) und auf die Rastertaste gesetzt. Je Taste wird die Aufnahme mit dem besten Kontrast genommen.
+- Blaue Beschriftungen: Form aus der Nahaufnahme, Lage per Abgleich mit der Maske aus IMG_4995; farblose Glanzlichter werden über den Blau-Anteil verworfen.
+- 2nd: glänzend schwarzer Druck, deshalb über den Blau-Anteil getrennt statt über Helligkeit.
+- Die Sony-Aufnahme DSC07516 wird nicht verwendet (weicher, Farbsäume).

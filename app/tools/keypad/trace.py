@@ -82,6 +82,7 @@ if __name__=='__main__':
     inside=np.bincount(lab[near>0].ravel(),minlength=n)
     for i in range(1,n):
         if inside[i]==st[i,cv2.CC_STAT_AREA]: m[lab==i]=0
+    cv2.imwrite('/tmp/kp/labmask.png',m*255); json.dump(dict(x=X0+OX,y=Y0+OY,K=K),open('/tmp/kp/labmask.json','w'))
     out['labels']=trace(m, X0+OX, Y0+OY)
     out['nav']=dict(x=1705,y=1576,w=438,h=336)
     json.dump(out,open('traced.json','w'))
