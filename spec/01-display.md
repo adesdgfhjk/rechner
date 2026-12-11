@@ -109,3 +109,4 @@ MEMORY CLEARED
 
 - Anzeige nutzt die volle verfügbare Breite (krummer Maßstab erlaubt, Pixelkanten auf ganzen Gerätepixeln; Spalt zwischen LCD-Pixeln erst ab Maßstab 6).
 - Displayrahmen: Das LCD liegt unter dem Glas (nicht laminiert). Nachgebildet als weicher Schattenabsatz innen am Rand des Displays (oben am stärksten), Glasfläche mit leichtem Verlauf und weichem Schatten; kleine Eckenrundung.
+- Displayrahmen (endgültig, Entwurf C): kein schwarzer Rahmen. Das Display liegt mit runden Ecken direkt im Gehäuse und hat nur einen schwachen, weichen Schatten nach innen (oben etwas stärker), keinen Schatten nach außen.
