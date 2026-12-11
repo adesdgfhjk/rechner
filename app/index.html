@@ -31,12 +31,15 @@
   #keys svg { display: block; width: 100%; touch-action: none; }
   .lab { fill: var(--lab); pointer-events: none; }
   .key path { fill: #fff; }
+  /* Hauch von Tiefe: weicher, kleiner Schatten unter der Tastenfläche (nicht unter der Schrift) */
+  .key .face, .pad .cap rect { filter: drop-shadow(0 3px 3px rgba(0,0,0,.42)); }
+  .key.down .face, .pad.down .cap rect { filter: none; }
   .key.second path { fill: #17181a; }
   .key.fn .face { fill: var(--fnkey); }
   .key.digit .face { fill: var(--digit); }
   .key.op .face { fill: var(--op); }
   .key.second .face { fill: var(--k2nd); }
-  .pad .cap rect { fill: var(--nav); }
+  .pad .cap rect { fill: url(#ng); }
   .pad .arr { fill: #343a42; }
   .key.down .cap, .pad.down .cap { filter: brightness(.72); }
 </style>

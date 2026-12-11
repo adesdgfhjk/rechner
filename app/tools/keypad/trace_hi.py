@@ -18,11 +18,12 @@ def keys():
             kind='digit' if dig else ('op' if c==4 and r>=3 else ('second' if k=='2nd' else 'fn'))
             w,h=SIZE[kind]; cy=DIG[r-5] if dig else ROW[r]
             if kind=='fn': cy-=5      # gemessen wurde der Schacht samt Schatten; die Taste selbst sitzt 5 px höher
+            cy-={'add':6,'toggle':8,'enter':7,'2nd':8}.get(k,0)   # Deckfläche in den Nahaufnahmen gemessen (IMG_5078/5080)
             out.append(dict(id=k,kind=kind,x=CX[c]-w/2,y=cy-h/2,w=w,h=h,r=r,c=c,cx=CX[c],cy=cy))
     return out
 def trace(mask, ox, oy):
     mask=cv2.GaussianBlur(mask.astype(np.float32),(0,0),2.2)>0.5      # Kontur glätten (Druckrand ist nicht gezackt)
-    bm=potrace.Bitmap(~mask.astype(bool)); pl=bm.trace(turdsize=int(8*K*K),alphamax=1.0,opttolerance=0.4)
+    bm=potrace.Bitmap(~mask.astype(bool)); pl=bm.trace(turdsize=int(2.5*K*K),alphamax=1.0,opttolerance=0.4)
     d=[]; f=lambda p: f"{(p.x/K+ox):.1f} {(p.y/K+oy):.1f}"
     for curve in pl:
         d.append('M'+f(curve.start_point))
@@ -190,15 +191,22 @@ if __name__=='__main__':
     for i in range(1,n):
         x,y,w,h=st[i,:4]; P=14
         gx0,gy0,gx1,gy1=LX+x/K-P,LY+y/K-P,LX+(x+w)/K+P,LY+(y+h)/K+P
+        def bluecomp(mm,br,bl,bh):
+            # farblose Glanzlichter verwerfen: je zusammenhängendem Teil muss der mittlere Blau-Anteil stimmen
+            nn_,ll_,ss_,_=cv2.connectedComponentsWithStats(mm.astype(np.uint8)); out_=mm.astype(np.uint8).copy()
+            sums=np.bincount(ll_.ravel(),weights=br.ravel(),minlength=nn_)
+            for j_ in range(1,nn_):
+                if sums[j_]/ss_[j_,cv2.CC_STAT_AREA] < bl+0.12*(bh-bl): out_[ll_==j_]=0
+            return out_
         def labmask(src):
-            c=cv2.medianBlur(crop(src,gx0,gy0,gx1,gy1,True),3)
+            c=cv2.fastNlMeansDenoisingColored(crop(src,gx0,gy0,gx1,gy1,True),None,7,7,7,21)
             g=cv2.GaussianBlur(cv2.cvtColor(c,cv2.COLOR_BGR2GRAY),(0,0),1.1).astype(np.float32)
             lo,hi=np.percentile(g,[50,99.3]); m=(g>lo+0.66*(hi-lo)).astype(np.uint8)
             # Blau-Anteil trennt die Beschriftung von farblosen Glanzlichtern
             br=cv2.GaussianBlur(c[...,0].astype(np.float32)-c[...,2].astype(np.float32),(0,0),K*0.8)
             bl,bh=np.percentile(br,[50,99.3]); blue=cv2.dilate((br>bl+0.22*(bh-bl)).astype(np.uint8),np.ones((int(8*K)+1,)*2,np.uint8))
-            tight=cv2.dilate((br>bl+0.35*(bh-bl)).astype(np.uint8),np.ones((int(2*K)+1,)*2,np.uint8))
-            return (hi-lo)/(g[m==0].std()+1e-3), m&blue, tight, g, lo, blue
+            tight=cv2.dilate((br>bl+0.25*(bh-bl)).astype(np.uint8),np.ones((int(4*K)+1,)*2,np.uint8))
+            return (hi-lo)/(g[m==0].std()+1e-3), bluecomp(m,br,bl,bh), tight, g, lo, (br,bl,bh)
         cc=cands(gx0,gy0,gx1,gy1) or [pick((gx0+gx1)/2,(gy0+gy1)/2)[0]]
         al=[labmask(sr)+(sr,) for sr in cc]; top=max(v[0] for v in al); sc,m,tight,gg,glo,gblue,src=next(v for v in al if v[0]>=0.6*top); dist=0
         # Lage: gegen die Maske aus IMG_4995 ausrichten (±12 px)
@@ -219,9 +227,18 @@ if __name__=='__main__':
                 a0=int((kk['x']-6-gx0)*K)+dx; b0=int((kk['y']-6-gy0)*K)+dy; a1=int((kk['x']+kk['w']+6-gx0)*K)+dx; b1=int((kk['y']+kk['h']+10-gy0)*K)+dy
                 if a1>0 and b1>0: ring[max(0,b0):max(0,b1),max(0,a0):max(0,a1)]=False
             if ring.sum()>50: glo=np.median(gg[ring])
-            ghi=np.percentile(gg[core],60); m=((gg>glo+0.6*(ghi-glo)).astype(np.uint8))&gblue
+            wide=cv2.dilate(rfs,np.ones((int(4*K)|1,)*2,np.uint8))>0
+            ghi=np.percentile(gg[wide],92); m=bluecomp(gg>glo+0.67*(ghi-glo),*gblue)
+            # Schräglage der Beschriftung (nur wenn Profil und Grundlinie übereinstimmen)
+            from skew import skew, baseline
+            p_=skew(m&cv2.dilate(rfs,np.ones((int(8*K)|1,)*2,np.uint8)))[0]; b_,n_=baseline(m&cv2.dilate(rfs,np.ones((int(8*K)|1,)*2,np.uint8)),K)
+            if b_ is not None and n_>=4 and abs(p_-b_)<=0.3 and 0.25<abs(p_)<=1.8:
+                la=(p_+b_)/2; ys_,xs_=np.nonzero(rfs); R=cv2.getRotationMatrix2D((float(xs_.mean()),float(ys_.mean())),la,1.0)
+                gg=cv2.warpAffine(gg,R,(gg.shape[1],gg.shape[0]),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
+                gblue=(cv2.warpAffine(gblue[0],R,(gg.shape[1],gg.shape[0]),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE),gblue[1],gblue[2])
+                m=bluecomp(gg>glo+0.67*(ghi-glo),*gblue); print('   begradigt %.2f°'%la)
         # nur, was zur Gruppe gehört: 4 px um die alte Maske, nicht auf Tasten (dort sitzen Glanzlichter der Kanten)
-        near=cv2.dilate(ref.astype(np.uint8),np.ones((int(8*K)+1,int(8*K)+1),np.uint8))
+        near=cv2.dilate(ref.astype(np.uint8),np.ones((int(15*K)+1,int(8*K)+1),np.uint8))   # senkrecht großzügiger: i-Punkte
         near=np.roll(np.roll(near,dy,0),dx,1)
         for kk in ks:
             # oben darf eine Unterlänge bis an die Tastenfläche reichen; unter der Taste (Glanzkante) zählt nur, was blau ist
@@ -229,8 +246,23 @@ if __name__=='__main__':
             if a1>0 and b1>0 and a0<m.shape[1] and b0<m.shape[0]: near[max(0,b0):max(0,b1),max(0,a0):max(0,a1)]=0
             z0,z1=b1,b1+int(13*K)
             if a1>0 and z1>0 and a0<m.shape[1] and z0<m.shape[0]:
-                sl=(slice(max(0,z0),max(0,z1)),slice(max(0,a0),max(0,a1))); near[sl]&=np.roll(np.roll(tight,dy,0),dx,1)[sl]
+                sl=(slice(max(0,z0),max(0,z1)),slice(max(0,a0),max(0,a1))); near[sl]&=(np.roll(np.roll(tight,dy,0),dx,1)|np.roll(np.roll(cv2.dilate(ref.astype(np.uint8),np.ones((int(3*K)|1,)*2,np.uint8)),dy,0),dx,1))[sl]
+        # freistehende kleine Teile (i-Punkte) sind im Foto blasser: mit niedrigerer Schwelle ergänzen
+        if core.sum()>20:
+            weak=bluecomp(gg>glo+0.42*(ghi-glo),*gblue)
+            nw,lw,sw,_=cv2.connectedComponentsWithStats(weak)
+            hit=np.bincount(lw[m>0].ravel(),minlength=nw)
+            for j in range(1,nw):
+                if hit[j]==0 and 6*K*K<=sw[j,cv2.CC_STAT_AREA]<=160*K*K and max(sw[j,cv2.CC_STAT_WIDTH],sw[j,cv2.CC_STAT_HEIGHT])<14*K: m[lw==j]=1
+        if DBG and gx0<1285<gx1 and gy0<1722<gy1:   # DOTDBG
+            px,py=int((1285-gx0)*K)+dx,int((1722-gy0)*K)+dy; sl=(slice(py-16,py+16),slice(px-16,px+16))
+            print('DOTDBG glo',glo,'ghi',ghi,'gg max',gg[sl].max(),'m',m[sl].sum(),'near',near[sl].sum(),'weak',weak[sl].sum())
+            cv2.imwrite('/tmp/hi/dbg/dot.png',cv2.hconcat([np.clip(gg,0,255).astype(np.uint8),m*255,near*255]))
         m0=m.copy(); m&=near
+        if gy1<2035:
+            # oberste zwei Beschriftungsreihen liegen in IMG_5078 im Lichtreflex (i-Punkte und Ränder gehen verloren):
+            # hier die saubere, etwas weichere Maske aus IMG_4995 verwenden
+            m=cv2.GaussianBlur(ref,(0,0),K*0.6)>0.5; m=m.astype(np.uint8); dx=dy=0
         if DBG: cv2.imwrite(f'/tmp/hi/dbg/g{i}.png',cv2.hconcat([m0*255,m*255]))
         paths.append(trace(m,gx0-dx/K,gy0-dy/K))
         print('Label',i,src,int(dist),'dx,dy=%.1f,%.1f score=%.2f'%(dx/K,dy/K,score))

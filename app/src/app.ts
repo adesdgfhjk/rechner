@@ -63,6 +63,7 @@ const grid = document.getElementById('keys')!;
     `<g class="cap"><path class="face" d="${face(k)}"/><path d="${k.d}"/></g></g>`).join('');
   grid.innerHTML =
     `<svg viewBox="${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}" xmlns="http://www.w3.org/2000/svg">` +
+    `<defs><radialGradient id="ng" cx="50%" cy="42%" r="75%"><stop offset="0" stop-color="#626b75"/><stop offset="1" stop-color="#515a64"/></radialGradient></defs>` +
     keys +
     `<g class="pad"><g class="cap"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="46"/>` +
     `<path class="arr" d="${tri(cx, n.y + 46, 0, -1)}${tri(cx, n.y + n.h - 46, 0, 1)}${tri(n.x + 48, cy, -1, 0)}${tri(n.x + n.w - 48, cy, 1, 0)}"/></g></g><path class="lab" d="${LABELS}"/></svg>`;
