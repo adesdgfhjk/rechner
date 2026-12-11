@@ -108,3 +108,4 @@ Die Werte werden in Phase 5 mit entzerrtem Foto auf ±1 % genau vermessen.
 - Platzhalter-Kästchen (weiß und blau) werden als saubere Rechtecke mit gleichmäßiger Strichstärke gezeichnet (`regbox`); der Farbklecks in der Ecke des großen Integral-Kästchens ist ein Druckfehler am Gerät und wird nicht nachgebildet.
 - 2nd: Umriss aus IMG_4995 (dort glänzt der Druck nicht), Lage aus der Nahaufnahme.
 - Kursive blaue Beschriftungen (d/dx, ∫…dx): Haarstriche werden geschlossen, abgerissene Strichenden entfernt.
+- Blaue Beschriftungen direkt unter einer Taste (z. B. die 1 von 1/□, %): Im 12-px-Streifen unter der Tastenunterkante zählt nur, was Bildpunkt für Bildpunkt deutlich blau ist – so wird die farblose Glanzkante der Taste abgetrennt, ohne die Spitze der Beschriftung flach abzuschneiden.

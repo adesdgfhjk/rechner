@@ -286,18 +286,15 @@ if __name__=='__main__':
         near=np.roll(np.roll(near,dy,0),dx,1)
         for kk in ks:
             # oben darf eine Unterlänge bis an die Tastenfläche reichen; unter der Taste (Glanzkante) zählt nur, was blau ist
-            a0=int((kk['x']-3-gx0)*K)+dx; b0=int((kk['y']+7-gy0)*K)+dy; a1=int((kk['x']+kk['w']+3-gx0)*K)+dx; b1=int((kk['y']+kk['h']+1-gy0)*K)+dy
+            a0=int((kk['x']-3-gx0)*K)+dx; b0=int((kk['y']+7-gy0)*K)+dy; a1=int((kk['x']+kk['w']+3-gx0)*K)+dx; b1=int((kk['y']+kk['h']-5-gy0)*K)+dy
             if a1>0 and b1>0 and a0<m.shape[1] and b0<m.shape[0]: near[max(0,b0):max(0,b1),max(0,a0):max(0,a1)]=0
-            z0,z1=b1,b1+int(13*K)
+            # Streifen an der Tastenunterkante: dort sitzt die farblose Glanzkante direkt über der Beschriftung →
+            # in diesem Streifen zählt nur, was Bildpunkt für Bildpunkt deutlich blau ist
+            z0,z1=b1,int((kk['y']+kk['h']+12-gy0)*K)+dy
             if a1>0 and z1>0 and a0<m.shape[1] and z0<m.shape[0]:
-                sl=(slice(max(0,z0),max(0,z1)),slice(max(0,a0),max(0,a1))); near[sl]&=(np.roll(np.roll(tight,dy,0),dx,1)|np.roll(np.roll(cv2.dilate(ref.astype(np.uint8),np.ones((int(3*K)|1,)*2,np.uint8)),dy,0),dx,1))[sl]
-        # freistehende kleine Teile (i-Punkte) sind im Foto blasser: mit niedrigerer Schwelle ergänzen
-        if core.sum()>20:
-            weak=bluecomp(gg>glo+0.42*(ghi-glo),*gblue)
-            nw,lw,sw,_=cv2.connectedComponentsWithStats(weak)
-            hit=np.bincount(lw[m>0].ravel(),minlength=nw)
-            for j in range(1,nw):
-                if hit[j]==0 and 6*K*K<=sw[j,cv2.CC_STAT_AREA]<=160*K*K and max(sw[j,cv2.CC_STAT_WIDTH],sw[j,cv2.CC_STAT_HEIGHT])<14*K: m[lw==j]=1
+                sl=(slice(max(0,z0),max(0,z1)),slice(max(0,a0),max(0,a1)))
+                br_,bl_,bh_=gblue; strict=cv2.dilate((br_>bl_+0.42*(bh_-bl_)).astype(np.uint8),np.ones((int(1.0*K)|1,)*2,np.uint8))
+                near[sl]&=np.roll(np.roll(strict,dy,0),dx,1)[sl]
         if DBG and gx0<1285<gx1 and gy0<1722<gy1:   # DOTDBG
             px,py=int((1285-gx0)*K)+dx,int((1722-gy0)*K)+dy; sl=(slice(py-16,py+16),slice(px-16,px+16))
             print('DOTDBG glo',glo,'ghi',ghi,'gg max',gg[sl].max(),'m',m[sl].sum(),'near',near[sl].sum(),'weak',weak[sl].sum())
