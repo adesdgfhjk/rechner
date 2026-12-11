@@ -6,13 +6,17 @@ import { BIG, SMALL, VAR, Font, textWidth, drawText } from '../lcd/font';
 export type Ctx = 'big' | 'small';
 export const FONT: Record<Ctx, Font> = { big: BIG, small: SMALL };
 /** Höhe der Bruchstrich-Linie über der Grundlinie */
-export const MID: Record<Ctx, number> = { big: 7, small: 5 };
+export const MID: Record<Ctx, number> = { big: 8, small: 5 }; // groß: Strich auf Höhe der oberen Zeile des Pluszeichens (HB-Bild 15-059)
 
-export interface Box { w: number; asc: number; desc: number; draw(fb: FB, x: number, base: number): void }
+/** pad: leere Spalten rechts vom letzten Bildpunkt (Standard 2); maßgeblich für die Länge des Bruchstrichs */
+export interface Box { w: number; asc: number; desc: number; pad?: number; draw(fb: FB, x: number, base: number): void }
 
 export const text = (s: string, ctx: Ctx, font?: Font): Box => {
   const f = font ?? FONT[ctx];
-  return { w: textWidth(f, s), asc: f.h, desc: 0, draw: (fb, x, b) => { drawText(fb, f, s, x, b - f.h); } };
+  const last = [...s].pop();
+  const g = last && last !== ' ' ? f.glyphs[last] : undefined;
+  const pad = g ? g.a - Math.max(0, ...g.r.map(r => r.lastIndexOf('#') + 1)) : undefined;
+  return { w: textWidth(f, s), asc: f.h, desc: 0, pad, draw: (fb, x, b) => { drawText(fb, f, s, x, b - f.h); } };
 };
 /** Variable x, y, e, i: in der großen Zeile die kursiven Sonderformen */
 export const variable = (s: string, ctx: Ctx): Box => text(s, ctx, ctx === 'big' && VAR.glyphs[s] ? VAR : undefined);
@@ -21,6 +25,7 @@ export const row = (items: Box[]): Box => ({
   w: items.reduce((a, b) => a + b.w, 0),
   asc: Math.max(0, ...items.map(b => b.asc)),
   desc: Math.max(0, ...items.map(b => b.desc)),
+  pad: items.length ? items[items.length - 1].pad : undefined,
   draw: (fb, x, b) => { let cx = x; for (const it of items) { it.draw(fb, cx, b); cx += it.w; } },
 });
 
@@ -52,7 +57,7 @@ export const cursor = (ctx: Ctx, blinkOff = false): Box => ctx === 'big'
  * Zähler und Nenner werden mittig darüber/darunter gesetzt.
  */
 export const frac = (num: Box, den: Box, ctx: Ctx): Box => {
-  const ink = (b: Box) => b.w - 2;
+  const ink = (b: Box) => b.w - (b.pad ?? 2);
   const inkW = Math.max(ink(num), ink(den));
   const bar = inkW + 4, ML = 2, MR = 4, mid = MID[ctx];
   return {
@@ -75,3 +80,17 @@ export const sup = (exp: Box, raise = 10): Box => ({
 });
 /** Hochgestelltes ⁻¹ bei Funktionsnamen (sin⁻¹): oben bündig mit der großen Schrift */
 export const fnSup = (exp: Box): Box => ({ ...sup(exp, 4), w: exp.w + 3 });
+
+/**
+ * Hohe Klammer um eine gemischte Zahl (wird bei enter automatisch gesetzt, HB S. 15, Bild 15-059):
+ * 23 Zeilen hoch, 4 Zeilen Bogen oben und unten, dazwischen ein 3 px breiter Strich.
+ */
+export const tallParen = (open: boolean): Box => ({
+  w: 12, asc: 19, desc: 4,
+  draw: (fb, x, b) => {
+    const top = b - 19;
+    // Spalten relativ zur linken Kante; Form der öffnenden Klammer, die schließende ist gespiegelt
+    const rows: [number, number][] = [[5, 3], [4, 2], [3, 3], [3, 2], ...Array(15).fill([2, 3]) as [number, number][], [3, 2], [3, 3], [4, 2], [6, 3]];
+    rows.forEach(([c, w], y) => { if (open) fb.fill(x + c, top + y, w, 1); else fb.fill(x + 10 - c - w + (y === 22 ? 1 : 0), top + y, w, 1); });
+  },
+});

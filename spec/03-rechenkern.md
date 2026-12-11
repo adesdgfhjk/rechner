@@ -24,7 +24,7 @@ Regeln:
 | Modus | Regel |
 |---|---|
 | NORMAL FLOAT | Höchstens **10 Ziffernstellen einschließlich der führenden 0**, Endnullen entfallen. Positionsschreibweise für 1E−9 ≤ \|x\| < 1E10, sonst E-Schreibweise mit 10-stelliger Mantisse. Belege: 1234567890 · 12345678901 → 1.23456789E10 · 0.00001234 · 0.000000001234 → 0.000000001 · 1.234E−10 · 1/1234567 → 0.00000081 (IMG_5024–5029). Genaue Grenze zwischen 1E−10 und 1E−9 nicht belegt. |
-| SCI | Eine Stelle vor dem Komma + E-Exponent |
+| SCI | Eine Stelle vor dem Komma + E-Exponent. Gilt auch für ganze Zahlen (2ᴇ5) und Null (0ᴇ0); Brüche bleiben Brüche (HB-Bilder 12-053, 17-074, 17-076) |
 | ENG | Mantisse 1–999, Exponent Vielfaches von 3 |
 | FIX 0–9 | Feste Nachkommastellen, gerundet |
 | Dezimalpunkt | Punkt `.`; führende Null bei 0,x **[offen: Gerät zeigt „0.036…“ (IMG_4987) – Ergebnis ja; Eingabe „.5“ bleibt „.5“]** |

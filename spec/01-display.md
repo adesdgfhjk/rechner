@@ -129,3 +129,13 @@ MEMORY CLEARED
 - Große Schrift, bis auf sieben Sonderformen: kleines c, g, h (pixelgenau aus HB-Bild 68-337), kleine 0 (Form der kleinen Schrift, unten in der Zelle), ε, μ und schmales C (aus IMG_5132 und IMG_5115 ausgelesen mit `tools/font/read_symbols.py`).
 - Hochgestellte ² der großen Schrift aus HB-Bild 68-338 übernommen; ³ danach nachgebildet (IMG_5124 zu klein für Pixelprüfung).
 - HB-Bilder 68-337 (NAMES) und 68-338 (UNITS) stimmen pixelgenau.
+
+## 1.12 Abgleich Brüche, Hochzahlen, kleine Schrift (11.12.2026, HB-Bilder 15-059 … 18-084)
+- **Zeilenaufbau:** Die Eingabe steht oben in der Zeile. Das Ergebnis steht mit seiner Unterkante auf der Unterkante der Eingabe; ist es höher als die Eingabe (Bruch neben einzeiliger Eingabe), beginnt es oben und ragt nach unten über. Ersetzt die Regel aus 1.9. Bestätigt durch IMG_5065 (Abweichung von 128 auf 10 Pixel gesunken).
+- **Bruchstrich groß:** 8 Zeilen über der Grundlinie (auf Höhe der oberen Zeile des Pluszeichens), nicht 7. Länge = tatsächliche Zeichenbreite + 2 je Seite (bei schmalem letzten Zeichen kürzer).
+- **Ergebnis endet mit Bruch oder Wurzel:** rechts 2 Spalten mehr frei.
+- **Kleine Schrift:** Punkt 2 breit, Vorschub 4. Negationszeichen 4 breit, in Zeilen 2–3. n und s mit 8 Zeilen Höhe.
+- **Wurzelexponent:** Unterkante 12 Zeilen über der Grundlinie, Wurzel beginnt 6 Spalten nach dem Exponenten.
+- **Gemischte Zahl in längerem Ausdruck:** bekommt bei enter hohe Klammern (23 Zeilen, 12 Spalten breit), HB S. 15.
+- **Zeichen EE:** kleines ᴇ, 8 breit, Vorschub 12; getrennt von der Hex-Ziffer E.
+- `2nd ◀▶≈` schreibt `▶f↔d`.

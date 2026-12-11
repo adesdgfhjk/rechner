@@ -7,7 +7,7 @@ describe('Bruch-Layout nach Gerätefotos', () => {
     const fb = new FB();
     const f = frac(text('8', 'small'), text('5', 'small'), 'big');
     f.draw(fb, 0, 40);
-    const barY = 33;
+    const barY = 32; // Strich 8 Zeilen über der Grundlinie (HB-Bild 15-059)
     const barRow = fb.ascii(0, barY, 20, 1);
     expect(barRow.indexOf('#')).toBe(2);
     expect(barRow.lastIndexOf('#') - barRow.indexOf('#') + 1).toBe(10);
@@ -19,13 +19,13 @@ describe('Bruch-Layout nach Gerätefotos', () => {
   test('leerer Nenner: Kästchen 10×10, Strich 14 px', () => {
     const fb = new FB();
     frac(text('8', 'small'), placeholder(), 'big').draw(fb, 0, 40);
-    const r = fb.ascii(0, 33, 30, 1);
+    const r = fb.ascii(0, 32, 30, 1);
     expect(r.lastIndexOf('#') - r.indexOf('#') + 1).toBe(14);
   });
   test('Cursor neben der 8 im Zähler: Strich 20 px', () => {
     const fb = new FB();
     frac(row([text('8', 'small'), cursor('small')]), text('5', 'small'), 'big').draw(fb, 0, 40);
-    const r = fb.ascii(0, 33, 40, 1);
+    const r = fb.ascii(0, 32, 40, 1);
     expect(r.lastIndexOf('#') - r.indexOf('#') + 1).toBe(20);
   });
 });

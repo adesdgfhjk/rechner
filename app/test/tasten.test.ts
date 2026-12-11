@@ -138,7 +138,7 @@ describe('Tastenfolgen', () => {
   });
   test('2nd 1 liefert A (Hinweis Philipp)', () => {
     const c = calc('2nd 1 2nd 6');
-    expect(c.ed.line).toEqual([{ t: 'c', s: 'A' }, { t: 'c', s: 'F' }]);
+    expect(c.ed.line).toEqual([{ t: 'c', s: 'Ａ' }, { t: 'c', s: 'Ｆ' }]);
   });
   test('Reset zeigt Startbildschirm', () => {
     const c = calc('5 enter 2nd 0 2');

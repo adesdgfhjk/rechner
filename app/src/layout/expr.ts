@@ -1,7 +1,7 @@
 // Editorzeilen und Ergebnisse als MathPrint-Boxen (Spezifikation 01, 1.3–1.5).
 import { constOf } from '../eval/consts';
 import { FB } from '../lcd/fb';
-import { Box, Ctx, FONT, text, variable, frac, sup, fnSup, row, placeholder, cursor, MID } from './box';
+import { Box, Ctx, FONT, text, variable, frac, sup, fnSup, row, placeholder, cursor, MID, tallParen } from './box';
 import { Line, Node, is2D, Cursor } from '../editor/model';
 
 export type CursorView = { cur: Cursor; blinkOff: boolean; insert: boolean; full?: boolean } | null;
@@ -17,11 +17,11 @@ const vline = (fb: FB, x: number, y0: number, y1: number) => { for (let y = y0; 
 export function sqrtBox(a: Box, ctx: Ctx, index?: Box): Box {
   const big = ctx === 'big';
   const L = big ? 9 : 6, bar = big ? 2 : 1, gap = 1, vx = big ? 3 : 2, vw = big ? 2 : 1;
-  const ix = index ? Math.max(0, index.w - (big ? 3 : 2)) : 0;
+  const ix = index ? Math.max(0, index.w - 2) : 0;
   const inner = Math.max(a.asc, big ? 14 : 10);
   const asc = inner + gap + bar;
   return {
-    w: ix + L + a.w + (big ? 3 : 0), asc: index ? Math.max(asc, index.asc + (big ? 6 : 4)) : asc, desc: Math.max(a.desc, 1),
+    w: ix + L + a.w + (big ? 3 : 0), asc: index ? Math.max(asc, index.asc + (big ? 11 : 4)) : asc, desc: Math.max(a.desc, 1),
     draw: (fb, x, b) => {
       const X = x + ix + (big ? 1 : 0), top = b - asc; // groß: 1 px Rand links (HB-Bild 09-036)
       fb.fill(X + vx, top, L - vx + a.w, bar);            // Überstrich
@@ -36,7 +36,7 @@ export function sqrtBox(a: Box, ctx: Ctx, index?: Box): Box {
       } else {
         fb.set(X, b - 3); fb.fill(X, b - 2, 2, 1); fb.fill(X + 1, b - 1, 2, 1);
       }
-      if (index) index.draw(fb, x, b - (big ? 6 : 4));
+      if (index) index.draw(fb, x, b - (big ? 11 : 4)); // Wurzelexponent: Unterkante 12 Zeilen über der Grundlinie (HB-Bild 18-083)
       a.draw(fb, X + L, b);
     },
   };
@@ -54,14 +54,15 @@ function stack(top: Box, bottom: Box, gap: number): { w: number; draw: (fb: FB, 
 
 // Darstellung der Zeichen-Knoten
 const SHOW: Record<string, string> = { '*': '∗', '∗': '∗', '-': '−', '~': '⁻', '/': '/', 'E': 'ᴇ', '→': '→', 'nCr': ' nCr ', 'nPr': ' nPr ' }; // nCr/nPr mit Leerzeichen (HB-Bild 44-205)
-const SHOW_SMALL: Record<string, string> = { '~': '-', '-': '−' };
+const SHOW_SMALL: Record<string, string> = { '~': '⁻', '-': '−' }; // Negation klein: 4 px breit, hoch gesetzt (HB-Bild 18-080)
 const INVFN = /^(sin|cos|tan|sinh|cosh|tanh)⁻¹\($/;
 
 function charBox(s: string, ctx: Ctx): Box {
+  if (s === '⦅' || s === '⦆') return tallParen(s === '⦅');
   const kc = constOf(s);
   if (kc) return text(kc.sym, ctx); // Konstante: Symbol wie im Menü (IMG_5134)
   // Hex-Ziffern A–F haben eine eigene, fette Form (IMG_5060)
-  if (ctx === 'big' && /^[A-F]$/.test(s)) return text(String.fromCharCode(0xff21 + s.charCodeAt(0) - 65), ctx);
+  if (/^[Ａ-Ｆ]$/.test(s)) return text(ctx === 'big' ? s : String.fromCharCode(s.charCodeAt(0) - 0xff21 + 65), ctx);
   if (/^[a-dtxyz]$/.test(s) || s === 'e' || s === 'i') return variable(s, ctx);
   const m = INVFN.exec(s);
   if (m) return row([text(m[1], ctx), fnSup(text('⁻1', 'small')), text('(', ctx)]);
@@ -201,10 +202,12 @@ function nodeBox(n: Node, ctx: Ctx, cv: CursorView, depth: number, prev?: Box): 
 }
 
 // ---------- Ergebnisse (Textform aus num/format → Box) ----------
+/** Endet ein Ergebnis mit Wurzel oder Bruch, bleiben rechts 2 px mehr frei (HB-Bilder 07-027, 18-080) */
+const pad2 = (b: Box): Box => ({ ...b, w: b.w + 2 });
 function numPart(s: string, ctx: Ctx): Box {
   // Zahlen, √n, π, +, − in einer Zeile
   const items: Box[] = [];
-  if (s.startsWith('-')) { items.push(text(ctx === 'big' ? '⁻' : '-', ctx)); s = s.slice(1); }
+  if (s.startsWith('-')) { items.push(text('⁻', ctx)); s = s.slice(1); }
   const re = /(\d+(?:\.\d+)?)|√(\d+)|(π)|([+\-])|(∗)|\^(\d+)|([°′″])/g;
   let m: RegExpExecArray | null;
   while ((m = re.exec(s))) {
@@ -224,7 +227,7 @@ export function resultBox(s: string): Box {
   let m = /^(-?[\d.]+)E(-?\d+)$/.exec(s);
   if (m) return row([text(m[1].replace('-', '⁻'), 'big'), text('ᴇ', 'big'), text(m[2].replace('-', '⁻'), 'big')]);
   m = /^(-?)(\d+) (\d+)\/(\d+)$/.exec(s);
-  if (m) return row([...(m[1] ? [text('⁻', 'big')] : []), text(m[2], 'big'), frac(text(m[3], 'small'), text(m[4], 'small'), 'big')]);
+  if (m) return pad2(row([...(m[1] ? [text('⁻', 'big')] : []), text(m[2], 'big'), frac(text(m[3], 'small'), text(m[4], 'small'), 'big')]));
   // Bruch auf oberster Ebene
   let depth = 0, slash = -1;
   for (let i = 0; i < s.length; i++) {
@@ -236,11 +239,10 @@ export function resultBox(s: string): Box {
     if (num.startsWith('-') && !num.slice(1).match(/[+\-]/)) { neg = true; num = num.slice(1); }
     if (num.startsWith('(') && num.endsWith(')')) num = num.slice(1, -1);
     const fr = frac(numPart(num, 'small'), numPart(den, 'small'), 'big');
-    return neg ? row([text('⁻', 'big'), fr]) : fr;
+    return pad2(neg ? row([text('⁻', 'big'), fr]) : fr);
   }
-  // Endet das Ergebnis mit einer Wurzel, bleibt rechts 2 px mehr frei: Überstrich endet in Spalte 188 (HB-Bild 07-027)
   const nb = numPart(s, 'big');
-  return /√\d+$/.test(s) ? { ...nb, w: nb.w + 2 } : nb;
+  return /√\d+$/.test(s) ? pad2(nb) : nb;
 }
 
 export { MID, FONT };

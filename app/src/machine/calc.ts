@@ -229,10 +229,10 @@ export class Calc {
       case 'div': this.startEntry(); return this.typeChar('%');
       case 'dot': return this.typeChar(',');
       case 'neg': return this.typeChar('ans');
-      case 'toggle': this.startEntry(); return this.typeChar('f↔d');
+      case 'toggle': this.startEntry(); return this.typeChar('▶f↔d');
       case '0': return this.openMenu('reset');
       case '1': case '2': case '3': case '4': case '5': case '6':
-        return this.typeChar('ABCDEF'[Number(k) - 1]); // Hex-Ziffern (Beschriftung über 1–6)
+        return this.typeChar(String.fromCharCode(0xff21 + Number(k) - 1)); // Hex-Ziffern Ａ–Ｆ als eigene Zeichen (E ist das kleine ᴇ der Taste EE)
       case 'xvar': return this.openMenu('clearvar');
       case 'sto': return this.openMenu('recall');
       case 'fact': return this.openMenu('random');
@@ -279,7 +279,7 @@ export class Calc {
     }
     try {
       const r = run(parse(toTokens(e.line)), this.env, this.numMode());
-      this.history.push({ input: clone(e.line), value: r.value, text: r.text });
+      this.history.push({ input: autoParens(clone(e.line)), value: r.value, text: r.text });
       if (this.history.length > 30) this.history.shift();
       e.clear();
       this.idle = true;
@@ -416,6 +416,18 @@ export class Calc {
     this.histSel = null;
     this.screen = 'splash';
   }
+}
+
+/** Bei enter bekommt eine gemischte Zahl, die Teil eines längeren Ausdrucks ist, hohe Klammern (HB S. 15, Bild 15-059) */
+function autoParens(l: Line): Line {
+  const out: Line = [];
+  const op = (n?: Line[number]) => !!n && !is2D(n) && ['+', '-', '∗', '/'].includes((n as { s: string }).s);
+  l.forEach((n, i) => {
+    // Die gemischte Zahl besteht aus den Ziffern davor (ganzzahliger Teil steht im Feld 0 des Elements)
+    if (is2D(n) && n.t === 'mixed' && (op(l[i - 1]) || op(l[i + 1]))) out.push(ch('⦅'), n, ch('⦆'));
+    else out.push(n);
+  });
+  return out;
 }
 
 /** Dezimalwert in voller Länge (13 Stellen) ohne E-Schreibweise, soweit möglich */

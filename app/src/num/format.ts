@@ -56,7 +56,8 @@ function sciParts(v: Dec, sig: number, eng: boolean): [Dec, number] {
 }
 
 export function formatDec(v: Dec, mode: NumMode = DEFAULT_MODE): string {
-  if (v.isZero()) return mode.fix !== null && mode.notation === 'normal' ? plain(v, mode.fix, true) : '0';
+  // Null in SCI/ENG: 0ᴇ0 (HB-Bild 12-053)
+  if (v.isZero()) return (mode.fix !== null ? plain(v, mode.fix, true) : '0') + (mode.notation === 'normal' ? '' : 'E0');
   if (mode.notation === 'normal') {
     const E = v.mag();
     if (mode.fix !== null) {
@@ -87,6 +88,8 @@ const lcm = (a: bigint, b: bigint) => (a / gcd(a, b)) * b;
 /** Textform eines Ergebnisses. */
 export function formatReal(x: Real, mode: NumMode = DEFAULT_MODE): string {
   if (tooBigForFraction(x)) return formatDec(toDec(x), mode);
+  // Ganze Zahlen folgen SCI/ENG/FIX (196ᴇ3, 0ᴇ0: HB-Bilder 12-051, 12-053); Brüche bleiben Brüche (HB-Bild 17-076)
+  if (x.t === 'q' && x.q.d === 1n && (mode.notation !== 'normal' || mode.fix !== null)) return formatDec(toDec(x), mode);
   return formatExact(x, mode);
 }
 function tooBigForFraction(x: Real): boolean {

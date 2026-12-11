@@ -20,10 +20,21 @@ const GAP = 24;
 type Row = { left?: Box; right?: Box; leftSel?: boolean; rightSel?: boolean; edit?: boolean; cursorX?: number };
 
 /** Zeichnet eine Box beschnitten auf die Displaybreite; liefert Höhe. */
+/**
+ * Maße einer Zeile (HB-Bilder 09-036, 15-062, 18-080; IMG_5065): Die Eingabe steht oben in der Zeile.
+ * Das Ergebnis steht mit seiner Unterkante auf der Unterkante der Eingabe; ist es höher als die Eingabe,
+ * beginnt es oben und ragt nach unten über.
+ */
+function metrics(r: Row) {
+  const asc = r.left ? Math.max(r.left.asc, 14) : 0, desc = r.left?.desc ?? 0;
+  const inBottom = r.left ? 1 + asc + desc : 0;
+  let rBottom = 0;
+  if (r.right) rBottom = Math.max(inBottom, 1 + Math.max(r.right.asc, r.left ? 0 : 14) + r.right.desc);
+  return { asc, desc, h: Math.max(inBottom, rBottom) + 1, rBase: r.right ? rBottom - r.right.desc : 0 };
+}
+
 function drawRow(fb: FB, r: Row, top: number) {
-  const asc = Math.max(r.left?.asc ?? 0, r.right?.asc ?? 0, 14);
-  const desc = Math.max(r.left?.desc ?? 0, r.right?.desc ?? 0);
-  const h = asc + desc + 2;
+  const { asc, h, rBase } = metrics(r);
   const base = top + 1 + asc;
   if (r.left) {
     const b = r.left;
@@ -48,8 +59,7 @@ function drawRow(fb: FB, r: Row, top: number) {
   }
   if (r.right) {
     const x = W - r.right.w + 1; // letzte Pixelspalte des Ergebnisses = Spalte 190 (HB-Bilder, z. B. 08-029)
-    // Ergebnis steht an der Unterkante der Zeile, nicht auf der Grundlinie der Eingabe (HB-Bilder 09-036, 15-062)
-    r.right.draw(fb, x, base + desc - r.right.desc);
+    r.right.draw(fb, x, top + rBase);
     if (r.rightSel) fb.invert(x - 1, top, r.right.w + 1, h);
   }
   return h;
@@ -134,7 +144,7 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
   if (showCursor || !c.ed.isEmpty() || !c.history.length) rows.push({ left: editBox, edit: true, cursorX: cursorX(c) });
 
   // Höhen bestimmen und so scrollen, dass Editorzeile bzw. Auswahl sichtbar ist
-  const heights = rows.map(r => Math.max(r.left?.asc ?? 0, r.right?.asc ?? 0, 14) + Math.max(r.left?.desc ?? 0, r.right?.desc ?? 0) + 2);
+  const heights = rows.map(r => metrics(r).h);
   const tops: number[] = [];
   let y = 0;
   for (const h of heights) { tops.push(y); y += h; }
