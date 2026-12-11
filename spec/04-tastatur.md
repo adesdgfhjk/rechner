@@ -18,7 +18,7 @@ Beleg: IMG_4995 (Gesamtansicht von oben), IMG_4996/4997 (Nahaufnahmen), ältere 
 | 8 | sto→ · *recall* | 1 · *A* | 2 · *B* | 3 · *C* | ◀▶≈ · *f◀▶d* |
 | 9 | on · *off* | 0 · *reset* | . · *,* | (−) · *answer* | enter |
 
-*Kursiv* = Zweitbelegung. **[offen: Bedeutung `2nd □/□` („1/□“) – Kehrwert x⁻¹? am Gerät prüfen]**
+*Kursiv* = Zweitbelegung. `2nd □/□` = Kehrwert-Vorlage 1/□ (IMG_5022), `2nd 7` = gemischte Zahl (IMG_5023).
 
 ## 4.2 Farben (aus IMG_4995, Tageslicht; Feinabgleich in Phase 5)
 

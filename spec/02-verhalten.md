@@ -18,7 +18,7 @@ Quelle: Handbuch (HB), ergänzt um Fotos. Jede Anwendung hat einen eigenen Absch
 | Regel | Quelle |
 |---|---|
 | Standard ist **Überschreiben**: Eingabe ersetzt das Zeichen unter dem Cursor. Am Ende wird angehängt. | HB S. 2 |
-| `2nd delete` (insert) schaltet auf **Einfügen** für die nächsten Eingaben. **[offen: bis wann gilt Einfügen – bis Cursorbewegung?]** | HB S. 10 |
+| `2nd delete` (insert) schaltet auf **Einfügen**; Cursor wird zum Unterstrich. **[offen: bis wann gilt Einfügen – bis Cursorbewegung?]** | HB S. 10, IMG_4998 |
 | `delete` löscht das Zeichen am Cursor; am Ende einen Schritt zurück und löschen. | HB S. 10 |
 | `clear` löscht die Eingabezeile; bei leerer Zeile den ganzen Bildschirm (Verlauf bleibt abrufbar). **[offen: Verhalten bei leerer Zeile prüfen]** | HB S. 10 |
 | ◀ ▶ bewegen den Cursor; `2nd ◀`/`2nd ▶` an Anfang/Ende. | HB S. 6 |
@@ -30,6 +30,8 @@ Quelle: Handbuch (HB), ergänzt um Fotos. Jede Anwendung hat einen eigenen Absch
 | Verschachtelung bis 4 Ebenen; Eingabegrenze → Schachbrett-Cursor. | HB S. 1, 76 |
 | Nach Ergebnis: neue Zahl beginnt neuen Ausdruck; Operator setzt `ans` fort. | HB S. 7 |
 | `answer` (`2nd (−)`) fügt `ans` ein; ans = 13 Stellen. | HB S. 7–8 |
+| `2nd □/□` fügt die Kehrwert-Vorlage 1/□ ein; auf leerer Zeile mit `ans` im Nenner. | IMG_5022 |
+| `2nd 7` fügt die Vorlage für die gemischte Zahl □ □/□ ein. | IMG_5023, HB S. 14 |
 | `◀▶≈` schaltet das letzte Ergebnis zwischen exakt und dezimal (Bruch, Wurzel, π). `2nd ◀▶≈` = f◀▶d. | HB S. 7, 14 |
 
 ## 2.3 Modi (HB S. 3–4)
@@ -104,9 +106,10 @@ Alle Texte wörtlich nach HB S. 74–78 (u. a. Argument, Bad Guess, Bounds, Brea
 
 - `clear` schließt den Fehler, Cursor steht an oder nahe der Fehlerstelle.
 - `2nd mode` schließt den Fehler und geht zum Hauptbildschirm.
-- **[offen: Pixelfoto Fehlerbildschirm, z. B. „Division by 0“, mit Menüzeilen]**
+- Aussehen siehe 01, 1.6 (IMG_5005).
 
 ## 2.8 Reset und Speicherung
 
 - `2nd 0` → RESET: Yes stellt Werkseinstellungen her, löscht Variablen, Verlauf, Statistik, gespeicherte Operation, ans; zeigt Startbildschirm 1.7.
+- Startbildschirm nur nach Reset (01, 1.7).
 - Die App speichert den gesamten Zustand lokal auf dem iPhone und stellt ihn beim nächsten Start wieder her (entspricht „Ausschalten behält alles“).

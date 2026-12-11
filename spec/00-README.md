@@ -1,6 +1,6 @@
 # Spezifikation Taschenrechner v2
 
-Stand: 11.12.2026, Phase 0 (Spezifikation, noch kein Code)
+Stand: 11.12.2026, Spezifikation freigegeben; Phase 2 läuft
 
 Dieser Ordner ist die **einzige verbindliche Quelle** für das Verhalten und Aussehen der App. Code, Tests und Fehlerberichte beziehen sich auf die Abschnittsnummern hier. Steht etwas nicht in der Spezifikation, wird es zuerst hier ergänzt und freigegeben, erst danach programmiert.
 
@@ -35,6 +35,9 @@ Ein Verhalten, das weder durch Foto noch Handbuch belegt ist, wird als **[offen]
 | 11.12.2026 | Nur Hochformat, wie das echte Gerät | Philipp |
 | 11.12.2026 | Alte App (Version 43) bleibt unverändert unter `/rechner/` online, bis v2 abgenommen ist | Claude (Philipp: „entscheide selber“) |
 | 11.12.2026 | Neuaufbau nach Spezifikation, Phase für Phase gegen den Testkatalog | Philipp |
+| 11.12.2026 | Spezifikation freigegeben („sieht gut aus“) | Philipp |
+| 11.12.2026 | Startbildschirm nur nach Reset; beim Öffnen letzter Zustand | Philipp |
+| 11.12.2026 | Fotos IMG_4998, 5005, 5010, 5017–5023 eingearbeitet (Einfüge-Cursor, Fehlerbild, logBASE, Statuszeile, Vorlagen) | Claude |
 
 ## Ablauf
 

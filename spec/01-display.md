@@ -8,7 +8,7 @@ Belege: Fotos in `Referenzfotos/` und IMG_4985–4993, HB S. 1–2.
 |---|---|
 | Punktmatrix | **192 × 64 Pixel**, monochrom (Punkt an/aus). Entspricht 4 Zeilen à 16 Zeichen in großer Schrift (16 × 12 px Zelle, 4 × 16 px Zeile). HB S. 1 |
 | Statuszeile | Über der Matrix, **keine Pixelmatrix**, sondern feste Segmentsymbole: `2ND`, `FIX`, `SCI`, `ENG`, `DEG`/`RAD`/`GRAD`, `L1 L2 L3`, `H B O`, Busy-Symbol, Verlauf-Pfeile ▲▼, Mehrfachtasten-Symbol. HB S. 2, IMG_4985, IMG_4993 |
-| Lage der Statussymbole | `2ND` links, Winkelmodus mittig, ▲▼ rechts (IMG_4993). Die exakten Positionen der übrigen Symbole werden aus Fotos vermessen. **[offen: Foto mit SCI/FIX/HEX aktiv]** |
+| Lage der Statussymbole | Von links (Anteil der Displaybreite, ca.): `2ND` 0,05 · `FIX` 0,19 · `H/B/O` 0,33 · `SCI/ENG` 0,47 · `DEG/RAD/GRAD` 0,57 · ▲▼ 0,95. Jedes Symbol hat eine feste Stelle, inaktive Symbole sind unsichtbar (IMG_4993, IMG_5017–5022). Feinvermessung in Phase 3. |
 | Farben | LCD-Grund hell grünlich-grau, Pixel fast schwarz, inaktive Pixel als sehr schwacher „Geisterraster“. Kalibrierung gegen Foto unter Tageslicht. |
 | Darstellung | Ganzzahlige Skalierung (jeder LCD-Pixel = n × n Bildschirmpixel), kein Weichzeichnen. Kleine Lücke zwischen den Punkten wie beim echten LCD. |
 
@@ -41,15 +41,17 @@ Alle Maße in LCD-Pixeln. Jedes Element ist eine Box mit Breite, Höhe über und
 | Wurzel | Haken + Überstrich über dem Radikanden; Höhe wächst mit Inhalt. | Foto √8, √(10/10) |
 | x-te Wurzel | Kleiner Wurzelexponent links oben am Haken. **[offen: Pixelfoto]** | – |
 | Verschachtelung | Höchstens 4 Ebenen (HB S. 1). Danach Cursor „Grenze erreicht“. | HB |
-| Ganzzahl-Teil gemischte Zahl | Groß, davor; Bruch klein daneben. **[offen: Pixelfoto]** | – |
-| Vorlagen nDeriv, ∫, logBASE, Summe, Produkt | Lehrbuchform. **[offen: Pixelfotos aller Vorlagen]** | – |
+| logBASE | `log` groß, Basis klein tiefgestellt, dann `(Argument)`: log₇(8) | IMG_5010 |
+| Kehrwert-Vorlage (`2nd □/□`) | Bruch mit 1 im Zähler; auf leerer Zeile steht `ans` (klein) im Nenner | IMG_5022 |
+| Gemischte Zahl (`2nd 7`) | Großer Platzhalter (gepunktet) für den Ganzzahlteil, daneben kleiner Bruch mit zwei Platzhaltern | IMG_5023 |
+| Vorlagen nDeriv, ∫, Summe, Produkt | Lehrbuchform. **[offen: Pixelfotos]** | – |
 
 ## 1.4 Cursor (HB S. 2)
 
 | Art | Aussehen | Wann |
 |---|---|---|
 | Normal (Überschreiben) | Gefüllter Block, blinkt. Groß 10 × 14, in kleiner Umgebung 8 × 10. | Standard |
-| Einfügen | Unterstrich. **[offen: Pixelfoto]** | Nach 2nd + delete |
+| Einfügen | Unterstrich über die volle Zeichenbreite am unteren Zellrand, blinkt; zeigt die Stelle **vor** dem Zeichen rechts davon | Nach 2nd + delete (IMG_4998) |
 | Grenze erreicht | Schachbrettmuster | Eingabegrenze/Verschachtelungsgrenze |
 | Platzhalter | Leeres Kästchen wie 1.3 | Leeres MathPrint-Element |
 | MathPrint-Cursor | Block blinkt im Element, kleiner Pfeil rechts. **[offen: Pixelfoto]** | Cursor in Bruch, Hochzahl usw. |
@@ -64,6 +66,8 @@ Blinkrhythmus: **[offen: am Gerät messen, vorläufig 0,5 s an / 0,5 s aus]**.
 - Mit ▲ wird ein früherer Eintrag **invertiert** markiert (schwarzer Kasten, helle Schrift), Eingaben links und Ergebnisse rechts einzeln (IMG_4986, IMG_4988, IMG_4989).
 - Zu lange Eingaben scrollen seitlich. Am Zeilenrand erscheinen Pfeile ◀ bzw. ▶ in eigener Spalte (IMG_4989–4993).
 - Ergebnisse mit Exponent: Mantisse groß, `E` klein, Exponent groß (IMG_4986).
+- Hochzahlen vergrößern die Zeilenhöhe nach oben (IMG_4998).
+- **[offen]** Lange Eingaben ohne Bruch scheinen in die nächste Zeile umzubrechen (IMG_4998), mit Bruch scrollen sie seitlich (IMG_4989). Am Gerät mit einer langen reinen Zahlenreihe prüfen.
 
 ## 1.6 Menüs
 
@@ -72,12 +76,14 @@ Blinkrhythmus: **[offen: am Gerät messen, vorläufig 0,5 s an / 0,5 s aus]**.
 | Generische Menüs | Große Schrift, 16 px Zeilen. Titel(-reiter) oben, aktiver Titel invertiert. Einträge „1:Text“ ohne Leerzeichen nach dem Doppelpunkt. Markierter Eintrag: Nummer invertiert mit 1 px Rand. | Fotos math/RESET |
 | Mehrere Reiter (z. B. MATH NUM DMS R▶P) | Reiter nebeneinander in Zeile 1, wechseln mit ◀ ▶. | HB S. 6, Fotos |
 | Mehr als 3 Einträge | Liste scrollt, ▲▼-Symbol in der Statuszeile. | Fotos |
-| Mode-Menü | Kleine Schrift, Zeilen 13 px Abstand. Aktive Option invertiert (Kasten 1 px Rand, Zeilen −1 bis 10). Cursor-Option blinkt. NORMAL breiter, weil N, M, W 7 px breit (Vorschub 9). | Fotos Mode |
-| Meldungen/Fehler | Großer Text, Fehlertexte wörtlich nach HB S. 74–78. **[offen: Pixelfoto eines Fehlerbildschirms]** | HB |
+| Mode-Menü | Kleine Schrift, Zeilen 13 px Abstand. Aktive Option invertiert (Kasten 1 px Rand, Zeilen −1 bis 10). Cursor-Option blinkt; steht der Cursor auf einer Ziffer (FIX), blinkt ein gefüllter Block über der Ziffer. NORMAL breiter, weil N, M, W 7 px breit (Vorschub 9). 6 Zeilen passen nicht auf einmal: Seite 1 = Zeilen 1–4, Seite 2 = Zeilen 5–6 mit kleinem Pfeil ↑ am rechten Rand. Statuszeile zeigt sofort die gewählten Modi. | Fotos Mode, IMG_5017–5021 |
+| Fehler | Zeile 1: `Error` invertiert, zentriert. Zeile 3: Fehlername zentriert (z. B. `Syntax`), große Schrift. Mehrzeilige Meldungen entsprechend. | IMG_5005, HB S. 74–78 |
 
 ## 1.7 Startbildschirm nach Reset
 
-Wie Gerät (IMG_4995): vier zentrierte Zeilen in großer Schrift. Inhalt **neutral** (Entscheidung 11.12.2026):
+Erscheint **nur nach einem Reset** (`2nd 0` → Yes), nicht beim Öffnen der App. Beim Öffnen erscheint der Zustand, in dem die App verlassen wurde (wie Ein-/Ausschalten am Gerät). Beim allerersten Start gilt der Werkszustand: leerer Hauptbildschirm.
+
+Wie Gerät (IMG_4995): vier zentrierte Zeilen in großer Schrift. Inhalt **neutral** (Entscheidung 11.12.2026, Wortlaut bestätigt):
 
 ```
 MEMORY CLEARED
@@ -86,4 +92,3 @@ MEMORY CLEARED
  (C)2026 P.B.
 ```
 
-Zeilen 2–4 sind Platzhalter für Philipps Wunschtext. **[offen: Wortlaut bestätigen]**

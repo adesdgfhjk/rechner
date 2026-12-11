@@ -61,6 +61,7 @@ Schreibweise: Tasten in eckigen Klammern, `2nd` als `[2nd]`, Brucheingabe `[n/d]
 | T05 | DEG | tan(90) | Fehler Domain | S. 75 |
 | L01 | | log(1); ln(5)∗2 | 0; 3.218875825 | S. 28 |
 | L02 | | 10^2; e^.5 | 100; 1.648721271 | S. 28 |
+| L03 | | log₇(8) | 1.068621561 | IMG_5010 |
 
 ## 5.5 Analysis
 
@@ -128,6 +129,11 @@ Für jedes Foto mit eindeutig lesbarem Display wird ein 192 × 64-Sollbild erste
 | D-04 | IMG_4988 | Lange Eingaben mit ∗ und sin( |
 | D-05 | IMG_4989–4993 | Seitliches Scrollen mit ◀ ▶, 2ND-Anzeige |
 | D-06 | IMG_4995 | Startbildschirm-Aufbau (Inhalt neutral) |
-| D-07 … | ältere Referenzfotos | Bruch leer, Hochzahl, sin⁻¹, Mode-Menü, RESET, math-Menü |
+| D-07 | IMG_4998 | Einfüge-Cursor, Hochzahl über ans |
+| D-08 | IMG_5005 | Fehlerbildschirm Syntax |
+| D-09 | IMG_5010 | logBASE mit Ergebnis |
+| D-10 | IMG_5017–5021 | Mode-Menü Seite 1/2, Statuszeile FIX/O/SCI/ENG/GRAD |
+| D-11 | IMG_5022, 5023 | Vorlagen 1/ans und gemischte Zahl |
+| D-12 … | ältere Referenzfotos | Bruch leer, Hochzahl, sin⁻¹, Mode-Menü, RESET, math-Menü |
 
 **[offen: Sollergebnisse in 5.1–5.9, die im HB nur als Bild stehen, am Gerät gegenprüfen – Liste folgt in Phase 3]**
