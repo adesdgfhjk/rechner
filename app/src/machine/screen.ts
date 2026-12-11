@@ -1,7 +1,7 @@
 // Bildschirmaufbau aus dem Zustand (Spezifikation 01).
 import { FB, W, H } from '../lcd/fb';
 import { BIG, textWidth, drawText } from '../lcd/font';
-import { Box } from '../layout/box';
+import { Box, row, text, variable } from '../layout/box';
 import { layoutLine, resultBox } from '../layout/expr';
 import { drawMenu, drawMode } from '../layout/screens';
 import { Calc, MODE_ROWS } from './calc';
@@ -12,7 +12,9 @@ export type Status = {
   angle: 'DEG' | 'RAD' | 'GRAD'; up: boolean; down: boolean; multi: boolean;
 };
 
-const GAP = 12; // mindestens ein Zeichen Abstand zwischen Eingabe und Ergebnis (IMG_5043–5045)
+// Eingabe und Ergebnis in einer Zeile nur mit mindestens zwei Zeichen Abstand: 13 + 1 Zeichen gleiche Zeile (IMG_5043),
+// 4 + 11 Zeichen (rand, HB-Bild 44-209) und 15 + 1 Zeichen nächste Zeile
+const GAP = 24;
 
 type Row = { left?: Box; right?: Box; leftSel?: boolean; rightSel?: boolean; edit?: boolean; cursorX?: number };
 
@@ -44,8 +46,9 @@ function drawRow(fb: FB, r: Row, top: number) {
     }
   }
   if (r.right) {
-    const x = W - r.right.w;
-    r.right.draw(fb, x, base);
+    const x = W - r.right.w + 1; // letzte Pixelspalte des Ergebnisses = Spalte 190 (HB-Bilder, z. B. 08-029)
+    // Ergebnis steht an der Unterkante der Zeile, nicht auf der Grundlinie der Eingabe (HB-Bilder 09-036, 15-062)
+    r.right.draw(fb, x, base + desc - r.right.desc);
     if (r.rightSel) fb.invert(x - 1, top, r.right.w + 1, h);
   }
   return h;
@@ -97,7 +100,10 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
   }
   if (c.screen === 'menu' && c.menu) {
     const mn = c.menu;
-    drawMenu(fb, mn.tabs, mn.tab, mn.items[mn.tab], mn.sel, mn.top);
+    // recall: Variablenname kursiv, Wert wie ein Ergebnis gesetzt (kleines E)
+    const items: (string | Box)[] = mn.id !== 'recall' ? mn.items[mn.tab]
+      : mn.items[0].map(s => row([variable(s[0], 'big'), text('=', 'big'), resultBox(s.slice(2))]));
+    drawMenu(fb, mn.tabs, mn.tab, items, mn.sel, mn.top);
     status.up = mn.top > 0; status.down = mn.top + 3 < mn.items[mn.tab].length;
     return { fb, status };
   }

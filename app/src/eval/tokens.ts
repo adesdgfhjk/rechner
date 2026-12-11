@@ -29,7 +29,7 @@ export type Tok =
   | { k: 'fnint'; v: string; lo: Tok[]; hi: Tok[]; f: Tok[]; tol?: Tok[] };
 
 const FN = ['asinh', 'acosh', 'atanh', 'sinh', 'cosh', 'tanh', 'asin', 'acos', 'atan', 'sin', 'cos', 'tan', 'ln', 'log',
-  'abs', 'round', 'iPart', 'fPart', 'int', 'min', 'max', 'mod', 'lcm', 'gcd', 'PRx', 'PRy', 'RPr', 'RPt'];
+  'randint', 'abs', 'round', 'iPart', 'fPart', 'int', 'min', 'max', 'mod', 'lcm', 'gcd', 'PRx', 'PRy', 'RPr', 'RPt'];
 const VARS = 'xyztabcd';
 
 /**

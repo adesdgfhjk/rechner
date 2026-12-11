@@ -166,5 +166,10 @@ Für jedes Foto mit eindeutig lesbarem Display wird ein 192 × 64-Sollbild erste
 ## D-Golden: Pixelvergleich mit Geräte-Fotos
 - `app/test/geraet.test.ts`: 17 Fälle IMG_5059–5075, Raster aus `app/test/ref/`, Grenze = gemessene Abweichung + 15 Pixel.
 
-### Offener Fehler Rechenlogik (gemeldet 11.12.2026)
-- Leere Eingabezeile, Taste x²: Anzeige zeigt nur „^2“ (dargestellt als Hochzahl), erwartet „Ans²“. Wie bei + − × ÷ muss am Zeilenanfang „Ans“ vorangestellt werden. Auch für x^, x⁻¹, ! und % prüfen. Beim nächsten Eingriff in die Rechenlogik beheben und Test ergänzen.
+## HB-Golden: Pixelvergleich mit Handbuch-Bildern
+- `app/test/hb.test.ts`: je Fall Bildschlüssel, Tastenfolge, erlaubte Abweichung. Stand 11.12.: 22 Fälle, 19 davon mit 0 Pixeln Abweichung.
+- Werkzeuge: `tools/hbview.py` (App, Handbuch, Unterschied nebeneinander), `tools/hbfont.py` (Zeichenformen aus den Bildern mit den Schrifttabellen vergleichen und übernehmen).
+- Offen: 15-062 (254 Pixel) und 18-080 (290 Pixel): kleine Schrift (z. B. 4, Punkt, Plus), Bruchmaße, Lage der Hochzahl. 44-207 (2 Pixel): Klammer im Menüeintrag `randint(`.
+
+### Behoben 11.12.2026: Operator auf leerer Zeile
+- x², x^, !, +, −, ×, ÷, % und die Kehrwert-Vorlage setzen `ans` davor, auch wenn der Verlauf leer ist (ans = 0). Test in `tasten.test.ts`.

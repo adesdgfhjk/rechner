@@ -18,7 +18,7 @@ Dieser Ordner ist die **einzige verbindliche Quelle** für das Verhalten und Aus
 ## Referenzen in Rangfolge
 
 1. **Physisches Gerät und Fotos von Philipp** (iCloud `Taschenrechner/Referenzfotos/`, Projekt-Dateien IMG_4837–4860, IMG_4985–4997). Bei Widerspruch gilt immer das Gerät.
-2. **Handbuch** (Projekt-Datei `23af814f…pdf`, Software 1.0). Seitenangaben in dieser Spezifikation als „HB S. n“.
+2. **Handbuch** (Projekt-Datei `23af814f…pdf`, Software 1.0). Seitenangaben in dieser Spezifikation als „HB S. n“. Das Handbuch enthält 340 **pixelgenaue Bildschirmfotos** (192 × 72 Punkte, aus dem PDF entnommen nach `app/test/ref/hb.json`, Schlüssel „Seite-Bildnummer“). Für Fragen von 1 Pixel (Zeichenformen, Abstände) gelten diese Bilder, weil die Vermessung der Gerätefotos diese Genauigkeit nicht hat. Die Gerätefotos bestätigen das: nach Übernahme der Handbuch-Formen sank die Abweichung zu IMG_5059, 5061, 5062 auf je 1 Pixel.
 3. Alles andere (alte Aufgabenstellung, alte App, Vorlagenfoto) ist **nicht verbindlich**.
 
 Ein Verhalten, das weder durch Foto noch Handbuch belegt ist, wird als **[offen]** markiert und am Gerät geprüft, bevor es programmiert wird.
@@ -39,6 +39,7 @@ Ein Verhalten, das weder durch Foto noch Handbuch belegt ist, wird als **[offen]
 | 11.12.2026 | Startbildschirm nur nach Reset; beim Öffnen letzter Zustand | Philipp |
 | 11.12.2026 | Fotos IMG_5055–5057: Bruchgrenze Nenner ≤ 1000 (1/1000 Bruch, 1/9999 dezimal), √2÷2 = √2/2 | Claude |
 | 11.12.2026 | Phase 3 begonnen: erster Testlink /rechner/v2/ | Claude |
+| 11.12.2026 | Tastatur abgenommen („sieht super aus“); Handbuch-Bilder als pixelgenaue Referenz eingeführt | Philipp / Claude |
 | 11.12.2026 | Rückmeldung 4: zweites clear im leeren Feld entfernt alle Exponenten bis auf die Basis | Philipp |
 | 11.12.2026 | Rückmeldung 3: clear-Regel genau beschrieben, Mode-Cursor blinkt voll schwarz ↔ normal | Philipp |
 | 11.12.2026 | Rückmeldung 2 + IMG_5058, IMG_0477–0486: Bruchgrenze 1000 belegt, clear pro Feld, MathPrint-Cursor mit Pfeil, Integral mit Klammern | Philipp / Claude |

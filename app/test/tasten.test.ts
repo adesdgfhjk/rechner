@@ -42,6 +42,30 @@ const cases: [string, string, string][] = [
 describe('Tastenfolgen', () => {
   for (const [id, seq, want] of cases.filter(c => c[2])) test(`${id}: ${seq}`, () => expect(last(calc(seq))).toBe(want));
 
+  test('Operator auf leerer Zeile setzt ans davor, auch ohne Verlauf', () => {
+    for (const k of ['sq', 'add', 'mul', 'pow', 'fact'] as Key[]) expect(calc(k).ed.line[0]).toEqual({ t: 'c', s: 'ans' });
+    expect(last(calc('sq enter'))).toBe('0');
+    expect(last(calc('5 enter clear clear sq enter'))).toBe('25');
+  });
+  test('recall fügt den Wert ein, unabhängig von der Notation', () => {
+    expect(last(calc('15 sto xvar enter 2nd sto enter sq enter'))).toBe('225');
+    const c = calc('350 mul 560 sto xvar enter mode down right right enter clear 150 mul 2nd sto enter');
+    expect(c.ed.line.map(n => (n as { s: string }).s).join('')).toBe('150∗196000');
+  });
+  test('rand mit Startwert wie im Handbuch S. 44', () => {
+    const c = calc('5 sto 2nd fact 1 enter 2nd fact 1 enter');
+    expect(last(c)).toBe('0.000093165');
+    keys(c, '2nd fact 2 3 2nd dot 5 rpar enter');
+    expect(last(c)).toBe('5');
+  });
+  test('Umwandlungstaste legt eine Zeile „Ergebnis↔“ an', () => {
+    const c = calc('2nd sq 8 right enter toggle');
+    expect(c.history.length).toBe(2);
+    expect(last(c)).toBe('2.828427125');
+    c.press('toggle');
+    expect(c.history.length).toBe(2);
+    expect(last(c)).toBe('2√2');
+  });
   test('Überschreiben ist Standard, 2nd delete fügt ein', () => {
     const c = calc('1 2 3 left left 9 enter');
     expect(last(c)).toBe('193');

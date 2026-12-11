@@ -186,7 +186,7 @@ const FN_MAP: Record<string, string> = {
   'sin(': 'sin', 'cos(': 'cos', 'tan(': 'tan', 'sin⁻¹(': 'asin', 'cos⁻¹(': 'acos', 'tan⁻¹(': 'atan',
   'sinh(': 'sinh', 'cosh(': 'cosh', 'tanh(': 'tanh', 'sinh⁻¹(': 'asinh', 'cosh⁻¹(': 'acosh', 'tanh⁻¹(': 'atanh',
   'ln(': 'ln', 'log(': 'log', 'abs(': 'abs', 'round(': 'round', 'iPart(': 'iPart', 'fPart(': 'fPart', 'int(': 'int',
-  'min(': 'min', 'max(': 'max', 'mod(': 'mod', 'lcm(': 'lcm', 'gcd(': 'gcd',
+  'randint(': 'randint', 'min(': 'min', 'max(': 'max', 'mod(': 'mod', 'lcm(': 'lcm', 'gcd(': 'gcd',
   'P▶Rx(': 'PRx', 'P▶Ry(': 'PRy', 'R▶Pr(': 'RPr', 'R▶Pθ(': 'RPt',
 };
 const POST: Record<string, Tok> = {
@@ -255,7 +255,7 @@ export function toTokens(l: Line): Tok[] {
       case 'ans': out.push({ k: 'ans' }); break;
       case 'nPr': case 'nCr': out.push({ k: 'inf', name: s }); break;
       default:
-        if (/^[a-dtxyz]$/.test(s)) out.push({ k: 'var', name: s });
+        if (/^[a-dtxyz]$/.test(s) || s === 'rand') out.push({ k: 'var', name: s });
         else out.push({ k: 'op', v: '+' }); // unbekannt → Syntaxfehler über Parser provozieren
     }
   }

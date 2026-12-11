@@ -34,7 +34,7 @@ Quelle: Handbuch (HB), ergänzt um Fotos. Jede Anwendung hat einen eigenen Absch
 | `2nd □/□` fügt die Kehrwert-Vorlage 1/□ ein; auf leerer Zeile mit `ans` im Nenner. | IMG_5022 |
 | `2nd 7` fügt die Vorlage für die gemischte Zahl □ □/□ ein. | IMG_5023, HB S. 14 |
 | Taste ÷ erscheint als `/`; rein rationale Quotienten werden dezimal, π-/Wurzelformen bleiben exakt (03, 3.1). Die Bruchvorlage liefert Brüche. | IMG_5029, IMG_5046–5054 |
-| `◀▶≈` schaltet das letzte Ergebnis zwischen exakt und dezimal (Bruch, Wurzel, π). `2nd ◀▶≈` = f◀▶d. | HB S. 7, 14 |
+| `◀▶≈` legt eine neue Zeile „Ergebnis↔“ mit der umgewandelten Darstellung an (exakt ↔ dezimal: Bruch, Wurzel, π). Weiteres Drücken schaltet diese Zeile um **[offen: am Gerät prüfen, ob jeder Druck eine neue Zeile anlegt]**. `2nd ◀▶≈` = f◀▶d. | HB S. 7, 14, Bilder 07-028, 19-086 |
 
 ## 2.3 Modi (HB S. 3–4)
 
@@ -61,12 +61,12 @@ Bedienung: Pfeile wählen, `enter` übernimmt, `clear` oder `2nd mode` (quit) zu
 | Taste | Reiter: Einträge | HB |
 |---|---|---|
 | `math` | MATH: 1:▶n/d◀▶Un/d 2:lcm( 3:gcd( 4:▶Pfactor 5:sum( 6:prod( 7:nDeriv( 8:fnInt( · NUM: 1:abs( 2:round( 3:iPart( 4:fPart( 5:int( 6:min( 7:max( 8:mod( · DMS: 1:° 2:′ 3:″ 4:r 5:g 6:▶DMS · R▶P: 1:P▶Rx( 2:P▶Ry( 3:R▶Pr( 4:R▶Pθ( | S. 6, 19–24 |
-| `2nd sto→` (recall) | RECALL VAR: 1:x = … 8:d = (Wert) | S. 5 |
+| `2nd sto→` (recall) | RECALL VAR: 1:x=Wert … 8:d=Wert, Wert in der eingestellten Notation, x kursiv. Auswahl fügt den **Wert** in voller Länge ein (ENG: Anzeige 196ᴇ3, eingefügt 196000) | S. 5, Bilder 12-045, 12-053, 13-054 |
 | `2nd x` (clear var) | 1:Yes 2:No | S. 10–11 |
 | `2nd 0` (reset) | RESET: 1:No 2:Yes | S. 10, Foto |
 | `data` (im Editor) | CLR: 1:Clear L1 2:Clear L2 3:Clear L3 4:Clear ALL · FORMULA: 1:Add/Edit Frmla 2:Clear L1 Frmla 3:Clear L2 Frmla 4:Clear L3 Frmla 5:Clear ALL · OPS: 1:Sort Sm-Lg… 2:Sort Lg-Sm… 3:Sequence… 4:Sum List… | S. 48 |
 | `2nd data` | STAT-REG: 1:StatVars 2:1-VAR STATS 3:2-VAR STATS 4:LinReg ax+b 5:PropReg ax 6:RecipReg a/x+b 7:QuadraticReg 8:CubicReg 9:LnReg a+blnx A:PwrReg ax^b B:ExpReg ab^x C:expReg ae^(bx) · DISTR: 1:Normalpdf 2:Normalcdf 3:invNormal 4:Binomialpdf 5:Binomialcdf 6:Poissonpdf 7:Poissoncdf | S. 32–35 |
-| `2nd !` (random) | 1:rand 2:randint( | S. 44 |
+| `2nd !` (random) | RANDOM: 1:rand 2:randint(. `n→rand` setzt den Startwert. Generator: kombinierter Kongruenzgenerator, Startwert n → s1 = n, s2 = 0; damit 5→rand, rand = 0.000093165, randint(3,5) = 5 wie im Handbuch **[offen: Folge ohne Startwert am Gerät nicht geprüft]** | S. 44, Bilder 44-207, 44-210 |
 | `table` | 1:Add/Edit Func 2:f( 3:g( | S. 51 |
 | `2nd math` (matrix) | NAMES: 1:[A] 2:[B] 3:[C] 4:[Ans] 5:[I2] 6:[I3] · MATH: 1:Determinant 2:T Transpose 3:Inverse 4:ref 5:rref · EDIT: 1:[A] 2:[B] 3:[C] | S. 54–55 |
 | `2nd EE` (vector) | NAMES: 1:[u] 2:[v] 3:[w] 4:[Ans] · MATH: 1:DotProduct 2:CrossProduct 3:norm · EDIT: 1:[u] 2:[v] 3:[w] | S. 57 |

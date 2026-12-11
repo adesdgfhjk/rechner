@@ -11,8 +11,8 @@ import {
 import { formatReal, formatExact, formatMixed, formatDMS, NumMode, DEFAULT_MODE } from '../num/format';
 
 export type Angle = 'deg' | 'rad' | 'grad';
-export type Env = { angle: Angle; vars: Record<string, Real>; ans: Real };
-export const newEnv = (): Env => ({ angle: 'deg', vars: Object.fromEntries('xyztabcd'.split('').map(v => [v, ZERO])), ans: ZERO });
+export type Env = { angle: Angle; vars: Record<string, Real>; ans: Real; rng: { s1: bigint; s2: bigint } };
+export const newEnv = (): Env => ({ angle: 'deg', vars: Object.fromEntries('xyztabcd'.split('').map(v => [v, ZERO])), ans: ZERO, rng: { s1: 12345n, s2: 67890n } });
 
 // ---------- Winkel ----------
 /** Winkel im aktuellen Modus als Bruchteil einer Umdrehung, falls exakt. */
@@ -99,6 +99,22 @@ function d(x: Real) { return toDec(x, T.WP); }
 function fact(n: bigint): bigint { let r = 1n; for (let k = 2n; k <= n; k++) r *= k; return r; }
 function bigGcd(a: bigint, b: bigint) { a = a < 0n ? -a : a; b = b < 0n ? -b : b; while (b) [a, b] = [b, a % b]; return a; }
 
+// ---------- Zufallszahlen (HB S. 44) ----------
+// Kombinierter Kongruenzgenerator nach L'Ecuyer. Startwert n→rand setzt s1 = n, s2 = 0; damit ergibt
+// 5→rand, rand = 0.000093165 und danach randint(3,5) = 5 wie im Handbuchbild S. 44.
+const M1 = 2147483563n, M2 = 2147483399n;
+export function rand(env: Env): Real {
+  const g = env.rng;
+  g.s1 = (g.s1 * 40014n) % M1; g.s2 = (g.s2 * 40692n) % M2;
+  let d = g.s1 - g.s2; if (d <= 0n) d += M1;
+  return R.dec(Dec.fromFrac(d, M1, 13));
+}
+export function seed(env: Env, v: Real) {
+  const n = asInt(v);
+  if (n === null || n < 0n) throw new CalcError('DOMAIN');
+  env.rng = n === 0n ? { s1: 12345n, s2: 67890n } : { s1: n % M1, s2: 0n };
+}
+
 export function evalNode(n: Node, env: Env): Real {
   const ev = (x: Node) => evalNode(x, env);
   switch (n.k) {
@@ -115,7 +131,7 @@ export function evalNode(n: Node, env: Env): Real {
       if (n.name === 'pi') return R.pi(q(1));
       if (n.name === 'e') return R.dec(E13);
       throw new CalcError('DATA_TYPE'); // komplexe Zahlen folgen in Phase 5
-    case 'var': return env.vars[n.name] ?? ZERO;
+    case 'var': return n.name === 'rand' ? rand(env) : env.vars[n.name] ?? ZERO;
     case 'ans': return env.ans;
     case 'neg': return neg(ev(n.a));
     case 'bin': {
@@ -296,6 +312,14 @@ function fn(name: string, a: Real[], env: Env, base?: Real): Real {
       if (name === 'fPart') return R.dec(Dec.sub(v, v.trunc(), T.WP));
       return R.dec(v.floor());
     }
+    case 'randint': {
+      arity(2);
+      const lo = asInt(a[0]), hi = asInt(a[1]);
+      if (lo === null || hi === null || lo > hi) throw new CalcError('DOMAIN');
+      const g = env.rng; rand(env);
+      let d = g.s1 - g.s2; if (d <= 0n) d += M1;
+      return R.int(lo + (d * (hi - lo + 1n)) / M1);
+    }
     case 'min': arity(2); return cmp(a[0], a[1]) <= 0 ? a[0] : a[1];
     case 'max': arity(2); return cmp(a[0], a[1]) >= 0 ? a[0] : a[1];
     case 'mod': {
@@ -399,7 +423,7 @@ export function run(p: Parsed, env: Env, mode: NumMode = DEFAULT_MODE): Result {
       text = formatReal(value, mode);
     }
   }
-  if (p.sto) env.vars[p.sto] = value;
+  if (p.sto === 'rand') seed(env, value); else if (p.sto) env.vars[p.sto] = value;
   env.ans = value;
   return { value, text };
 }

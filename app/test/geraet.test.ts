@@ -1,27 +1,27 @@
 // Golden-Test gegen die Geräte-Fotos IMG_5059–5075: aus dem Foto vermessene 192×64-Raster (tools/extract.py)
-// Grenze = Pixelabweichung bei der Vermessung + 15 als Schutz gegen Rückschritte
+// Grenze = Pixelabweichung bei der Vermessung + 15 als Schutz gegen Rückschritte (neu vermessen 11.12. nach Abgleich mit den Handbuch-Bildern)
 import { readFileSync } from 'fs';
 import { Calc, Key } from '../src/machine/calc';
 import { render } from '../src/machine/screen';
 function keys(c: Calc, seq: string) { for (const t of seq.trim().split(/\s+/).filter(Boolean)) { if (/^\d+$/.test(t) && t.length > 1) for (const d of t) c.press(d as Key); else c.press(t as Key); } }
 const F: [string, string, number][] = [
-  ['5059', '1234567890 enter', 55],
+  ['5059', '1234567890 enter', 16],
   ['5060', '2nd 1 2nd 2 2nd 3 2nd 4 2nd 5 2nd 6', 155],
   ['5061', 'frac 3 down 4', 16],
-  ['5062', '2nd sq 25 right enter', 19],
-  ['5063', 'math 5', 132],
-  ['5064', '2nd exp', 75],
-  ['5065', 'sin 30 enter', 146],
-  ['5066', 'math', 260],
-  ['5067', 'math down down down down down', 140],
-  ['5068', 'math down down down down down down down', 85],
-  ['5069', 'math right', 74],
-  ['5070', 'math right down down down down down', 61],
-  ['5071', 'math right down down down down down down down', 85],
+  ['5062', '2nd sq 25 right enter', 16],
+  ['5063', 'math 5', 133],
+  ['5064', '2nd exp', 51],
+  ['5065', 'sin 30 enter', 143],
+  ['5066', 'math', 261],
+  ['5067', 'math down down down down down', 142],
+  ['5068', 'math down down down down down down down', 91],
+  ['5069', 'math right', 78],
+  ['5070', 'math right down down down down down', 65],
+  ['5071', 'math right down down down down down down down', 90],
   ['5072', 'math right right', 78],
   ['5073', 'math right right down down down down down', 65],
-  ['5074', 'math left', 79],
-  ['5075', 'math left down down down', 171],
+  ['5074', 'math left', 83],
+  ['5075', 'math left down down down', 173],
 ];
 describe('Pixelvergleich mit Geräte-Fotos', () => {
   for (const [n, seq, max] of F) {

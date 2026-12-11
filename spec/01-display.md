@@ -110,3 +110,11 @@ MEMORY CLEARED
 - Anzeige nutzt die volle verfügbare Breite (krummer Maßstab erlaubt, Pixelkanten auf ganzen Gerätepixeln; Spalt zwischen LCD-Pixeln erst ab Maßstab 6).
 - Displayrahmen: Das LCD liegt unter dem Glas (nicht laminiert). Nachgebildet als weicher Schattenabsatz innen am Rand des Displays (oben am stärksten), Glasfläche mit leichtem Verlauf und weichem Schatten; kleine Eckenrundung.
 - Displayrahmen (endgültig, Entwurf C): kein schwarzer Rahmen. Das Display liegt mit runden Ecken direkt im Gehäuse und hat nur einen schwachen, weichen Schatten nach innen (oben etwas stärker), keinen Schatten nach außen.
+
+## 1.9 Abgleich mit den Handbuch-Bildern (11.12.2026)
+- Ergebnis rechtsbündig: letzte Pixelspalte in Spalte 190 (1 Spalte Rand). Endet das Ergebnis mit einer Wurzel, endet der Überstrich in Spalte 188 (HB 07-027, 07-029).
+- Ergebnis steht an der **Unterkante** der Zeile, nicht auf der Grundlinie der Eingabe (HB 09-036, 15-062).
+- Gleiche Zeile nur bei mindestens zwei Zeichen Abstand: 4 + 11 Zeichen (`rand`) steht in der nächsten Zeile (HB 44-209); ersetzt die Regel „ein Zeichen“ aus 1.5.
+- Wurzel groß: Haken beginnt 1 Spalte links vom bisherigen Maß und 6 Zeilen über der Grundlinie; Breite = 9 + Inhalt + 3 (HB 07-028, 09-036).
+- Zeichenformen übernommen: 0, !, Komma, Punkt, %, (, Y, d, y, z, π, Negationszeichen (1 Zeile höher), →, kursives x.
+- `nCr`, `nPr` mit je einem Leerzeichen davor und danach (HB 44-205).

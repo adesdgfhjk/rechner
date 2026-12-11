@@ -5,7 +5,7 @@ import { run, newEnv, Env, Angle } from '../eval/evaluate';
 import { CalcError, ErrCode } from '../num/errors';
 import { NumMode } from '../num/format';
 import { Real, toDec, R, isExact } from '../num/real';
-import { formatReal } from '../num/format';
+import { formatReal, DEFAULT_MODE as FLOAT } from '../num/format';
 
 export type Key =
   | '2nd' | 'mode' | 'del' | 'up' | 'down' | 'left' | 'right'
@@ -20,7 +20,7 @@ export type Mode = {
 };
 export const DEFAULT_MODE: Mode = { angle: 'deg', notation: 'normal', fix: null, complex: 'real', base: 'dec', print: 'mathprint' };
 
-export type Entry = { input: Line; value: Real; text: string; approx?: boolean };
+export type Entry = { input: Line; value: Real; text: string; approx?: boolean; toggled?: boolean };
 export type Menu = { id: string; tabs: string[]; items: string[][]; tab: number; sel: number; top: number };
 export type Screen = 'home' | 'mode' | 'menu' | 'error' | 'splash';
 
@@ -49,6 +49,8 @@ const MENUS: Record<string, { tabs: string[]; items: string[][] }> = {
   },
   reset: { tabs: ['RESET'], items: [['No', 'Yes']] },
   clearvar: { tabs: ['CLEAR VAR'], items: [['Yes', 'No']] },
+  random: { tabs: ['RANDOM'], items: [['rand', 'randint(']] },
+  recall: { tabs: ['RECALL VAR'], items: [[]] }, // Einträge mit den aktuellen Werten, siehe openMenu
 };
 
 export const MODE_ROWS = [
@@ -124,8 +126,8 @@ export class Calc {
 
   // ---------- Hauptbildschirm ----------
   private startEntry() {
-    // Operator am Zeilenanfang setzt ans davor (HB S. 7)
-    if (this.ed.isEmpty() && this.history.length) this.ed.type('ans');
+    // Operator am Zeilenanfang setzt ans davor (HB S. 7) – auch ohne Verlauf, ans ist dann 0 (Philipp 11.12.)
+    if (this.ed.isEmpty()) this.ed.type('ans');
   }
   private typeChar(s: string) { this.leaveHist(); this.ed.type(s); }
   private leaveHist() {
@@ -210,7 +212,7 @@ export class Calc {
       case 'frac': {
         // Kehrwert-Vorlage 1/□, auf leerer Zeile mit ans im Nenner (IMG_5022)
         this.leaveHist();
-        const useAns = e.isEmpty() && this.history.length > 0;
+        const useAns = e.isEmpty();
         e.insert2D('frac', { fill: [[ch('1')], useAns ? [ch('ans')] : []], focus: useAns ? -1 : 1 });
         return;
       }
@@ -225,6 +227,8 @@ export class Calc {
       case '1': case '2': case '3': case '4': case '5': case '6':
         return this.typeChar('ABCDEF'[Number(k) - 1]); // Hex-Ziffern (Beschriftung über 1–6)
       case 'xvar': return this.openMenu('clearvar');
+      case 'sto': return this.openMenu('recall');
+      case 'fact': return this.openMenu('random');
       default: return;
     }
   }
@@ -249,7 +253,12 @@ export class Calc {
   private toggleLast() {
     if (!this.ed.isEmpty() || !this.history.length) return;
     const h = this.history[this.history.length - 1];
-    if (isExact(h.value) && !/^-?\d+$/.test(h.text)) h.approx = !h.approx;
+    if (!isExact(h.value) || /^-?\d+$/.test(h.text)) return;
+    // Erster Druck: neue Zeile „Ergebnis↔“ mit der umgewandelten Darstellung (HB-Bilder 07-028, 19-086).
+    // Weiterer Druck schaltet diese Zeile um. [offen: am Gerät prüfen, ob jeder Druck eine neue Zeile anlegt]
+    if (h.toggled) { h.approx = !h.approx; return; }
+    this.history.push({ input: [...textToLine(h.text), ch('↔')], value: h.value, text: h.text, approx: true, toggled: true });
+    if (this.history.length > 30) this.history.shift();
   }
 
   private enter() {
@@ -312,7 +321,10 @@ export class Calc {
   // ---------- Menüs ----------
   private openMenu(id: string) {
     const d = MENUS[id];
-    this.menu = { id, tabs: d.tabs, items: d.items, tab: 0, sel: 0, top: 0 };
+    let items = d.items;
+    // recall: x=Wert … d=Wert in der eingestellten Notation (HB-Bilder S. 12, IMG 016-045/053)
+    if (id === 'recall') items = ['xyztabcd'.split('').map(v => `${v}=${formatReal(this.env.vars[v], this.numMode())}`)];
+    this.menu = { id, tabs: d.tabs, items, tab: 0, sel: 0, top: 0 };
     this.screen = 'menu';
   }
   private menuKey(k: Key, second: boolean) {
@@ -340,6 +352,13 @@ export class Calc {
       case 'reset':
         if (item === 'Yes') this.reset();
         return;
+      case 'random': e.type(item); return;
+      case 'recall': {
+        // Der Wert (nicht der Name) wird eingefügt, in voller Länge unabhängig von SCI/ENG (HB-Bild 017-054: 150∗196000)
+        const v = this.env.vars['xyztabcd'[m.sel]];
+        for (const n of textToLine(formatReal(v, FLOAT))) { e.curLine.splice(e.cur.pos, 0, n); e.cur.pos++; }
+        return;
+      }
       case 'clearvar':
         if (item === 'Yes') for (const v of Object.keys(this.env.vars)) this.env.vars[v] = R.int(0);
         return;

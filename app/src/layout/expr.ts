@@ -20,17 +20,18 @@ export function sqrtBox(a: Box, ctx: Ctx, index?: Box): Box {
   const inner = Math.max(a.asc, big ? 14 : 10);
   const asc = inner + gap + bar;
   return {
-    w: ix + L + a.w, asc: index ? Math.max(asc, index.asc + (big ? 6 : 4)) : asc, desc: Math.max(a.desc, 1),
+    w: ix + L + a.w + (big ? 3 : 0), asc: index ? Math.max(asc, index.asc + (big ? 6 : 4)) : asc, desc: Math.max(a.desc, 1),
     draw: (fb, x, b) => {
-      const X = x + ix, top = b - asc;
+      const X = x + ix + (big ? 1 : 0), top = b - asc; // groß: 1 px Rand links (HB-Bild 09-036)
       fb.fill(X + vx, top, L - vx + a.w, bar);            // Überstrich
       fb.fill(X + vx, top, vw, b - top + 1);              // senkrechter Strich bis unter die Grundlinie
-      if (big) {                                          // Haken (IMG_5062)
-        fb.set(X, b - 5);
-        fb.fill(X, b - 4, 2, 1);
-        fb.fill(X, b - 3, 5, 1);
-        fb.fill(X + 1, b - 2, 4, 1);
-        fb.fill(X + 2, b - 1, 3, 1);
+      if (big) {                                          // Haken (IMG_5062, pixelgenau nach HB-Bild 09-036)
+        fb.set(X - 1, b - 6);
+        fb.fill(X - 1, b - 5, 2, 1);
+        fb.fill(X - 1, b - 4, 3, 1);
+        fb.fill(X, b - 3, 3, 1);
+        fb.fill(X + 1, b - 2, 2, 1);
+        fb.set(X + 2, b - 1);
       } else {
         fb.set(X, b - 3); fb.fill(X, b - 2, 2, 1); fb.fill(X + 1, b - 1, 2, 1);
       }
@@ -51,7 +52,7 @@ function stack(top: Box, bottom: Box, gap: number): { w: number; draw: (fb: FB, 
 }
 
 // Darstellung der Zeichen-Knoten
-const SHOW: Record<string, string> = { '*': '∗', '∗': '∗', '-': '−', '~': '⁻', '/': '/', 'E': 'ᴇ', '→': '→' };
+const SHOW: Record<string, string> = { '*': '∗', '∗': '∗', '-': '−', '~': '⁻', '/': '/', 'E': 'ᴇ', '→': '→', 'nCr': ' nCr ', 'nPr': ' nPr ' }; // nCr/nPr mit Leerzeichen (HB-Bild 44-205)
 const SHOW_SMALL: Record<string, string> = { '~': '-', '-': '−' };
 const INVFN = /^(sin|cos|tan|sinh|cosh|tanh)⁻¹\($/;
 
@@ -234,7 +235,9 @@ export function resultBox(s: string): Box {
     const fr = frac(numPart(num, 'small'), numPart(den, 'small'), 'big');
     return neg ? row([text('⁻', 'big'), fr]) : fr;
   }
-  return numPart(s, 'big');
+  // Endet das Ergebnis mit einer Wurzel, bleibt rechts 2 px mehr frei: Überstrich endet in Spalte 188 (HB-Bild 07-027)
+  const nb = numPart(s, 'big');
+  return /√\d+$/.test(s) ? { ...nb, w: nb.w + 2 } : nb;
 }
 
 export { MID, FONT };

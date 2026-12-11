@@ -7,7 +7,7 @@ import { Box } from './box';
 function mark(fb: FB, x: number, top: number, w: number, h: number) { fb.invert(x - 1, top, w, h); }
 
 /** Normales Menü: 16 px pro Zeile, große Schrift, Überschrift(en) oben */
-export function drawMenu(fb: FB, tabs: string[], tab: number, items: string[], sel: number, topIdx = 0) {
+export function drawMenu(fb: FB, tabs: string[], tab: number, items: (string | Box)[], sel: number, topIdx = 0) {
   let x = 1;
   tabs.forEach((t, j) => {
     const w = textWidth(BIG, t);
@@ -22,7 +22,8 @@ export function drawMenu(fb: FB, tabs: string[], tab: number, items: string[], s
     const lab = `${j + 1}${more ? '↓' : less ? '↑' : ':'}`;
     const lw = drawText(fb, BIG, lab, 1, top + 1);
     if (j === sel) mark(fb, 1, top, lw, 16);
-    drawText(fb, BIG, items[j], 1 + lw, top + 1);
+    const it = items[j];
+    if (typeof it === 'string') drawText(fb, BIG, it, 1 + lw, top + 1); else it.draw(fb, 1 + lw, top + 15);
   }
 }
 
