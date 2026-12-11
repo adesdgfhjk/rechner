@@ -63,7 +63,13 @@ if __name__=='__main__':
         if edge: m[np.isin(lab,list(edge))]=0
         k['path']=trace(m.astype(np.uint8), x0+OX, y0+OY)
         mg=8 if k['kind'] in('digit','second') else (6 if k['kind']=='op' else 2)
-        cv2.rectangle(occupied,(int(k['x']-OX-mg),int(k['y']-OY-mg)),(int(k['x']-OX+k['w']+mg),int(k['y']-OY+k['h']+mg)),1,-1)
+        if k['kind']=='fn':
+            # schwarze Tasten: nur die Deckfläche (204×148, 5 px über der Schachtmitte) sperren, damit Unterlängen
+            # der Beschriftung darüber (g von stat-reg/distr) nicht abgeschnitten werden
+            fx,fy=k['x']+k['w']/2-102, k['y']+k['h']/2-74-(5 if True else 0)
+            cv2.rectangle(occupied,(int(fx-OX-4),int(fy-OY+6)),(int(fx-OX+208),int(fy-OY+148+10)),1,-1)
+        else:
+            cv2.rectangle(occupied,(int(k['x']-OX-mg),int(k['y']-OY-mg)),(int(k['x']-OX+k['w']+mg),int(k['y']-OY+k['h']+mg)),1,-1)
         out['keys'].append(k)
     # blaue Zweitbeschriftungen: alles Helle außerhalb der Tasten
     Y0,Y1,X0,X1=1500-OY,3420-OY,850-OX,2200-OX

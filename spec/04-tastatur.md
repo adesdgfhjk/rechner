@@ -111,3 +111,5 @@ Die Werte werden in Phase 5 mit entzerrtem Foto auf ±1 % genau vermessen.
 - Blaue Beschriftungen direkt unter einer Taste (z. B. die 1 von 1/□, %): Im 12-px-Streifen unter der Tastenunterkante zählt nur, was Bildpunkt für Bildpunkt deutlich blau ist – so wird die farblose Glanzkante der Taste abgetrennt, ohne die Spitze der Beschriftung flach abzuschneiden.
 - Tastengrößen korrigiert: gezeichnet wird die gemessene Deckfläche + 2 (Funktion 204×148, Ziffer 203×172, Operator 201×149, 2nd 206×154). Vorher war der dunkle Schacht samt Schatten als Tastengröße angesetzt (schwarze Tasten 214×162) – dadurch ragten Unterlängen wie das g von stat-reg/distr in die Taste.
 - i-Punkte von insert und quit: Vorlage ist der saubere i-Punkt von „distr“, gesetzt über dem Stamm im gleichen Abstand zur x-Höhe.
+- Maske aus IMG_4995: Bei schwarzen Tasten wird nur noch die Deckfläche (plus 10 px Glanzstreifen darunter) gesperrt; dadurch bleibt die Unterlänge des g von stat-reg/distr vollständig.
+- Kursive blaue Beschriftungen: Haarstriche (Kreuzung des x) werden aus dem Kern der Nahaufnahme ergänzt, damit das x eine durchgehende Kontur hat. Das blaue % kommt ebenfalls aus IMG_4995.

@@ -318,11 +318,11 @@ if __name__=='__main__':
             px,py=int((1285-gx0)*K)+dx,int((1722-gy0)*K)+dy; sl=(slice(py-16,py+16),slice(px-16,px+16))
             print('DOTDBG glo',glo,'ghi',ghi,'gg max',gg[sl].max(),'m',m[sl].sum(),'near',near[sl].sum(),'weak',weak[sl].sum())
             cv2.imwrite('/tmp/hi/dbg/dot.png',cv2.hconcat([np.clip(gg,0,255).astype(np.uint8),m*255,near*255]))
-        m0=m.copy(); m&=near
+        m0=m.copy(); m&=near; dx0_,dy0_=dx,dy
         nq,lq,sq_,_=cv2.connectedComponentsWithStats(m)
         for j_ in range(1,nq):
             if sq_[j_,cv2.CC_STAT_AREA]<9*K*K: m[lq==j_]=0            # Reste von Glanzkanten
-        if gy1<2035:
+        if gy1<2035 or (abs((gx0+gx1)/2-2062)<45 and abs((gy0+gy1)/2-2215)<35):     # außerdem %: Glanzkante der clear-Taste klebt in der Nahaufnahme am Zeichen
             # oberste zwei Beschriftungsreihen liegen in IMG_5078 im Lichtreflex (i-Punkte und Ränder gehen verloren):
             # hier die saubere, etwas weichere Maske aus IMG_4995 verwenden
             r8=ref.astype(np.uint8)
@@ -331,6 +331,10 @@ if __name__=='__main__':
             # Kästchen beiseitelegen, beim Rest unterbrochene Haarstriche (kursives d, x) schließen
             nb,lb=cv2.connectedComponents(r8); isbox=np.unique(lb[(bx_>0)&(r8>0)]); rest=r8.copy(); rest[np.isin(lb,isbox[isbox>0])]=0
             ital=(gx0+gx1)/2<1090            # d/dx und ∫…dx: kursive Zeichen mit Haarstrichen
+            if ital:
+                # Haarstriche (Kreuzung des x) fehlen im Gesamtfoto: Kern der Nahaufnahme ergänzt sie
+                hc=cv2.erode(m0&near,np.ones((int(1.0*K)|1,)*2,np.uint8)); hc=np.roll(np.roll(hc,-dy0_,0),-dx0_,1)
+                hc[bx_>0]=0; hc&=cv2.dilate(rest,np.ones((int(7*K)|1,)*2,np.uint8)); rest=rest|hc
             rest=cv2.morphologyEx(rest,cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(int((3.4 if ital else 1.6)*K)|1,)*2))
             if ital:
                 nr,lr,sr,_=cv2.connectedComponentsWithStats(rest)
