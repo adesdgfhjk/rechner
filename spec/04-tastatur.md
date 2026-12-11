@@ -91,3 +91,9 @@ Die Werte werden in Phase 5 mit entzerrtem Foto auf ±1 % genau vermessen.
 - Schwarze Tasten: Die Tastenkante ist im Foto nicht verlässlich messbar, deshalb gelten Satzregeln (aus den Messungen gemittelt): waagerecht Rahmen mittig (sin/cos/tan: 11,6 px rechts der Mitte, weil ⁻¹ übersteht); senkrecht Grundlinie 25,2 px unter Tastenmitte (mode, delete, ln log, math, data, e□10□, EE, table, clear, x□, x², sto→, on), Unterkante 55,2 px unter Mitte (! nCr/nPr, sin, cos, tan), Rahmenmitte bei π (−1,8), Bruch (−1,5), ( und ) (beide −4,1), x yzt/abcd (−0,9).
 - Schwarze Tasten werden 5 px über der gemessenen Schachtmitte gezeichnet.
 - Je Beschriftung wird die Aufnahme genommen, in der sie am mittigsten liegt (schärfste Stelle); eine andere nur bei deutlich besserem Kontrast.
+
+## Nachtrag: Schwellen und Begradigung (Dez. 2026)
+- Schwelle Tastenbeschriftung: 66 % zwischen Tastenfläche und Weiß; blaue Beschriftung: 60 % zwischen örtlichem Untergrund (Ring um die Beschriftung) und Kern der Beschriftung – nicht mehr aus dem ganzen Ausschnitt, weil dunkle Tasten und Glanzkanten die Schwelle verschoben haben (Ursache der zu fetten/ausgefransten Bruch-, Integral- und Ableitungssymbole).
+- Kontur wird vor dem Vektorisieren geglättet (Gauß 2,2 px bei 4 px je Modellpixel).
+- Begradigung von Text nur, wenn zwei unabhängige Messungen (Profilschärfe und Grundlinie) auf 0,3° übereinstimmen; Symbole mit Waagerechter (−, ÷, Bruch, (−), +) nach Profil; sonst Winkel der Tastenfläche (helle Tasten) oder unverändert.
+- Bekannte Grenze: Die blauen Beschriftungen oben links (quit, insert, d/dx, ∫, matrix, random …) liegen in IMG_5078 im Glanzbereich und sind dort etwas unruhiger als der Rest.
