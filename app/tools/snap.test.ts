@@ -1,27 +1,28 @@
 import { Calc, Key } from '../src/machine/calc';
 import { render } from '../src/machine/screen';
+import { RECORD } from '../src/lcd/font';
 import { writeFileSync, mkdirSync } from 'fs';
 function keys(c: Calc, seq: string) { for (const t of seq.trim().split(/\s+/).filter(Boolean)) { if (/^\d+$/.test(t) && t.length > 1) for (const d of t) c.press(d as Key); else c.press(t as Key); } }
 const S: Record<string, string> = {
-  hist: 'frac 1 down 2 right add frac 1 down 3 right enter 2nd sq 8 enter',
-  e45: 'exp 45 right enter up up',
-  long: '1 add 1 add 1 add 1 add 1 add 1 add 1 add 1 add 1 add 1 enter 1 add 1 add 1 add 1 add 1 add 1 add 1 add 1 enter 1 add 1 add 1 add 1 add 1 add 1 add 1 enter',
-  edit: '7 sq add 2 pow 3',
-  frac: 'frac 8 down',
-  tmpl: 'lnlog lnlog lnlog',
-  deriv: '2nd lnlog',
-  integ: '5 exp 8 right 2nd exp 0 dot 0 0 0 1 right 2 dot 0 0 0 1 right 5 right',
-  pows: '1 pow 2 pow 3 pow 4 pow 5',
-  pclr: '1 pow 2 pow 3 pow 4 pow 5 clear clear',
-  mode: 'mode',
-  mode2: 'mode down down down down',
-  math: 'math',
-  err: '1 div 0 enter',
-  splash: '2nd 0 2',
-  sin15: 'sin 15 rpar enter',
-  root: '8 2nd pow 48394333583 enter',
+  r5059: '1234567890 enter',
+  r5060: '2nd 1 2nd 2 2nd 3 2nd 4 2nd 5 2nd 6',
+  r5061: 'frac 3 down 4',
+  r5062: '2nd sq 25 right enter',
+  r5063: 'math 5',
+  r5064: '2nd exp',
+  r5065: 'sin 30 enter',
+  r5066: 'math',
+  r5067: 'math down down down down down',
+  r5068: 'math down down down down down down down',
+  r5069: 'math right',
+  r5070: 'math right down down down down down',
+  r5071: 'math right down down down down down down down',
+  r5072: 'math right right',
+  r5073: 'math right right down down down down down',
+  r5074: 'math left',
+  r5075: 'math left down down down',
 };
 test('snap', () => {
   mkdirSync('/tmp/snap', { recursive: true });
-  for (const [n, seq] of Object.entries(S)) { const c = new Calc(); keys(c, seq); const { fb, status } = render(c, false); writeFileSync(`/tmp/snap/${n}.txt`, JSON.stringify(status) + '\n' + fb.ascii()); }
+  for (const [n, seq] of Object.entries(S)) { const c = new Calc(); keys(c, seq); RECORD.on = true; RECORD.items = []; const { fb, status } = render(c, false); RECORD.on = false; writeFileSync(`/tmp/snap/${n}.txt`, JSON.stringify(status) + '\n' + fb.ascii()); writeFileSync(`/tmp/snap/${n}.chars.json`, JSON.stringify(RECORD.items)); }
 });

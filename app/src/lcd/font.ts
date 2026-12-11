@@ -28,11 +28,15 @@ export function textWidth(f: Font, s: string) {
   return w;
 }
 
+/** Aufzeichnung gezeichneter Zeichen (nur für das Messwerkzeug) */
+export const RECORD: { on: boolean; items: { ch: string; font: string; x: number; top: number }[] } = { on: false, items: [] };
+
 /** Zeichnet Text; (x, top) = linke obere Ecke der Zeichenzelle. Liefert die Breite. */
 export function drawText(fb: FB, f: Font, s: string, x: number, top: number, v = 1) {
   let cx = x;
   for (const ch of s) {
     const g = glyph(f, ch);
+    if (RECORD.on && fb.w === 192) RECORD.items.push({ ch, font: f.name, x: cx, top });
     g.r.forEach((row, y) => {
       for (let i = 0; i < row.length; i++) if (row[i] === '#') fb.set(cx + i, top + g.t + y, v);
     });

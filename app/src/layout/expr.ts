@@ -8,28 +8,34 @@ export type CursorView = { cur: Cursor; blinkOff: boolean; insert: boolean; full
 const empty = (w = 0): Box => ({ w, asc: 0, desc: 0, draw: () => {} });
 const vline = (fb: FB, x: number, y0: number, y1: number) => { for (let y = y0; y <= y1; y++) fb.set(x, y); };
 
-/** Wurzel: Haken links, Überstrich 1 px über dem Inhalt (Fotos √8, √(10/10)) */
+/**
+ * Wurzel (IMG_5062, groß): Überstrich 2 px dick, 1 px Abstand über dem Inhalt, senkrechter Strich 2 px
+ * bis 1 px unter die Grundlinie, kleiner Haken unten links, Inhalt beginnt 9 px nach links außen.
+ * Klein: verkleinerte Form [offen: Foto].
+ */
 export function sqrtBox(a: Box, ctx: Ctx, index?: Box): Box {
-  const hook = ctx === 'big' ? 8 : 6;
-  const ix = index ? Math.max(0, index.w - hook + 3) : 0;
-  const asc = Math.max(a.asc, ctx === 'big' ? 12 : 8) + 2;
-  const desc = Math.max(a.desc, 0);
+  const big = ctx === 'big';
+  const L = big ? 9 : 6, bar = big ? 2 : 1, gap = 1, vx = big ? 3 : 2, vw = big ? 2 : 1;
+  const ix = index ? Math.max(0, index.w - (big ? 3 : 2)) : 0;
+  const inner = Math.max(a.asc, big ? 14 : 10);
+  const asc = inner + gap + bar;
   return {
-    w: ix + hook + a.w + 1, asc: index ? Math.max(asc, index.asc + 5) : asc, desc,
+    w: ix + L + a.w, asc: index ? Math.max(asc, index.asc + (big ? 6 : 4)) : asc, desc: Math.max(a.desc, 1),
     draw: (fb, x, b) => {
-      const X = x + ix, y0 = b - asc, y1 = b + desc - 1;
-      fb.fill(X + hook - 2, y0, a.w + 3, 1);
-      const h = y1 - y0;
-      for (let y = y0; y <= y1; y++) {
-        const xx = X + hook - 2 - Math.round(((hook - 5) * (y - y0)) / Math.max(1, h));
-        fb.set(xx, y); fb.set(xx - 1, y);
+      const X = x + ix, top = b - asc;
+      fb.fill(X + vx, top, L - vx + a.w, bar);            // Überstrich
+      fb.fill(X + vx, top, vw, b - top + 1);              // senkrechter Strich bis unter die Grundlinie
+      if (big) {                                          // Haken (IMG_5062)
+        fb.set(X, b - 5);
+        fb.fill(X, b - 4, 2, 1);
+        fb.fill(X, b - 3, 5, 1);
+        fb.fill(X + 1, b - 2, 4, 1);
+        fb.fill(X + 2, b - 1, 3, 1);
+      } else {
+        fb.set(X, b - 3); fb.fill(X, b - 2, 2, 1); fb.fill(X + 1, b - 1, 2, 1);
       }
-      // kleiner Aufstrich links
-      const t = y1 - (ctx === 'big' ? 6 : 4);
-      fb.set(X, t); fb.set(X, t + 1); fb.set(X + 1, t + 1); fb.set(X + 1, t + 2); fb.set(X + 2, t + 2);
-      if (ctx === 'big') { fb.set(X + 2, t + 3); fb.set(X + 2, t + 4); fb.set(X + 3, t + 4); fb.set(X + 3, t + 5); }
-      if (index) index.draw(fb, x, t - 1);
-      a.draw(fb, X + hook, b);
+      if (index) index.draw(fb, x, b - (big ? 6 : 4));
+      a.draw(fb, X + L, b);
     },
   };
 }
@@ -50,6 +56,8 @@ const SHOW_SMALL: Record<string, string> = { '~': '-', '-': '−' };
 const INVFN = /^(sin|cos|tan|sinh|cosh|tanh)⁻¹\($/;
 
 function charBox(s: string, ctx: Ctx): Box {
+  // Hex-Ziffern A–F haben eine eigene, fette Form (IMG_5060)
+  if (ctx === 'big' && /^[A-F]$/.test(s)) return text(String.fromCharCode(0xff21 + s.charCodeAt(0) - 65), ctx);
   if (/^[a-dtxyz]$/.test(s) || s === 'e' || s === 'i') return variable(s, ctx);
   const m = INVFN.exec(s);
   if (m) return row([text(m[1], ctx), fnSup(text('⁻1', 'small')), text('(', ctx)]);
@@ -64,7 +72,7 @@ export function layoutLine(l: Line, ctx: Ctx, cv: CursorView = null, depth = 0):
   const items: Box[] = [];
   if (l.length === 0) {
     if (depth === 0) return here && !here.blinkOff ? row([cursorBox(ctx, here)]) : empty(here ? 12 : 0);
-    return placeholder(!!here, here?.blinkOff);
+    return placeholder(!!here, here?.blinkOff, ctx);
   }
   l.forEach((n, i) => {
     const inner = cv && cv.cur.path.length > depth && cv.cur.path[depth][0] === i ? cv : null;
@@ -77,20 +85,17 @@ export function layoutLine(l: Line, ctx: Ctx, cv: CursorView = null, depth = 0):
   return row(items);
 }
 
-/** MathPrint-Cursor am Ende eines Feldes: gefüllter Block mit hellem Pfeil ▶ (HB S. 2, IMG_0483) */
+/** MathPrint-Cursor am Ende eines Feldes: Block mit 2 px Rahmen links/oben/unten und hellem Pfeil ▶ (IMG_5061) */
 function mpCursor(ctx: Ctx, blinkOff: boolean): Box {
   const w = ctx === 'big' ? 10 : 8, h = ctx === 'big' ? 14 : 10;
+  const tri = ctx === 'big' ? [2, 3, 4, 5, 6, 6, 5, 4, 3, 2] : [2, 3, 4, 4, 3, 2];
   return {
     w: w + 2, asc: h, desc: 0,
     draw: (fb, x, b) => {
       if (blinkOff) return;
       const top = b - h;
       fb.fill(x, top, w, h);
-      const n = h - 2, half = n / 2;
-      for (let j = 0; j < n; j++) {
-        const len = Math.round(half - Math.abs(j + 0.5 - half)) ; // Dreieck, Spitze rechts
-        for (let i = 0; i < len; i++) fb.set(x + 1 + i, top + 1 + j, 0);
-      }
+      tri.forEach((len, j) => { for (let i = 0; i < len; i++) fb.set(x + 2 + i, top + 2 + j, 0); });
     },
   };
 }
@@ -155,20 +160,20 @@ function nodeBox(n: Node, ctx: Ctx, cv: CursorView, depth: number, prev?: Box): 
       };
     }
     case 'fnint': {
+      // IMG_5064: ∫ 2 px dick von b−23 bis b+8, oben Haken nach rechts, unten nach links, Knick an der Grundlinie;
+      // Grenzen 12 px rechts vom linken Rand, Integrand in Klammern
       const lo = f(0, small), hi = f(1, small), body = f(2);
       const tail = row([text('(', ctx), body, text(')', ctx), text('d', ctx), variable('x', ctx)]);
-      const lw = Math.max(lo.w, hi.w);
+      const lw = Math.max(lo.w, hi.w, 10);
       return {
-        w: 6 + lw + 1 + tail.w, asc: Math.max(tail.asc, 20), desc: Math.max(tail.desc, 6),
+        w: 13 + lw + tail.w, asc: Math.max(tail.asc, 25), desc: Math.max(tail.desc, 10),
         draw: (fb, x, b) => {
-          // Integralzeichen über die Zeilenhöhe
-          const y0 = b - 19, y1 = b + 5;
-          fb.fill(x + 3, y0, 2, 1); fb.set(x + 5, y0 + 1);
-          vline(fb, x + 2, y0 + 1, y1 - 1); vline(fb, x + 3, y0 + 1, y1 - 1);
-          fb.fill(x, y1, 2, 1); fb.set(x, y1 - 1);
-          hi.draw(fb, x + 6, b - 9);
-          lo.draw(fb, x + 6, b + 5);
-          tail.draw(fb, x + 6 + lw + 1, b);
+          fb.fill(x + 6, b - 24, 2, 1); fb.fill(x + 5, b - 23, 4, 1); fb.fill(x + 7, b - 22, 3, 1);
+          fb.fill(x + 4, b - 22, 2, 29);
+          fb.fill(x + 1, b + 6, 2, 1); fb.fill(x + 1, b + 7, 4, 1); fb.fill(x + 2, b + 8, 2, 1);
+          hi.draw(fb, x + 13, b - 14);
+          lo.draw(fb, x + 13, b + lo.asc);
+          tail.draw(fb, x + 13 + lw, b);
         },
       };
     }

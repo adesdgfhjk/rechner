@@ -1,4 +1,8 @@
 // App: verbindet Rechenautomat, Pixeldisplay und Tastatur (Spezifikation 04, 4.5)
+import '@fontsource/pt-sans-narrow/700.css';
+import '@fontsource/tinos/700-italic.css';
+import '@fontsource/source-sans-3/500.css';
+import '@fontsource/source-sans-3/600.css';
 import { Calc, Key } from './machine/calc';
 import { render } from './machine/screen';
 import { paint } from './lcd/render';

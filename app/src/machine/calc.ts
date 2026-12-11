@@ -39,11 +39,11 @@ const MULTI: Partial<Record<Key, Variant[]>> = {
 
 const MENUS: Record<string, { tabs: string[]; items: string[][] }> = {
   math: {
-    tabs: ['MATH', 'NUM', 'DMS', 'R▶P'],
+    tabs: ['MATH', 'NUM', 'DMS', 'R↔P'],
     items: [
-      ['▶n/d◀▶Un/d', 'lcm(', 'gcd(', '▶Pfactor', 'sum(', 'prod(', 'nDeriv(', 'fnInt('],
+      ['▶n/d↔Un/d', 'lcm(', 'gcd(', '▶Pfactor', 'sum(', 'prod(', 'nDeriv(', 'fnInt('],
       ['abs(', 'round(', 'iPart(', 'fPart(', 'int(', 'min(', 'max(', 'mod('],
-      ['°', '′', '″', 'r', 'g', '▶DMS'],
+      ['°', '′', '″', 'ʳ', 'ᵍ', '▶DMS'],
       ['P▶Rx(', 'P▶Ry(', 'R▶Pr(', 'R▶Pθ('],
     ],
   },
@@ -220,7 +220,7 @@ export class Calc {
       case 'div': this.startEntry(); return this.typeChar('%');
       case 'dot': return this.typeChar(',');
       case 'neg': return this.typeChar('ans');
-      case 'toggle': this.startEntry(); return this.typeChar('f◀▶d');
+      case 'toggle': this.startEntry(); return this.typeChar('f↔d');
       case '0': return this.openMenu('reset');
       case '1': case '2': case '3': case '4': case '5': case '6':
         return this.typeChar('ABCDEF'[Number(k) - 1]); // Hex-Ziffern (Beschriftung über 1–6)
@@ -353,7 +353,7 @@ export class Calc {
           if (item.startsWith('▶')) this.startEntry();
         }
         if (tab === 'DMS') {
-          const map: Record<string, string> = { '°': '°', '′': '′', '″': '″', r: 'ʳ', g: 'ᵍ', '▶DMS': '▶DMS' };
+          const map: Record<string, string> = { '°': '°', '′': '′', '″': '″', 'ʳ': 'ʳ', 'ᵍ': 'ᵍ', '▶DMS': '▶DMS' };
           if (item === '▶DMS') this.startEntry();
           e.type(map[item]); return;
         }

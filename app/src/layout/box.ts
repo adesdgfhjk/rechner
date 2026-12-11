@@ -24,15 +24,22 @@ export const row = (items: Box[]): Box => ({
   draw: (fb, x, b) => { let cx = x; for (const it of items) { it.draw(fb, cx, b); cx += it.w; } },
 });
 
-/** Leeres Eingabefeld: 10×10 gepunktet (2×2-Blöcke), aktiv = voll */
-export const placeholder = (active = false, blinkOff = false): Box => ({
-  w: 12, asc: 10, desc: 0,
-  draw: (fb, x, b) => {
-    const top = b - 10;
-    if (active && !blinkOff) { fb.fill(x, top, 10, 10); return; }
-    for (const dy of [0, 4, 8]) for (const dx of [0, 4, 8]) if (!(dx === 4 && dy === 4)) fb.fill(x + dx, top + dy, 2, 2);
-  },
-});
+/** Leeres Eingabefeld aus 2×2-Blöcken, Mitte frei. Klein 10×10 (3 Reihen), groß 10×14 (4 Reihen) (IMG_5063/5064); aktiv = voll */
+export const placeholder = (active = false, blinkOff = false, ctx: Ctx = 'small'): Box => {
+  const h = ctx === 'big' ? 14 : 10;
+  const rows = ctx === 'big' ? [0, 4, 8, 12] : [0, 4, 8];
+  return {
+    w: 12, asc: h, desc: 0,
+    draw: (fb, x, b) => {
+      const top = b - h;
+      if (active && !blinkOff) { fb.fill(x, top, 10, h); return; }
+      rows.forEach((dy, ri) => {
+        const edge = ri === 0 || ri === rows.length - 1;
+        for (const dx of [0, 4, 8]) if (edge || dx !== 4) fb.fill(x + dx, top + dy, 2, 2);
+      });
+    },
+  };
+};
 
 /** Cursor-Block: groß 10×14, klein 8×10 */
 export const cursor = (ctx: Ctx, blinkOff = false): Box => ctx === 'big'

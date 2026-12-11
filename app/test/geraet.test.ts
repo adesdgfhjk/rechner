@@ -1,0 +1,37 @@
+// Golden-Test gegen die Geräte-Fotos IMG_5059–5075: aus dem Foto vermessene 192×64-Raster (tools/extract.py)
+// Grenze = Pixelabweichung bei der Vermessung + 15 als Schutz gegen Rückschritte
+import { readFileSync } from 'fs';
+import { Calc, Key } from '../src/machine/calc';
+import { render } from '../src/machine/screen';
+function keys(c: Calc, seq: string) { for (const t of seq.trim().split(/\s+/).filter(Boolean)) { if (/^\d+$/.test(t) && t.length > 1) for (const d of t) c.press(d as Key); else c.press(t as Key); } }
+const F: [string, string, number][] = [
+  ['5059', '1234567890 enter', 55],
+  ['5060', '2nd 1 2nd 2 2nd 3 2nd 4 2nd 5 2nd 6', 155],
+  ['5061', 'frac 3 down 4', 16],
+  ['5062', '2nd sq 25 right enter', 19],
+  ['5063', 'math 5', 132],
+  ['5064', '2nd exp', 75],
+  ['5065', 'sin 30 enter', 146],
+  ['5066', 'math', 260],
+  ['5067', 'math down down down down down', 140],
+  ['5068', 'math down down down down down down down', 85],
+  ['5069', 'math right', 74],
+  ['5070', 'math right down down down down down', 61],
+  ['5071', 'math right down down down down down down down', 85],
+  ['5072', 'math right right', 78],
+  ['5073', 'math right right down down down down down', 65],
+  ['5074', 'math left', 79],
+  ['5075', 'math left down down down', 171],
+];
+describe('Pixelvergleich mit Geräte-Fotos', () => {
+  for (const [n, seq, max] of F) {
+    test(`IMG_${n}`, () => {
+      const c = new Calc(); keys(c, seq);
+      const app = render(c, false).fb.ascii().split('\n');
+      const dev = readFileSync(new URL(`./ref/IMG_${n}.txt`, import.meta.url), 'utf8').split('\n').filter(Boolean);
+      let d = 0;
+      for (let y = 0; y < Math.min(dev.length, app.length); y++) for (let x = 0; x < 192; x++) if ((dev[y][x] === '#') !== (app[y][x] === '#')) d++;
+      expect(d).toBeLessThanOrEqual(max);
+    });
+  }
+});

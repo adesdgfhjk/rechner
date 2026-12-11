@@ -162,3 +162,6 @@ Für jedes Foto mit eindeutig lesbarem Display wird ein 192 × 64-Sollbild erste
 | D-16 … | ältere Referenzfotos | Bruch leer, Hochzahl, sin⁻¹, Mode-Menü, RESET, math-Menü |
 
 **[offen: Sollergebnisse in 5.1–5.9, die im HB nur als Bild stehen, am Gerät gegenprüfen – Liste folgt in Phase 3]**
+
+## D-Golden: Pixelvergleich mit Geräte-Fotos
+- `app/test/geraet.test.ts`: 17 Fälle IMG_5059–5075, Raster aus `app/test/ref/`, Grenze = gemessene Abweichung + 15 Pixel.

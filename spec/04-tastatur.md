@@ -68,3 +68,10 @@ Die Werte werden in Phase 5 mit entzerrtem Foto auf ±1 % genau vermessen.
 | Gedrückte Taste wird kurz dunkler und 1 px versetzt | Feedback ohne Vibration |
 | Navigationsfeld: vier Druckzonen (Dreiecke), Mitte ohne Funktion | Gerät |
 | Sichere Bereiche (Notch, Home-Balken) werden freigehalten | iOS |
+
+## Beschriftung nach Fotovergleich (Dez. 2026, IMG_4995)
+- Schriften gebündelt (keine Systemschrift): Source Sans 3 (Myriad-ähnlich) für Funktions-, Ziffern- und Operatortasten, PT Sans Narrow fett für Zweitbeschriftungen und enter/◀▶≈, Tinos fett-kursiv (Serifen) für x, π, e, i, d/dx, yzt/abcd.
+- √ und □√ als gezeichnetes Wurzelzeichen mit Überstrich (SVG), nicht als Unicode „√‾“.
+- ◀▶≈ und f◀▶d: kleine, getrennt stehende Dreiecke (SVG).
+- ∫-Beschriftung: ∫ mit zwei gestapelten Kästchen, dann □ und dx.
+- Navigationsfeld: Schiefergrau mit leichtem Verlauf.

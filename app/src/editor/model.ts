@@ -194,7 +194,7 @@ const POST: Record<string, Tok> = {
   '°': { k: 'post', name: 'deg' }, '′': { k: 'post', name: 'min' }, '″': { k: 'post', name: 'sec' }, 'ʳ': { k: 'post', name: 'rad' }, 'ᵍ': { k: 'post', name: 'grad' },
 };
 const CONV: Record<string, Tok> = {
-  '▶n/d◀▶Un/d': { k: 'conv', name: 'mixed' }, 'f◀▶d': { k: 'conv', name: 'fd' }, '▶DMS': { k: 'conv', name: 'dms' }, '▶Pfactor': { k: 'conv', name: 'pfactor' },
+  '▶n/d↔Un/d': { k: 'conv', name: 'mixed' }, 'f↔d': { k: 'conv', name: 'fd' }, '▶DMS': { k: 'conv', name: 'dms' }, '▶Pfactor': { k: 'conv', name: 'pfactor' },
 };
 
 export function toTokens(l: Line): Tok[] {
