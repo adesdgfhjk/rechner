@@ -353,6 +353,25 @@ if __name__=='__main__':
                         tgt=lut.get(int(lbl[yy[q],xx[q]]))
                         if tgt: cv2.line(rest,(int(cr[j_][0]),int(cr[j_][1])),tgt,1,int(2.6*K))
                     else: rest[lr==j_]=0
+            if ital:
+                # Kerben an Strichkreuzungen schließen – je Zeichen getrennt, damit Nachbarzeichen nicht verschmelzen
+                nr,lr=cv2.connectedComponents(rest); acc=np.zeros_like(rest); ke=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(int(2.9*K)|1,)*2)
+                for j_ in range(1,nr): acc|=cv2.morphologyEx((lr==j_).astype(np.uint8),cv2.MORPH_CLOSE,ke)
+                rest=acc
+            if gx0<1680<gx1 and gy0<1745<gy1:
+                # r von „distr“: der Fahnenstrich endet im Gesamtfoto als Klecks → dieses Zeichen aus der Nahaufnahme
+                nr,lr,sr,_c=cv2.connectedComponentsWithStats(rest); big=[j_ for j_ in range(1,nr) if sr[j_,cv2.CC_STAT_AREA]>=20*K*K]
+                jr=max(big,key=lambda j_:sr[j_,cv2.CC_STAT_LEFT]); rm=(lr==jr).astype(np.uint8)
+                ys_,xs_=np.nonzero(rm); xl,xr=xs_.min(),xs_.max(); wr=xr-xl+1
+                top=int(np.median([ys_[xs_==c].min() for c in range(xl+int(.08*wr),xl+int(.30*wr))]))   # Oberkante des Stamms
+                cut=rm.copy(); cut[:top,xl+int(.35*wr):]=0                                              # Fahne nicht höher als der Stamm
+                # Unterkante der Fahne: gleichmäßig dick wie an ihrer dünnsten Stelle rechts vom Stamm
+                cols=[c for c in range(xl+int(.55*wr),xr+1) if cut[:,c].any()]
+                th=min(int(cut[:,c].sum()) for c in cols); th=max(th,int(4.6*K))
+                for c in cols:
+                    yy=np.nonzero(cut[:,c])[0]; cut[yy.min()+th:,c]=0
+                print('   r von distr: Fahne begradigt, Dicke %.1f'%(th/K))
+                rest[rm>0]=0; rest|=cut
             m=rest|bx_
             m=(cv2.GaussianBlur(m.astype(np.float32),(0,0),K*0.6)>0.5).astype(np.uint8); dx=dy=0
         if DBG: cv2.imwrite(f'/tmp/hi/dbg/g{i}.png',cv2.hconcat([m0*255,m*255]))
