@@ -60,12 +60,16 @@ const grid = document.getElementById('keys')!;
   };
   const keys = KEYS.map(k =>
     `<g class="key ${k.kind}" data-k="${k.id}">` +
-    `<g class="cap"><path class="face" d="${face(k)}"/><path d="${k.d}"/></g></g>`).join('');
+    `<g class="cap"><path class="face" d="${face(k)}"/><path d="${k.d}"/><path class="pr" d="${face(k)}"/></g></g>`).join('');
+  // Schatten als eigene, weichgezeichnete Ebene unter allen Tasten (SVG-Filter – CSS-Filter wirken in Safari nicht auf SVG-Teile)
+  const navD = `M${n.x + 46} ${n.y}H${n.x + n.w - 46}a46 46 0 0 1 46 46V${n.y + n.h - 46}a46 46 0 0 1 -46 46H${n.x + 46}a46 46 0 0 1 -46 -46V${n.y + 46}a46 46 0 0 1 46 -46Z`;
+  const shadows = `<g class="shadows" filter="url(#soft)" transform="translate(0 19)">${KEYS.map(k => `<path d="${face(k)}"/>`).join('')}<path d="${navD}"/></g>`;
   grid.innerHTML =
     `<svg viewBox="${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}" xmlns="http://www.w3.org/2000/svg">` +
-    `<defs><radialGradient id="ng" cx="50%" cy="42%" r="75%"><stop offset="0" stop-color="#626b75"/><stop offset="1" stop-color="#515a64"/></radialGradient></defs>` +
+    `<defs><radialGradient id="ng" cx="50%" cy="42%" r="75%"><stop offset="0" stop-color="#626b75"/><stop offset="1" stop-color="#515a64"/></radialGradient>` +
+    `<filter id="soft" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="6"/></filter></defs>` + shadows +
     keys +
-    `<g class="pad"><g class="cap"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="46"/>` +
+    `<g class="pad"><g class="cap"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="46"/><path class="pr" d="${navD}"/>` +
     `<path class="arr" d="${tri(cx, n.y + 46, 0, -1)}${tri(cx, n.y + n.h - 46, 0, 1)}${tri(n.x + 48, cy, -1, 0)}${tri(n.x + n.w - 48, cy, 1, 0)}"/></g></g><path class="lab" d="${LABELS}"/></svg>`;
 }
 

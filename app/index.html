@@ -31,9 +31,11 @@
   #keys svg { display: block; width: 100%; touch-action: none; }
   .lab { fill: var(--lab); pointer-events: none; }
   .key path { fill: #fff; }
-  /* Hauch von Tiefe: weicher, kleiner Schatten unter der Tastenfläche (nicht unter der Schrift) */
-  .key .face, .pad .cap rect { filter: drop-shadow(0 13px 9px rgba(0,0,0,.7)); }
-  .key.down .face, .pad.down .cap rect { filter: none; }
+  .shadows path { fill: #000; }
+  /* Druck-Rückmeldung als Überlagerung (ohne CSS-Filter, damit sie auch in Safari wirkt) */
+  .key .pr, .pad .pr { fill: #000; fill-opacity: 0; }
+  .key.down .pr, .pad.down .pr { fill-opacity: .3; }
+  .key.fn.down .pr { fill: #fff; fill-opacity: .2; }
   .key.second path { fill: #17181a; }
   .key.fn .face { fill: var(--fnkey); }
   .key.digit .face { fill: var(--digit); }
@@ -41,7 +43,6 @@
   .key.second .face { fill: var(--k2nd); }
   .pad .cap rect { fill: url(#ng); }
   .pad .arr { fill: #343a42; }
-  .key.down .cap, .pad.down .cap { filter: brightness(.72); }
 </style>
 </head>
 <body>
