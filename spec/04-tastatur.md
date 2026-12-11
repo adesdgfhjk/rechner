@@ -113,3 +113,4 @@ Die Werte werden in Phase 5 mit entzerrtem Foto auf ±1 % genau vermessen.
 - i-Punkte von insert und quit: Vorlage ist der saubere i-Punkt von „distr“, gesetzt über dem Stamm im gleichen Abstand zur x-Höhe.
 - Maske aus IMG_4995: Bei schwarzen Tasten wird nur noch die Deckfläche (plus 10 px Glanzstreifen darunter) gesperrt; dadurch bleibt die Unterlänge des g von stat-reg/distr vollständig.
 - Kursive blaue Beschriftungen: Haarstriche (Kreuzung des x) werden aus dem Kern der Nahaufnahme ergänzt, damit das x eine durchgehende Kontur hat. Das blaue % kommt ebenfalls aus IMG_4995.
+- Kursives x (d/dx, ∫dx): abgerissene Strichenden werden nicht mehr entfernt, sondern mit einem Strich an das Zeichen angeschlossen (Rückmeldung IMG_5101).

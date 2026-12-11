@@ -337,9 +337,22 @@ if __name__=='__main__':
                 hc[bx_>0]=0; hc&=cv2.dilate(rest,np.ones((int(7*K)|1,)*2,np.uint8)); rest=rest|hc
             rest=cv2.morphologyEx(rest,cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(int((3.4 if ital else 1.6)*K)|1,)*2))
             if ital:
-                nr,lr,sr,_=cv2.connectedComponentsWithStats(rest)
+                # abgerissene Strichenden (Haarstriche des kursiven x) mit dem Zeichen verbinden statt sie zu entfernen
+                nr,lr,sr,cr=cv2.connectedComponentsWithStats(rest)
+                bigm=np.zeros_like(rest)
                 for j_ in range(1,nr):
-                    if sr[j_,cv2.CC_STAT_AREA]<14*K*K: rest[lr==j_]=0        # abgerissene Strichenden
+                    if sr[j_,cv2.CC_STAT_AREA]>=60*K*K: bigm[lr==j_]=1
+                dist_,lbl=cv2.distanceTransformWithLabels(1-bigm,cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL)
+                ys0,xs0=np.nonzero(bigm); idx=lbl[bigm>0]; lut={int(i_):(int(x_),int(y_)) for i_,x_,y_ in zip(idx,xs0,ys0)}
+                for j_ in range(1,nr):
+                    a_=sr[j_,cv2.CC_STAT_AREA]
+                    if a_>=60*K*K: continue
+                    if a_<3*K*K: rest[lr==j_]=0; continue
+                    yy,xx=np.nonzero(lr==j_); d_=dist_[yy,xx]; q=int(d_.argmin())
+                    if d_[q]<8*K:
+                        tgt=lut.get(int(lbl[yy[q],xx[q]]))
+                        if tgt: cv2.line(rest,(int(cr[j_][0]),int(cr[j_][1])),tgt,1,int(2.6*K))
+                    else: rest[lr==j_]=0
             m=rest|bx_
             m=(cv2.GaussianBlur(m.astype(np.float32),(0,0),K*0.6)>0.5).astype(np.uint8); dx=dy=0
         if DBG: cv2.imwrite(f'/tmp/hi/dbg/g{i}.png',cv2.hconcat([m0*255,m*255]))
