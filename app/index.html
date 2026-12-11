@@ -30,12 +30,12 @@
   #keys { margin-top: calc(var(--u) * -3); }
   #keys svg { display: block; width: 100%; touch-action: none; }
   .lab { fill: var(--lab); pointer-events: none; }
-  .key path { fill: #fff; pointer-events: none; }
+  .key path { fill: #fff; }
   .key.second path { fill: #17181a; }
-  .key.fn .cap rect { fill: var(--fnkey); }
-  .key.digit .cap rect { fill: var(--digit); }
-  .key.op .cap rect { fill: var(--op); }
-  .key.second .cap rect { fill: var(--k2nd); }
+  .key.fn .face { fill: var(--fnkey); }
+  .key.digit .face { fill: var(--digit); }
+  .key.op .face { fill: var(--op); }
+  .key.second .face { fill: var(--k2nd); }
   .pad .cap rect { fill: var(--nav); }
   .pad .arr { fill: #343a42; }
   .key.down .cap, .pad.down .cap { filter: brightness(.72); }

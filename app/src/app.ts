@@ -48,9 +48,19 @@ const grid = document.getElementById('keys')!;
   const n = NAV, cx = n.x + n.w / 2, cy = n.y + n.h / 2, t = 13;
   const tri = (x: number, y: number, dx: number, dy: number) =>
     `M${x + dx * t} ${y + dy * t}L${x - dx * t * 0.6 + dy * t} ${y - dy * t * 0.6 + dx * t}L${x - dx * t * 0.6 - dy * t} ${y - dy * t * 0.6 - dx * t}Z`;
+  // Tastenumriss mit Eckradien [oben links, oben rechts, unten rechts, unten links].
+  // Der Ziffernblock ist an seinen vier Außenecken stärker verrundet (7, 9, (−), 0) – IMG_5080/5081.
+  const BIG: Record<string, number> = { '7': 0, '9': 1, neg: 2, '0': 3 };
+  const face = (k: { id: string; kind: string; x: number; y: number; w: number; h: number }) => {
+    const r = Array(4).fill(k.kind === 'digit' ? 14 : 17);
+    if (k.id in BIG) r[BIG[k.id]] = 30;
+    const { x, y, w, h } = k;
+    return `M${x + r[0]} ${y}H${x + w - r[1]}A${r[1]} ${r[1]} 0 0 1 ${x + w} ${y + r[1]}V${y + h - r[2]}A${r[2]} ${r[2]} 0 0 1 ${x + w - r[2]} ${y + h}` +
+      `H${x + r[3]}A${r[3]} ${r[3]} 0 0 1 ${x} ${y + h - r[3]}V${y + r[0]}A${r[0]} ${r[0]} 0 0 1 ${x + r[0]} ${y}Z`;
+  };
   const keys = KEYS.map(k =>
     `<g class="key ${k.kind}" data-k="${k.id}">` +
-    `<g class="cap"><rect x="${k.x}" y="${k.y}" width="${k.w}" height="${k.h}" rx="17"/><path d="${k.d}"/></g></g>`).join('');
+    `<g class="cap"><path class="face" d="${face(k)}"/><path d="${k.d}"/></g></g>`).join('');
   grid.innerHTML =
     `<svg viewBox="${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}" xmlns="http://www.w3.org/2000/svg">` +
     keys +

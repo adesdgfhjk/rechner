@@ -99,3 +99,4 @@ Die Werte werden in Phase 5 mit entzerrtem Foto auf ±1 % genau vermessen.
 - Bekannte Grenze: Die blauen Beschriftungen oben links (quit, insert, d/dx, ∫, matrix, random …) liegen in IMG_5078 im Glanzbereich und sind dort etwas unruhiger als der Rest.
 - „(“ wird als Spiegelbild von „)“ erzeugt (Staubkorn im Foto auf der „(“-Taste); beide dadurch gleich groß und gleich hoch. Auf schwarzen Tasten werden waagerechte Glanzkanten und alles, was bis an den Rand der Tastenfläche reicht, verworfen (hatte bei „)“ einen Strich und eine falsche Lage erzeugt).
 - Tasten werden flach gezeichnet: kein Schatten unter der Taste, kein heller Rand, Navigationsfeld ohne Verlauf (Rückmeldung: wirkte wie schlecht fotografiert). Gedrückte Taste wird nur abgedunkelt.
+- Der Ziffernblock ist an seinen vier Außenecken stärker verrundet: 7 oben links, 9 oben rechts, (−) unten rechts, 0 unten links (Radius 30 statt 14; übrige Tasten 17).
