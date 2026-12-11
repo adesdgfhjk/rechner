@@ -75,6 +75,9 @@ Schreibweise: Tasten in eckigen Klammern, `2nd` als `[2nd]`, Brucheingabe `[n/d]
 | Z05 | 1÷1234567 | 0.00000081 |
 | Z06 | √1000001 ; √10000012 ; √100000001 | 1000.0005 ; 3162.279558 ; 10000.00005 |
 | Z07 | ⁸√48394333583 | 21.65705075 |
+| Z08 | 1÷1000 ; 1÷9999 ; 1÷10000 | 0.001 ; 0.00010001 ; 0.0001 |
+| Z09 | √1003 ; √10007 | 31.67017524 ; 100.0349939 |
+| Z10 | 1+1+1+1+1+1+1+1+1+1 | 10 (Eingabe mit ▶ gekürzt, IMG_5041) |
 
 ## 5.5 Analysis
 
@@ -150,6 +153,7 @@ Für jedes Foto mit eindeutig lesbarem Display wird ein 192 × 64-Sollbild erste
 | D-12 | IMG_5004–5006 | Fehler Division by 0, Domain |
 | D-13 | IMG_5007–5012 | x-te Wurzel, d/dx, ∫, logBASE leer, Mehrfachtasten-Symbol |
 | D-14 | IMG_5024–5036 | Anzeigeformate, sin(15) exakt, seitliches Scrollen |
-| D-15 … | ältere Referenzfotos | Bruch leer, Hochzahl, sin⁻¹, Mode-Menü, RESET, math-Menü |
+| D-15 | IMG_5038–5045 | Ergebnis gleiche/nächste Zeile, Scrollen mit ◀/▶ |
+| D-16 … | ältere Referenzfotos | Bruch leer, Hochzahl, sin⁻¹, Mode-Menü, RESET, math-Menü |
 
 **[offen: Sollergebnisse in 5.1–5.9, die im HB nur als Bild stehen, am Gerät gegenprüfen – Liste folgt in Phase 3]**

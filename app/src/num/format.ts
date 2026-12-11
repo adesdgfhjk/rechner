@@ -7,8 +7,8 @@ export type NumMode = { notation: 'normal' | 'sci' | 'eng'; fix: number | null }
 export const DEFAULT_MODE: NumMode = { notation: 'normal', fix: null };
 
 const DIGITS = 10; // Anzeigestellen (HB S. 3)
-/** Größter Nenner, der als Bruch angezeigt wird [offen: am Gerät eingrenzen; 1/1234567 ist dezimal, IMG_5029] */
-export const FRAC_DEN_MAX = 9999n;
+/** Größter Nenner, der als Bruch angezeigt wird. 1/1000 ist dezimal (IMG_5038) [offen: 1/999 am Gerät] */
+export const FRAC_DEN_MAX = 999n;
 
 /** Rundet |v| auf n Nachkommastellen (halbe weg von null). Liefert [ganzzahlige Ziffern, Exponent]. */
 function roundAt(v: Dec, decimals: number): Dec {

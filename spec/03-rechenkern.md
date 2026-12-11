@@ -5,8 +5,8 @@
 | Typ | Beschreibung | Quelle |
 |---|---|---|
 | Dezimal | **13 signifikante Stellen** intern, Exponent −99 … +99. Anzeige im FLOAT-Modus bis 10 Stellen plus Vorzeichen und Komma. Rundung auf Anzeige erst bei der Ausgabe. | HB S. 3, 8 |
-| Bruch | Ganzzahliger Zähler/Nenner, automatisch gekürzt, unecht ausgegeben. 1/1234567 erscheint dezimal (IMG_5029). Vorläufige Grenze: Nenner ≤ 9999 **[offen: 1/999, 1/1000, 1/9999, 1/10000 am Gerät]**. Ganzzahlen ab 11 Stellen erscheinen dezimal (IMG_5025). | HB S. 14 |
-| Wurzelterm | a·√b / c in einfachster Form, auch Summen aus zwei Gliedern wie (√6−√2)/4 (IMG_5035). Reihenfolge: rationaler Teil zuerst, dann Radikanden absteigend. √1000001, √10000012, √100000001 erscheinen dezimal (IMG_5030–5033). Vorläufige Grenze: Radikand ≤ 10⁶ **[offen: √1003 und √10007 am Gerät]** | HB S. 7, Fotos |
+| Bruch | Ganzzahliger Zähler/Nenner, automatisch gekürzt, unecht ausgegeben. 1/1234567 erscheint dezimal (IMG_5029). 1/1000, 1/9999, 1/10000 erscheinen dezimal (IMG_5038). Vorläufige Grenze: Nenner ≤ 999 **[offen: 1÷999 und 1÷3 am Gerät]**. Ganzzahlen ab 11 Stellen erscheinen dezimal (IMG_5025). | HB S. 14 |
+| Wurzelterm | a·√b / c in einfachster Form, auch Summen aus zwei Gliedern wie (√6−√2)/4 (IMG_5035). Reihenfolge: rationaler Teil zuerst, dann Radikanden absteigend. √1000001, √10000012, √100000001 erscheinen dezimal (IMG_5030–5033). √1003 und √10007 ebenfalls dezimal (IMG_5039). Vorläufige Grenze: vereinfachter Radikand ≤ 999 **[offen: √999, √1000, √998 am Gerät]** | HB S. 7, Fotos |
 | π-Vielfaches | (a/b)·π | HB S. 19 |
 | Komplex | Paar aus zwei Zahlen obiger Typen; Ausgabe a+bi oder r∠θ nach Modus | HB S. 71 |
 | Matrix / Vektor | Bis 3 × 3 bzw. Dimension 3, Elemente reell | HB S. 54–57 |

@@ -13,7 +13,7 @@ export type Real =
 
 // ---------- Grenzen des exakten Formats [offen: am Gerät ermitteln] ----------
 export const LIM = 10n ** 12n; // Zähler/Nenner intern
-const RAD_LIM = 1_000_000n; // größter Radikand
+const RAD_LIM = 999n; // größter Radikand: √1003 ist dezimal (IMG_5039) [offen: √999 am Gerät]
 
 // ---------- Bruchrechnung ----------
 const babs = (x: bigint) => (x < 0n ? -x : x);

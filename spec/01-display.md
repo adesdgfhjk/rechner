@@ -64,7 +64,7 @@ Blinkrhythmus: **[offen: am Gerät messen, vorläufig 0,5 s an / 0,5 s aus]**.
 
 ## 1.5 Hauptbildschirm und Verlauf
 
-- Eingabe linksbündig, Ergebnis **rechtsbündig**: in derselben Zeile, wenn Platz ist, sonst rechts in der nächsten Zeile (HB S. 1, IMG_4985).
+- Eingabe linksbündig, Ergebnis **rechtsbündig**: in derselben Zeile, wenn Eingabe + mindestens 1 Zeichen Abstand + Ergebnis in 16 Zeichen passen, sonst rechts in der nächsten Zeile. Belege: `1+1+1+1+1+1+1` + `7` gleiche Zeile, `1+1+1+1+1+1+1+1` + `8` nächste Zeile, `1/1000` + `0.001` gleiche Zeile, `1/9999` + `0.00010001` (16 Zeichen) nächste Zeile (HB S. 1, IMG_4985, IMG_5038, IMG_5043–5045).
 - Mehrzeilige Elemente (Brüche) belegen so viele Pixelzeilen wie nötig; Zeilen haben keine feste Höhe.
 - Ältere Einträge rollen nach oben aus dem Bild; ▲▼ in der Statuszeile zeigt, dass es mehr gibt.
 - Mit ▲ wird ein früherer Eintrag **invertiert** markiert (schwarzer Kasten, helle Schrift), Eingaben links und Ergebnisse rechts einzeln (IMG_4986, IMG_4988, IMG_4989).
@@ -72,7 +72,7 @@ Blinkrhythmus: **[offen: am Gerät messen, vorläufig 0,5 s an / 0,5 s aus]**.
 - Ergebnisse mit Exponent: Mantisse groß, `E` klein, Exponent groß (IMG_4986).
 - Hochzahlen vergrößern die Zeilenhöhe nach oben (IMG_4998).
 - Lange Eingaben scrollen seitlich, ◀ am linken Rand zeigt verdeckten Anfang (reine Zahlenreihe IMG_5036, Bruch IMG_4989, d/dx IMG_5008 mit ▶).
-- **[offen]** IMG_4999–5003 zeigt dagegen einen Umbruch in die zweite Zeile (`ans²x33+383x` / `2228383`). Klärung: `1+1+1+1+1+1+1+1+1+1` (19 Zeichen) eingeben.
+- Kein Zeilenumbruch: auch `1+1+…+1` (19 Zeichen) scrollt beim Tippen mit ◀ (IMG_5040). Im Verlauf erscheint ein zu langer Eintrag mit seinem Anfang und ▶ am rechten Rand (IMG_5041). (IMG_4999 zeigt in Zeile 2 eine neue Eingabe, keinen Umbruch.)
 
 ## 1.6 Menüs
 
