@@ -17,6 +17,7 @@ def keys():
             dig=r>=5 and 1<=c<=3
             kind='digit' if dig else ('op' if c==4 and r>=3 else ('second' if k=='2nd' else 'fn'))
             w,h=SIZE[kind]; cy=DIG[r-5] if dig else ROW[r]
+            if kind=='fn': cy-=5      # gemessen wurde der Schacht samt Schatten; die Taste selbst sitzt 5 px höher
             out.append(dict(id=k,kind=kind,x=CX[c]-w/2,y=cy-h/2,w=w,h=h,r=r,c=c,cx=CX[c],cy=cy))
     return out
 def trace(mask, ox, oy):
@@ -86,35 +87,69 @@ if __name__=='__main__':
         PAR[src]=sol; print(src,'Parallaxe a=%.4f b=(%.1f,%.1f) n=%d rms=%.1f'%(sol[0],sol[1],sol[2],len(rhs)//2,np.sqrt((r**2).mean())))
     out={'keys':[]}
     for k in ks:
-        fw,fh=FS[k['kind']]; src=k['src']; m=measure(k,src) if k['kind']!='fn' else None
-        if m is None:
-            a_,bx,by=PAR[src]; m=(a_*(k['cx']-CEN[src][0])+bx, a_*(k['cy']-CEN[src][1])+by); k['how']='modell'
-        else: k['how']='gemessen'
-        fx0,fy0=k['cx']+m[0]-fw/2, k['cy']+m[1]-fh/2
-        ins=4
-        def keymask(src):
-            mm=measure(k,src) if k['kind']!='fn' else None
+        fw,fh=FS[k['kind']]
+        from skew import skew
+        cs=cands(k['x']-8,k['y']-8,k['x']+k['w']+8,k['y']+k['h']+8) or [k['src']]
+        def facepos(src):
+            if k['kind']=='fn': return k['cx']-fw/2, k['cy']-fh/2          # Lage folgt später aus den Satzregeln
+            mm=measure(k,src)
             if mm is None: a_,bx,by=PAR[src]; mm=(a_*(k['cx']-CEN[src][0])+bx, a_*(k['cy']-CEN[src][1])+by)
-            fx,fy=k['cx']+mm[0]-fw/2, k['cy']+mm[1]-fh/2
+            return k['cx']+mm[0]-fw/2, k['cy']+mm[1]-fh/2
+        def keymask(src,ang=0.0):
+            fx,fy=facepos(src); ins=4 if k['kind']!='fn' else -2
             x0,y0,x1,y1=fx+ins,fy+ins,fx+fw-ins,fy+fh-ins
-            g=cv2.GaussianBlur(cv2.medianBlur(crop(src,x0,y0,x1,y1),5),(0,0),1.2).astype(np.float32)
+            c=crop(src,x0,y0,x1,y1,True)
+            if ang: c=cv2.warpAffine(c,cv2.getRotationMatrix2D((c.shape[1]/2,c.shape[0]/2),ang,1.0),(c.shape[1],c.shape[0]),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
+            c=cv2.medianBlur(c,7 if k['kind']=='fn' else 5)
             if k['kind']=='second':
-                # glänzend schwarzer Druck auf Blau: über den Blau-Anteil trennen (Druck ist farblos)
-                c=cv2.medianBlur(crop(src,x0,y0,x1,y1,True),5); g=cv2.GaussianBlur(c[...,0].astype(np.float32)-c[...,2].astype(np.float32),(0,0),2.0)
-                lo,hi=np.percentile(g,[1,50]); t=lo+0.5*(hi-lo); m=cv2.morphologyEx((g<t).astype(np.uint8),cv2.MORPH_CLOSE,np.ones((5,5),np.uint8))
-            else: lo,hi=np.percentile(g,[50,99.6]); t=lo+0.55*(hi-lo); m=(g>t).astype(np.uint8)
-            bgs=g[m==0].std()+1e-3
-            return (hi-lo)/bgs, m, x0, y0, fx, fy
-        best=max((keymask(sr)+(sr,) for sr in (cands(k['x']-8,k['y']-8,k['x']+k['w']+8,k['y']+k['h']+8) or [k['src']])), key=lambda v:v[0])
-        _,m,x0,y0,fx0,fy0,k['src']=best
-        # Glanzlichter der Tastenkante: Flecken, die überwiegend im 9-px-Randstreifen liegen
-        band=np.ones(m.shape,bool); q=int(9*K); band[q:-q,q:-q]=False
-        n,lab,st,_=cv2.connectedComponentsWithStats(m)
-        inb=np.bincount(lab[band].ravel(),minlength=n)
-        for i in range(1,n):
-            if inb[i]>0.6*st[i,cv2.CC_STAT_AREA]: m[lab==i]=0
-        # Deckfläche → Rastertaste
+                g=cv2.GaussianBlur(c[...,0].astype(np.float32)-c[...,2].astype(np.float32),(0,0),2.0)
+                lo,hi=np.percentile(g,[1,50]); m=cv2.morphologyEx((g<lo+0.5*(hi-lo)).astype(np.uint8),cv2.MORPH_CLOSE,np.ones((5,5),np.uint8))
+            else:
+                g=cv2.GaussianBlur(cv2.cvtColor(c,cv2.COLOR_BGR2GRAY),(0,0),1.2).astype(np.float32)
+                lo,hi=np.percentile(g,[50,99.6]); m=(g>lo+(0.6 if k['kind']=='fn' else 0.55)*(hi-lo)).astype(np.uint8)
+            band=np.ones(m.shape,bool); q=int((9 if k['kind']!='fn' else 14)*K); band[q:-q,q:-q]=False
+            n,lab,st,_=cv2.connectedComponentsWithStats(m); inb=np.bincount(lab[band].ravel(),minlength=n)
+            for i in range(1,n):
+                if inb[i]>0.6*st[i,cv2.CC_STAT_AREA] or st[i,cv2.CC_STAT_AREA]<8*K*K: m[lab==i]=0
+            m=cv2.morphologyEx(m,cv2.MORPH_CLOSE,np.ones((3,3),np.uint8))
+            return (hi-lo)/(g[m==0].std()+1e-3), m, x0, y0
+        al=[keymask(sr)+(sr,) for sr in cs]; top=max(v[0] for v in al); src=next(v for v in al if v[0]>=0.6*top)[-1]; k['src']=src
+        # Schräglage (Taste sitzt im Gerät leicht verdreht): Mittel über die Aufnahmen, nur plausible Werte
+        angs=[skew(v[1]) for v in al]; angs=[a_ for a_,gain in angs if abs(a_)<=1.8]
+        ang=float(np.mean(angs)) if angs else 0.0
+        if k['id'] in ('pi','pow','sq','lpar','rpar','1','3','5','6','8','9','0','dot','mul','add','toggle','2nd','7','2','4','neg'): 
+            # Kursive, Ziffern und Symbole ohne klare Waagerechte: Winkel der Tastenfläche (helle Tasten), sonst 0
+            ang=0.0
+            if k['kind']!='fn':
+                fa=[]
+                for sr in cs:
+                    E=30; gg=cv2.GaussianBlur(crop(sr,k['x']-E,k['y']-E,k['x']+k['w']+E,k['y']+k['h']+E),(0,0),3)
+                    HH,WW=gg.shape; ring=np.percentile(gg,2.5); face=np.median(gg[HH//2-80:HH//2+80,WW//2-120:WW//2+120])
+                    cc=_center_comp((gg>ring+0.45*(face-ring)).astype(np.uint8))
+                    if cc is None: continue
+                    cc=cv2.morphologyEx(cc.astype(np.uint8),cv2.MORPH_OPEN,np.ones((25,25),np.uint8))
+                    cn=cv2.findContours(cc,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE)[0]
+                    if not cn: continue
+                    (_,_),(rw,rh),ra=cv2.minAreaRect(max(cn,key=cv2.contourArea))
+                    ra=((ra+45)%90)-45
+                    if abs(ra)<=1.8 and abs(max(rw,rh)/K-fw)<25: fa.append(ra)
+                ang=float(np.mean(fa)) if fa else 0.0
+        _,m,x0,y0=keymask(src,ang); fx0,fy0=facepos(src)
+        ys,xs=np.nonzero(m)
         dx,dy=k['cx']-(fx0+fw/2),k['cy']-(fy0+fh/2)
+        if k['kind']=='fn' and len(xs):
+            # Satzregeln für schwarze Tasten (aus den Messungen gemittelt): waagerecht mittig, senkrecht nach Grundlinie
+            bx0,bx1,by0,by1=x0+xs.min()/K,x0+(xs.max()+1)/K,y0+ys.min()/K,y0+(ys.max()+1)/K
+            cxl=(bx0+bx1)/2 - (11.6 if k['id'] in ('sin','cos','tan') else 0)   # ⁻¹ ragt rechts über: Rahmen sitzt 11,6 px rechts der Mitte
+            dx=k['cx']-cxl
+            if k['id'] in ('fact','sin','cos','tan'): dy=k['cy']+55.2-by1
+            elif k['id'] in ('pi','frac','lpar','rpar','xvar'): dy=k['cy']+{'pi':-1.8,'frac':-1.5,'lpar':-4.1,'rpar':-4.1,'xvar':-0.9}[k['id']]-(by0+by1)/2
+            else:
+                n,lab,st,_=cv2.connectedComponentsWithStats(m)
+                big=[i for i in range(1,n) if st[i,cv2.CC_STAT_AREA]>30*K*K]; i0=min(big,key=lambda i:st[i,cv2.CC_STAT_LEFT])
+                base=y0+(st[i0,cv2.CC_STAT_TOP]+st[i0,cv2.CC_STAT_HEIGHT])/K
+                dy=k['cy']+25.2-base
+        k['how']=f"{ang:+.2f}°"
         k['path']=trace(m,x0+dx,y0+dy)
         import re
         nn=[float(v) for v in re.findall(r'-?\d+\.?\d*',k['path'])]; lx=(min(nn[0::2])+max(nn[0::2]))/2-k['cx'] if nn else 0; ly=(min(nn[1::2])+max(nn[1::2]))/2-k['cy'] if nn else 0
@@ -135,9 +170,10 @@ if __name__=='__main__':
             # Blau-Anteil trennt die Beschriftung von farblosen Glanzlichtern
             br=cv2.GaussianBlur(c[...,0].astype(np.float32)-c[...,2].astype(np.float32),(0,0),K*0.8)
             bl,bh=np.percentile(br,[50,99.3]); blue=cv2.dilate((br>bl+0.22*(bh-bl)).astype(np.uint8),np.ones((int(8*K)+1,)*2,np.uint8))
-            return (hi-lo)/(g[m==0].std()+1e-3), m&blue
+            tight=cv2.dilate((br>bl+0.35*(bh-bl)).astype(np.uint8),np.ones((int(2*K)+1,)*2,np.uint8))
+            return (hi-lo)/(g[m==0].std()+1e-3), m&blue, tight
         cc=cands(gx0,gy0,gx1,gy1) or [pick((gx0+gx1)/2,(gy0+gy1)/2)[0]]
-        sc,m,src=max((labmask(sr)+(sr,) for sr in cc), key=lambda v:v[0]); dist=0
+        al=[labmask(sr)+(sr,) for sr in cc]; top=max(v[0] for v in al); sc,m,tight,src=next(v for v in al if v[0]>=0.6*top); dist=0
         # Lage: gegen die Maske aus IMG_4995 ausrichten (±12 px)
         ref=np.zeros(m.shape,np.float32); sy,sx=int(round((gy0-LY)*K)),int(round((gx0-LX)*K))
         sub=(lab[max(0,sy):sy+m.shape[0],max(0,sx):sx+m.shape[1]]==i)&lm[max(0,sy):sy+m.shape[0],max(0,sx):sx+m.shape[1]]
@@ -150,8 +186,12 @@ if __name__=='__main__':
         near=cv2.dilate(ref.astype(np.uint8),np.ones((int(8*K)+1,int(8*K)+1),np.uint8))
         near=np.roll(np.roll(near,dy,0),dx,1)
         for kk in ks:
-            a0=int((kk['x']-3-gx0)*K)+dx; b0=int((kk['y']-3-gy0)*K)+dy; a1=int((kk['x']+kk['w']+3-gx0)*K)+dx; b1=int((kk['y']+kk['h']+3-gy0)*K)+dy
+            # oben darf eine Unterlänge bis an die Tastenfläche reichen; unter der Taste (Glanzkante) zählt nur, was blau ist
+            a0=int((kk['x']-3-gx0)*K)+dx; b0=int((kk['y']+7-gy0)*K)+dy; a1=int((kk['x']+kk['w']+3-gx0)*K)+dx; b1=int((kk['y']+kk['h']+1-gy0)*K)+dy
             if a1>0 and b1>0 and a0<m.shape[1] and b0<m.shape[0]: near[max(0,b0):max(0,b1),max(0,a0):max(0,a1)]=0
+            z0,z1=b1,b1+int(13*K)
+            if a1>0 and z1>0 and a0<m.shape[1] and z0<m.shape[0]:
+                sl=(slice(max(0,z0),max(0,z1)),slice(max(0,a0),max(0,a1))); near[sl]&=np.roll(np.roll(tight,dy,0),dx,1)[sl]
         m0=m.copy(); m&=near
         if DBG: cv2.imwrite(f'/tmp/hi/dbg/g{i}.png',cv2.hconcat([g.astype(np.uint8),m0*255,m*255]))
         paths.append(trace(m,gx0-dx/K,gy0-dy/K))

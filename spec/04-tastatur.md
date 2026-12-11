@@ -85,3 +85,9 @@ Die Werte werden in Phase 5 mit entzerrtem Foto auf ±1 % genau vermessen.
 - Blaue Beschriftungen: Form aus der Nahaufnahme, Lage per Abgleich mit der Maske aus IMG_4995; farblose Glanzlichter werden über den Blau-Anteil verworfen.
 - 2nd: glänzend schwarzer Druck, deshalb über den Blau-Anteil getrennt statt über Helligkeit.
 - Die Sony-Aufnahme DSC07516 wird nicht verwendet (weicher, Farbsäume).
+
+## Begradigung und Satzregeln (Dez. 2026)
+- Die Tasten sitzen im Gerät leicht verdreht (gemessen z. B. math +0,9°, table +1,4°, −  −1,1°, sto −1,1°). Jede Beschriftung wird vor dem Nachzeichnen um ihren gemessenen Winkel zurückgedreht (`skew.py`, Schärfe der Zeilen-/Spaltenprofile; Mittel über die Aufnahmen; nur Werte bis ±1,8°). Kursive, Ziffern und Symbole ohne klare Waagerechte: Winkel der Tastenfläche (helle Tasten), sonst 0°.
+- Schwarze Tasten: Die Tastenkante ist im Foto nicht verlässlich messbar, deshalb gelten Satzregeln (aus den Messungen gemittelt): waagerecht Rahmen mittig (sin/cos/tan: 11,6 px rechts der Mitte, weil ⁻¹ übersteht); senkrecht Grundlinie 25,2 px unter Tastenmitte (mode, delete, ln log, math, data, e□10□, EE, table, clear, x□, x², sto→, on), Unterkante 55,2 px unter Mitte (! nCr/nPr, sin, cos, tan), Rahmenmitte bei π (−1,8), Bruch (−1,5), ( und ) (beide −4,1), x yzt/abcd (−0,9).
+- Schwarze Tasten werden 5 px über der gemessenen Schachtmitte gezeichnet.
+- Je Beschriftung wird die Aufnahme genommen, in der sie am mittigsten liegt (schärfste Stelle); eine andere nur bei deutlich besserem Kontrast.
