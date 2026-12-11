@@ -2,6 +2,7 @@
 import { Editor, Line, Kind2D, ch, clone, toTokens, is2D, lineAt } from '../editor/model';
 import { parse } from '../eval/parse';
 import { GROUPS, gridItems } from '../eval/units';
+import { CONSTS, constNode } from '../eval/consts';
 import { run, newEnv, Env, Angle } from '../eval/evaluate';
 import { CalcError, ErrCode } from '../num/errors';
 import { NumMode } from '../num/format';
@@ -51,6 +52,7 @@ const MENUS: Record<string, { tabs: string[]; items: string[][] }> = {
   reset: { tabs: ['RESET'], items: [['No', 'Yes']] },
   clearvar: { tabs: ['CLEAR VAR'], items: [['Yes', 'No']] },
   random: { tabs: ['RANDOM'], items: [['rand', 'randint(']] },
+  constants: { tabs: ['NAMES', 'UNITS'], items: [CONSTS.map(c => `${c.sym} ${c.name}`), CONSTS.map(c => `${c.sym} ${c.unit}`)] },
   convert: { tabs: ['CONVERSIONS'], items: [GROUPS.map(g => g.menu)] },
   recall: { tabs: ['RECALL VAR'], items: [[]] }, // Einträge mit den aktuellen Werten, siehe openMenu
 };
@@ -235,6 +237,7 @@ export class Calc {
       case 'sto': return this.openMenu('recall');
       case 'fact': return this.openMenu('random');
       case '8': return this.openMenu('convert');
+      case 'lpar': return this.openMenu('constants');
       default: return;
     }
   }
@@ -359,6 +362,7 @@ export class Calc {
         if (item === 'Yes') this.reset();
         return;
       case 'random': e.type(item); return;
+      case 'constants': e.type(constNode(CONSTS[m.sel])); return;
       case 'convert': this.grid = { g: m.sel, items: gridItems(m.sel), sel: 0 }; this.screen = 'grid'; return;
       case 'recall': {
         // Der Wert (nicht der Name) wird eingefügt, in voller Länge unabhängig von SCI/ENG (HB-Bild 017-054: 150∗196000)

@@ -77,6 +77,16 @@ describe('Tastenfolgen', () => {
     expect(c.grid!.sel).toBe(8);
     c.press('clear'); expect(c.screen).toBe('menu');
   });
+  test('Konstanten wie am Gerät (IMG_5134/5135)', () => {
+    expect(last(calc('2nd lpar 1 enter'))).toBe('299792458');
+    expect(last(calc('2nd lpar 6 enter'))).toBe('9.10938356E-31');
+    expect(last(calc('2nd lpar 1 2nd lpar 6 enter'))).toBe('2.730924488E-22');
+    expect(last(calc('2nd lpar up enter enter'))).toBe('8987551787'); // letzter Eintrag: Cc
+    expect(last(calc('1 2nd 8 5 down right enter enter'))).toBe('4.1868');
+    expect(last(calc('1 2nd 8 5 down down enter enter'))).toBe('0.745699872');
+    expect(last(calc('1 2nd 8 3 down down enter enter'))).toBe('3.085677581E16');
+    expect(last(calc('1 2nd 8 3 down enter enter'))).toBe('9.460730473E15');
+  });
   test('Überschreiben ist Standard, 2nd delete fügt ein', () => {
     const c = calc('1 2 3 left left 9 enter');
     expect(last(c)).toBe('193');

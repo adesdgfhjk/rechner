@@ -124,3 +124,8 @@ MEMORY CLEARED
 - Quelle: Handbuch-Bilder 71-341, 71-343, 71-345 (pixelgenau). Aus den Gerätefotos IMG_5128–5131 abgelesen: f, M, ², U, z, Bindestrich. Nachgebildet, weil im Foto zu klein: b, H.
 - Aufbau: Titel ab Spalte 1, Zeilen 1–10, invertiert bis 1 Spalte nach dem Text. Einträge alle 12 Zeilen ab Zeile 13, linke Spalte ab x = 9, rechte ab x = 119. Markierung von 9 Spalten links des Textes bis 1 Spalte danach. `K▶°C` steht um die Breite des Gradzeichens eingerückt.
 - Weitere Zeichenformen der großen Schrift aus den Handbuch-Bildern übernommen: k, /, W, J, g.
+
+## 1.11 Symbole der Konstanten
+- Große Schrift, bis auf sieben Sonderformen: kleines c, g, h (pixelgenau aus HB-Bild 68-337), kleine 0 (Form der kleinen Schrift, unten in der Zelle), ε, μ und schmales C (aus IMG_5132 und IMG_5115 ausgelesen mit `tools/font/read_symbols.py`).
+- Hochgestellte ² der großen Schrift aus HB-Bild 68-338 übernommen; ³ danach nachgebildet (IMG_5124 zu klein für Pixelprüfung).
+- HB-Bilder 68-337 (NAMES) und 68-338 (UNITS) stimmen pixelgenau.

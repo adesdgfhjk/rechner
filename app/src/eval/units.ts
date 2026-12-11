@@ -1,5 +1,5 @@
 // Umrechnungen (HB S. 69–71). Faktor = Wert der linken Einheit in der rechten.
-// Belegt durch Handbuchbeispiele: °F▶°C, km/h▶m/s, kWh▶J. [offen: cal, hp, pc, LitYr am Gerät gegenprüfen]
+// Belegt durch Handbuchbeispiele (°F▶°C, km/h▶m/s, kWh▶J) und am Gerät (IMG_5136–5139: cal = 4.1868 J, hp, pc, LitYr).
 import { Real, R, q, Q, add, sub, mul, div, toDec } from '../num/real';
 
 const dq = (s: string): Q => {
@@ -30,8 +30,8 @@ const SPECIAL: Record<string, (x: Real) => Real> = {
   'm/s▶km/h': x => div(mul(x, R.int(18)), R.int(5)),
   'J▶kWh': x => div(x, R.int(3600000)),
   'kWh▶J': x => mul(x, R.int(3600000)),
-  'J▶cal': x => div(x, R.q(dq('4.184'))),
-  'cal▶J': x => mul(x, R.q(dq('4.184'))),
+  'J▶cal': x => div(x, R.q(dq('4.1868'))),
+  'cal▶J': x => mul(x, R.q(dq('4.1868'))),
 };
 const TABLE: Record<string, (x: Real) => Real> = { ...SPECIAL };
 for (const g of GROUPS) for (const [a, b, f] of g.pairs) if (f) {

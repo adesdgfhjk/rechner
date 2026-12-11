@@ -1,4 +1,5 @@
 // Editorzeilen und Ergebnisse als MathPrint-Boxen (Spezifikation 01, 1.3–1.5).
+import { constOf } from '../eval/consts';
 import { FB } from '../lcd/fb';
 import { Box, Ctx, FONT, text, variable, frac, sup, fnSup, row, placeholder, cursor, MID } from './box';
 import { Line, Node, is2D, Cursor } from '../editor/model';
@@ -57,6 +58,8 @@ const SHOW_SMALL: Record<string, string> = { '~': '-', '-': '−' };
 const INVFN = /^(sin|cos|tan|sinh|cosh|tanh)⁻¹\($/;
 
 function charBox(s: string, ctx: Ctx): Box {
+  const kc = constOf(s);
+  if (kc) return text(kc.sym, ctx); // Konstante: Symbol wie im Menü (IMG_5134)
   // Hex-Ziffern A–F haben eine eigene, fette Form (IMG_5060)
   if (ctx === 'big' && /^[A-F]$/.test(s)) return text(String.fromCharCode(0xff21 + s.charCodeAt(0) - 65), ctx);
   if (/^[a-dtxyz]$/.test(s) || s === 'e' || s === 'i') return variable(s, ctx);

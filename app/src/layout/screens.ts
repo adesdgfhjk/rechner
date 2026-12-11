@@ -19,7 +19,8 @@ export function drawMenu(fb: FB, tabs: string[], tab: number, items: (string | B
   for (let k = 0; k < vis && topIdx + k < items.length; k++) {
     const j = topIdx + k, top = 16 * (k + 1);
     const more = k === vis - 1 && j < items.length - 1, less = k === 0 && topIdx > 0;
-    const lab = `${j + 1}${more ? '↓' : less ? '↑' : ':'}`;
+    // ab dem 10. Eintrag bleibt die Stelle der Nummer leer (IMG_4841)
+    const lab = `${j < 9 ? j + 1 : ' '}${more ? '↓' : less ? '↑' : ':'}`;
     const lw = drawText(fb, BIG, lab, 1, top + 1);
     if (j === sel) mark(fb, 1, top, lw, 16);
     const it = items[j];

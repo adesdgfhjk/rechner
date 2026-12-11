@@ -2,6 +2,7 @@
 // Eine Zeile ist eine Folge von Knoten; 2D-Knoten (Bruch, Wurzel, Hochzahl, Vorlagen) enthalten eigene Zeilen.
 import type { Tok } from '../eval/tokens';
 import { isUnit } from '../eval/units';
+import { constOf } from '../eval/consts';
 
 export type Kind2D = 'frac' | 'mixed' | 'sqrt' | 'root' | 'pow' | 'exp10' | 'expE' | 'logb' | 'abs' | 'nderiv' | 'fnint' | 'sum' | 'prod';
 export type Node = { t: 'c'; s: string } | { t: Kind2D; k: Line[] };
@@ -244,6 +245,8 @@ export function toTokens(l: Line): Tok[] {
     if (FN_MAP[s]) { out.push({ k: 'fn', name: FN_MAP[s] }); continue; }
     if (POST[s]) { out.push(POST[s]); continue; }
     if (CONV[s]) { out.push(CONV[s]); continue; }
+    const kc = constOf(s);
+    if (kc) { out.push({ k: '(' }, { k: 'num', s: kc.value }, { k: ')' }); continue; }
     if (s[0] === ' ' && isUnit(s.slice(1))) { out.push({ k: 'conv', name: `u:${s.slice(1)}` }); continue; }
     switch (s) {
       case '+': case '-': out.push({ k: 'op', v: s }); break;

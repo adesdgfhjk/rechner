@@ -38,6 +38,8 @@ const F: [string, string, number, string?][] = [
   ['19-086', '2 mul pi enter toggle', 0],
   ['18-080', '10 pow neg 2 right enter', 290, 'Hochzahl-Lage und Bruch im Ergebnis noch nicht abgeglichen'],
   ['16-068', '2 2nd div mul 150 enter', 0],
+  ['68-337', '2nd lpar', 0],
+  ['68-338', '2nd lpar right', 0],
   ['69-339', '2nd 8', 0],
   ['71-341', '2nd 8 2', 0],
   ['71-343', '2nd 8 3', 0],
