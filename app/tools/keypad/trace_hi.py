@@ -8,7 +8,7 @@ IDS=[['2nd','mode','del',None,None],['lnlog','math','data',None,None],['exp','ee
      ['sq','7','8','9','sub'],['xvar','4','5','6','add'],['sto','1','2','3','toggle'],['on','0','dot','neg','enter']]
 CX=[962,1237,1512,1787,2062]
 ROW=[1635,1858,2081,2304,2526,2747,2974,3198,3422]; DIG=[2756,3003,3250,3497]
-SIZE={'fn':(214,162),'digit':(204,174),'op':(207,153),'second':(207,153)}
+SIZE={'fn':(204,148),'digit':(203,172),'op':(201,149),'second':(206,154)}   # gemessene Deckfläche + 2 (vorher: Schacht samt Schatten → zu groß)
 def keys():
     out=[]
     for r,row in enumerate(IDS):
@@ -230,6 +230,25 @@ if __name__=='__main__':
     # ---- blaue Zweitbeschriftungen: Form aus den Nahaufnahmen, Lage wie in IMG_4995 ----
     lm=cv2.imread('/tmp/kp/labmask.png',0)>0; LJ=json.load(open('/tmp/kp/labmask.json')); LX,LY=LJ['x'],LJ['y']
     grp=cv2.dilate(lm.astype(np.uint8),np.ones((int(8*K),int(26*K)),np.uint8))
+    # Guter i-Punkt (aus „distr“) als Vorlage für insert und quit
+    def xtop_of(msk):
+        n_,l_,s_,_=cv2.connectedComponentsWithStats(msk.astype(np.uint8)); tops=[s_[j,cv2.CC_STAT_TOP] for j in range(1,n_) if s_[j,cv2.CC_STAT_AREA]>60*K*K]
+        h_,e_=np.histogram(tops,bins=np.arange(min(tops)-K,max(tops)+3*K,2*K)); b_=int(h_.argmax()); sel=[t for t in tops if e_[b_]<=t<e_[b_+1]]
+        return float(np.mean(sel))
+    n_,l_,s_,c_=cv2.connectedComponentsWithStats(lm.astype(np.uint8))
+    jd=min(range(1,n_),key=lambda j:(c_[j][0]/K+LX-1600)**2+(c_[j][1]/K+LY-1727)**2)
+    dx0,dy0,dw,dh=s_[jd,:4]; DOT=(l_[dy0:dy0+dh,dx0:dx0+dw]==jd).astype(np.uint8)
+    reg=lm[int((1700-LY)*K):int((1790-LY)*K),int((1540-LX)*K):int((1665-LX)*K)]
+    DOT_OFF=(c_[jd][1]-int((1700-LY)*K))-xtop_of(reg)          # Punktmitte relativ zur x-Höhe (negativ = darüber)
+    def fix_i(msk, which):
+        n2,l2,s2,_=cv2.connectedComponentsWithStats(msk); big=sorted([j for j in range(1,n2) if s2[j,cv2.CC_STAT_AREA]>40*K*K],key=lambda j:s2[j,cv2.CC_STAT_LEFT])
+        j=big[which]; xt=xtop_of(msk); x,y,w,h=s2[j,:4]
+        comp=(l2==j); low=comp.copy(); low[:int(xt+3*K)]=False; xs_=np.nonzero(low)[1]; cx=xs_.mean()
+        # alles über der x-Höhe im Bereich des Stamms entfernen (alter Punkt, auch wenn er mit dem Stamm verschmolzen war)
+        x0_,x1_=int(cx-5*K),int(cx+5*K); msk[:int(xt-0.3*K),x0_:x1_]=0
+        py=int(round(xt+DOT_OFF-dh/2)); px=int(round(cx-dw/2))
+        if py>=0: msk[py:py+dh,px:px+dw]|=DOT
+        return msk
     n,lab,st,_=cv2.connectedComponentsWithStats(grp)
     paths=[]
     for i in range(1,n):
@@ -300,10 +319,15 @@ if __name__=='__main__':
             print('DOTDBG glo',glo,'ghi',ghi,'gg max',gg[sl].max(),'m',m[sl].sum(),'near',near[sl].sum(),'weak',weak[sl].sum())
             cv2.imwrite('/tmp/hi/dbg/dot.png',cv2.hconcat([np.clip(gg,0,255).astype(np.uint8),m*255,near*255]))
         m0=m.copy(); m&=near
+        nq,lq,sq_,_=cv2.connectedComponentsWithStats(m)
+        for j_ in range(1,nq):
+            if sq_[j_,cv2.CC_STAT_AREA]<9*K*K: m[lq==j_]=0            # Reste von Glanzkanten
         if gy1<2035:
             # oberste zwei Beschriftungsreihen liegen in IMG_5078 im Lichtreflex (i-Punkte und Ränder gehen verloren):
             # hier die saubere, etwas weichere Maske aus IMG_4995 verwenden
-            r8=ref.astype(np.uint8); bx_=regbox(r8,only=True)
+            r8=ref.astype(np.uint8)
+            if gy1<1580: r8=fix_i(r8, 0 if (gx0+gx1)/2>1400 else 2)      # insert: 1. Zeichen, quit: 3. Zeichen
+            bx_=regbox(r8,only=True)
             # Kästchen beiseitelegen, beim Rest unterbrochene Haarstriche (kursives d, x) schließen
             nb,lb=cv2.connectedComponents(r8); isbox=np.unique(lb[(bx_>0)&(r8>0)]); rest=r8.copy(); rest[np.isin(lb,isbox[isbox>0])]=0
             ital=(gx0+gx1)/2<1090            # d/dx und ∫…dx: kursive Zeichen mit Haarstrichen
