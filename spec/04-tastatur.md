@@ -1,0 +1,68 @@
+# 04 Tastatur
+
+Beleg: IMG_4995 (Gesamtansicht von oben), IMG_4996/4997 (Nahaufnahmen), ältere Fotos in `Referenzfotos/`.
+
+## 4.1 Raster
+
+5 Spalten, 9 Reihen. Navigationsfeld belegt Reihe 1–2, Spalte 4–5. Zweitbelegung steht **über** der Taste.
+
+| Reihe | Sp. 1 | Sp. 2 | Sp. 3 | Sp. 4 | Sp. 5 |
+|---|---|---|---|---|---|
+| 1 | **2nd** | mode · *quit* | delete · *insert* | Navigationsfeld ▲▼◀▶ | |
+| 2 | ln log · *d/dx□* | math · *matrix* | data · *stat-reg/distr* | (Navigationsfeld) | |
+| 3 | e□ 10□ · *∫□□ dx* | EE · *vector* | ! nCr nPr · *random* | table · *expr-eval* | clear |
+| 4 | π e i · *complex* | sin sin⁻¹ · *num-solv* | cos cos⁻¹ · *poly-solv* | tan tan⁻¹ · *sys-solv* | ÷ · *%* |
+| 5 | x□ · *□√* | □/□ · *1/□* | ( · *constants* | ) · *op* | × · *set op* |
+| 6 | x² · *√* | 7 · *□□/□* | 8 · *convert* | 9 · *base n* | − · *◀◐* |
+| 7 | x yzt abcd · *clear var* | 4 · *D* | 5 · *E* | 6 · *F* | + · *◐▶* |
+| 8 | sto→ · *recall* | 1 · *A* | 2 · *B* | 3 · *C* | ◀▶≈ · *f◀▶d* |
+| 9 | on · *off* | 0 · *reset* | . · *,* | (−) · *answer* | enter |
+
+*Kursiv* = Zweitbelegung. **[offen: Bedeutung `2nd □/□` („1/□“) – Kehrwert x⁻¹? am Gerät prüfen]**
+
+## 4.2 Farben (aus IMG_4995, Tageslicht; Feinabgleich in Phase 5)
+
+| Element | Farbe ca. |
+|---|---|
+| Gehäuse | dunkles Braun-Anthrazit #2e252a, Rand heller grau |
+| Funktionstasten (Reihe 1–5 Sp. 1–4, Sp. 1 bis Reihe 9) | fast schwarz #1a151b, Schrift weiß |
+| Zifferntasten 0–9, `.`, `(−)` | mittelgrau #817e8f, Schrift weiß |
+| Operatortasten ÷ × − + ◀▶≈ enter, clear | schiefer-blaugrau #434959 bzw. etwas heller; `clear` schwarz |
+| 2nd | hellblau #adbfe9, Schrift schwarz |
+| Navigationsfeld | grau-violett #756f7d, Pfeile als kleine Dreiecke |
+| Zweitbelegung (Schrift über Taste) | hellblau wie 2nd-Taste |
+| Buchstaben A–F | hellblau |
+
+Hinweis: `clear` ist im Foto schwarz (Reihe 3), ÷ × − + ◀▶≈ enter sind blaugrau.
+
+## 4.3 Maße (relativ, Spaltenabstand = 100)
+
+| Maß | Wert |
+|---|---|
+| Spaltenabstand | 100 |
+| Tastenbreite | 75 |
+| Höhe Funktions-/Operatortaste | 54 |
+| Höhe Zifferntaste | 64 |
+| Reihenabstand Reihe 1–5 | 80 |
+| Reihenabstand Reihe 5–9 | 91 |
+| Navigationsfeld | 158 × 116 |
+| Ecken | leicht gerundet, Radius ca. 8 |
+| Beschriftung über der Taste | Höhe ca. 15, mittig |
+
+Die Werte werden in Phase 5 mit entzerrtem Foto auf ±1 % genau vermessen.
+
+## 4.4 Display-Rahmen
+
+- Seitenverhältnis von LCD-Fenster zu Tastenfeld nach IMG_4995.
+- Das LCD wird auf die volle Breite skaliert, die eine ganzzahlige Pixelgröße zulässt; Restfläche ist Gehäuse.
+
+## 4.5 Bedienung am iPhone
+
+| Regel | Begründung |
+|---|---|
+| Nur Hochformat; im Querformat bleibt das Hochformat-Layout (gedreht wird nicht) | Entscheidung 11.12.2026 |
+| Gesamtes Gerät füllt die Bildschirmhöhe ohne Scrollen, Seitenverhältnis bleibt erhalten | Originaltreue |
+| Auslösen beim Berühren (touchstart), nicht beim Loslassen; kein Doppeltipp-Zoom, kein Textmarkieren | Schnelles Tippen |
+| Gedrückte Taste wird kurz dunkler und 1 px versetzt | Feedback ohne Vibration |
+| Navigationsfeld: vier Druckzonen (Dreiecke), Mitte ohne Funktion | Gerät |
+| Sichere Bereiche (Notch, Home-Balken) werden freigehalten | iOS |

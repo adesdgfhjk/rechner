@@ -1,0 +1,112 @@
+# 02 Verhalten
+
+Quelle: Handbuch (HB), ergänzt um Fotos. Jede Anwendung hat einen eigenen Abschnitt; Unterpunkte werden in den jeweiligen Programmierphasen verfeinert.
+
+## 2.1 Tastenbedienung allgemein
+
+| Regel | Quelle |
+|---|---|
+| `2nd` schaltet die Zweitbelegung für **genau einen** Tastendruck; `2ND` erscheint in der Statuszeile. Zweites Drücken hebt auf. | HB S. 2 |
+| Mehrfachbelegung: wiederholtes Drücken wechselt die Funktion an der Cursorstelle. ▶ beendet. Tasten: `x yzt abcd`, `sin`, `cos`, `tan`, `ln log`, `e□ 10□`, `! nCr nPr`, `π e i`. | HB S. 5 |
+| `on` schaltet ein bzw. bricht laufende Berechnung ab (Fehler „Break“). `2nd on` = aus. Beim Wiedereinschalten bleiben Anzeige, Verlauf, Einstellungen, Speicher erhalten. | HB S. 1 |
+| Automatische Abschaltung nach ca. 3 min: in der App **nicht** nachgebildet (App-Sitzung bleibt). Zustand wird beim Schließen gespeichert. | HB S. 1, Entscheidung |
+| Kontrast: `2nd −` (◀◐) dunkler/heller über `2nd +` (◐▶). In der App ändert das die Pixelfarbe in Stufen. | HB S. 1, Tastenbeschriftung |
+| Tastenfeedback: kurzes optisches Eindrücken. Vibration ist in iOS-Safari nicht verfügbar. | Technische Grenze |
+
+## 2.2 Editor (Hauptbildschirm)
+
+| Regel | Quelle |
+|---|---|
+| Standard ist **Überschreiben**: Eingabe ersetzt das Zeichen unter dem Cursor. Am Ende wird angehängt. | HB S. 2 |
+| `2nd delete` (insert) schaltet auf **Einfügen** für die nächsten Eingaben. **[offen: bis wann gilt Einfügen – bis Cursorbewegung?]** | HB S. 10 |
+| `delete` löscht das Zeichen am Cursor; am Ende einen Schritt zurück und löschen. | HB S. 10 |
+| `clear` löscht die Eingabezeile; bei leerer Zeile den ganzen Bildschirm (Verlauf bleibt abrufbar). **[offen: Verhalten bei leerer Zeile prüfen]** | HB S. 10 |
+| ◀ ▶ bewegen den Cursor; `2nd ◀`/`2nd ▶` an Anfang/Ende. | HB S. 6 |
+| ▲ ▼ im Bruch wechseln Zähler/Nenner; sonst ▲ in den Verlauf. | HB S. 6, 14 |
+| Verlauf: Eintrag mit ▲▼ markieren, `enter` fügt ihn an der Cursorstelle ein. `2nd ▲` im Nenner springt in den Verlauf, Einfügen in den Nenner. | HB S. 6, 15 |
+| Operator am Zeilenanfang (`+ − × ÷ ^ x² …`) setzt automatisch `ans` davor. | HB S. 7 |
+| Bruchtaste nach einer Zahl übernimmt die Zahl in den Zähler. | HB S. 15, Foto |
+| Bei `enter` können zur Klarstellung Klammern eingefügt werden (z. B. gemischte Zahl). | HB S. 15 |
+| Verschachtelung bis 4 Ebenen; Eingabegrenze → Schachbrett-Cursor. | HB S. 1, 76 |
+| Nach Ergebnis: neue Zahl beginnt neuen Ausdruck; Operator setzt `ans` fort. | HB S. 7 |
+| `answer` (`2nd (−)`) fügt `ans` ein; ans = 13 Stellen. | HB S. 7–8 |
+| `◀▶≈` schaltet das letzte Ergebnis zwischen exakt und dezimal (Bruch, Wurzel, π). `2nd ◀▶≈` = f◀▶d. | HB S. 7, 14 |
+
+## 2.3 Modi (HB S. 3–4)
+
+Menüzeilen in dieser Reihenfolge, Standard fett:
+
+1. **DEGREE** RADIAN GRADIAN
+2. **NORMAL** SCI ENG
+3. **FLOAT** 0 1 2 3 4 5 6 7 8 9
+4. **REAL** a+bi r∠θ
+5. **DEC** HEX BIN OCT
+6. **MATHPRINT** CLASSIC
+
+Bedienung: Pfeile wählen, `enter` übernimmt, `clear` oder `2nd mode` (quit) zurück. Moduswechsel löscht die Anzeige nicht, gilt ab nächster Berechnung.
+
+## 2.4 Menüs allgemein (HB S. 5)
+
+- Auswahl mit ▲▼ und `enter` oder direkt mit der Ziffer.
+- ◀ ▶ wechselt Reiter.
+- `clear` = zurück ohne Auswahl, `2nd mode` = zum Hauptbildschirm.
+- Menü fügt die Funktion an der Cursorstelle ein bzw. startet die Anwendung.
+
+## 2.5 Menüinhalte (wörtlich)
+
+| Taste | Reiter: Einträge | HB |
+|---|---|---|
+| `math` | MATH: 1:▶n/d◀▶Un/d 2:lcm( 3:gcd( 4:▶Pfactor 5:sum( 6:prod( 7:nDeriv( 8:fnInt( · NUM: 1:abs( 2:round( 3:iPart( 4:fPart( 5:int( 6:min( 7:max( 8:mod( · DMS: 1:° 2:′ 3:″ 4:r 5:g 6:▶DMS · R▶P: 1:P▶Rx( 2:P▶Ry( 3:R▶Pr( 4:R▶Pθ( | S. 6, 19–24 |
+| `2nd sto→` (recall) | RECALL VAR: 1:x = … 8:d = (Wert) | S. 5 |
+| `2nd x` (clear var) | 1:Yes 2:No | S. 10–11 |
+| `2nd 0` (reset) | RESET: 1:No 2:Yes | S. 10, Foto |
+| `data` (im Editor) | CLR: 1:Clear L1 2:Clear L2 3:Clear L3 4:Clear ALL · FORMULA: 1:Add/Edit Frmla 2:Clear L1 Frmla 3:Clear L2 Frmla 4:Clear L3 Frmla 5:Clear ALL · OPS: 1:Sort Sm-Lg… 2:Sort Lg-Sm… 3:Sequence… 4:Sum List… | S. 48 |
+| `2nd data` | STAT-REG: 1:StatVars 2:1-VAR STATS 3:2-VAR STATS 4:LinReg ax+b 5:PropReg ax 6:RecipReg a/x+b 7:QuadraticReg 8:CubicReg 9:LnReg a+blnx A:PwrReg ax^b B:ExpReg ab^x C:expReg ae^(bx) · DISTR: 1:Normalpdf 2:Normalcdf 3:invNormal 4:Binomialpdf 5:Binomialcdf 6:Poissonpdf 7:Poissoncdf | S. 32–35 |
+| `2nd !` (random) | 1:rand 2:randint( | S. 44 |
+| `table` | 1:Add/Edit Func 2:f( 3:g( | S. 51 |
+| `2nd math` (matrix) | NAMES: 1:[A] 2:[B] 3:[C] 4:[Ans] 5:[I2] 6:[I3] · MATH: 1:Determinant 2:T Transpose 3:Inverse 4:ref 5:rref · EDIT: 1:[A] 2:[B] 3:[C] | S. 54–55 |
+| `2nd EE` (vector) | NAMES: 1:[u] 2:[v] 3:[w] 4:[Ans] · MATH: 1:DotProduct 2:CrossProduct 3:norm · EDIT: 1:[u] 2:[v] 3:[w] | S. 57 |
+| `2nd 9` (base n) | CONVR: 1:▶Hex 2:▶Bin 3:▶Dec 4:▶Oct · TYPE: 1:h 2:b 3:d 4:o · LOGIC: 1:and 2:or 3:xor 4:xnor 5:not( 6:2's( 7:nand | S. 64–66 |
+| `2nd (` (constants) | NAMES / UNITS, je 20 Konstanten (Tabelle in 03-rechenkern.md) | S. 67–69 |
+| `2nd 8` (convert) | 1:English-Metric 2:Temperature 3:Speed,Length 4:Pressure 5:Power,Energy, Untermenüs laut HB | S. 69–70 |
+| `2nd π` (complex) | 1:∠ 2:polar angle 3:magnitude 4:▶r∠θ 5:▶a+bi 6:conjugate 7:real 8:imaginary | S. 72–73 |
+
+Exakte Schreibweise, Reiternamen und Zeilenumbrüche werden vor der Umsetzung je Menü per Foto geprüft. **[offen: Fotos aller Menüs, soweit noch nicht in Referenzfotos]**
+
+## 2.6 Anwendungen
+
+Für jede Anwendung gilt: Ablauf, Eingabefelder und Ergebnisanzeige nach HB; `2nd mode` verlässt sie schnell (HB S. 10). Detailablauf wird in der jeweiligen Phase aus HB und Fotos ausgeschrieben.
+
+| Anwendung | Taste | HB | Kernregeln |
+|---|---|---|---|
+| Speichern/Abrufen | `sto→`, `x`-Taste, recall | S. 10–13 | 8 Variablen x y z t a b c d, reell oder komplex |
+| Dateneditor | `data` | S. 47–51 | 3 Listen, je 50 Elemente, Formeln, nur DEC |
+| Statistik/Regression | `2nd data` | S. 31–42 | Ergebnisvariablen-Tabelle HB S. 35–36; Titelleiste zeigt letzte Berechnung |
+| Verteilungen | `2nd data` ▶ | S. 33–35, 42 | SINGLE/LIST/ALL bei Binomial |
+| Wahrscheinlichkeit | `! nCr nPr`, random | S. 43–45 | n! bis 69 |
+| Gespeicherte Operation | `2nd ×` (set op), `2nd )` (op) | S. 46–47 | Iterationszähler n |
+| Funktionstabelle | `table` | S. 51–54 | f(x), g(x), Start/Step/Auto/Ask-x; nur DEC und reell |
+| Matrizen | `2nd math` | S. 54–56 | bis 3 × 3 |
+| Vektoren | `2nd EE` | S. 56–59 | Dimension bis 3 |
+| Num. Gleichungslöser | `2nd sin` | S. 59–60 | Startwerte, Grenzen, LEFT-RIGHT |
+| Polynomlöser | `2nd cos` | S. 60–61 | Grad 2 und 3, Scheitelpunktform bei Grad 2 |
+| Gleichungssysteme | `2nd tan` | S. 61–64 | 2 × 2, 3 × 3, unendlich viele Lösungen |
+| Zahlensysteme | `2nd 9`, Mode | S. 64–66 | Ziffern A–F über `2nd 1…6` |
+| Ausdruck auswerten | `2nd table` | S. 66–67 | Fragt Variablen ab |
+| Konstanten | `2nd (` | S. 67–69 | |
+| Umrechnungen | `2nd 8` | S. 69–71 | nur am Ende eines Ausdrucks |
+| Komplexe Zahlen | `2nd π` | S. 71–73 | |
+| CLASSIC-Modus | Mode | S. 4, 8, 15 | Einzeilige Darstellung; Potenzen links nach rechts |
+
+## 2.7 Fehler und Meldungen
+
+Alle Texte wörtlich nach HB S. 74–78 (u. a. Argument, Bad Guess, Bounds, Break, Change mode to DEC., Dimension mismatch, Division by 0, Domain, Expression is too long, Formula, Frequency, Input must be Real, Invalid data type, Invalid Dimension, Invalid equation, Invalid function, List Dimension, Max iterations reached, Memory limit reached, No sign change found, Overflow, Singular matrix, Statistics, Syntax, Tolerance not met, TRIALS, Undefined).
+
+- `clear` schließt den Fehler, Cursor steht an oder nahe der Fehlerstelle.
+- `2nd mode` schließt den Fehler und geht zum Hauptbildschirm.
+- **[offen: Pixelfoto Fehlerbildschirm, z. B. „Division by 0“, mit Menüzeilen]**
+
+## 2.8 Reset und Speicherung
+
+- `2nd 0` → RESET: Yes stellt Werkseinstellungen her, löscht Variablen, Verlauf, Statistik, gespeicherte Operation, ans; zeigt Startbildschirm 1.7.
+- Die App speichert den gesamten Zustand lokal auf dem iPhone und stellt ihn beim nächsten Start wieder her (entspricht „Ausschalten behält alles“).

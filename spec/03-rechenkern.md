@@ -1,0 +1,78 @@
+# 03 Rechenkern
+
+## 3.1 Zahlenmodell
+
+| Typ | Beschreibung | Quelle |
+|---|---|---|
+| Dezimal | **13 signifikante Stellen** intern, Exponent −99 … +99. Anzeige im FLOAT-Modus bis 10 Stellen plus Vorzeichen und Komma. Rundung auf Anzeige erst bei der Ausgabe. | HB S. 3, 8 |
+| Bruch | Ganzzahliger Zähler/Nenner, automatisch gekürzt, unecht ausgegeben. Grenze des Bruchformats **[offen: am Gerät ermitteln, z. B. Nenner ≤ 10000?]**. Darüber Dezimal. | HB S. 14 |
+| Wurzelterm | a·√b / c in einfachster Form, auch Summen wie (a+b√c)/d. **[offen: welche Formen das Gerät exakt ausgibt – Testreihe am Gerät]** | HB S. 7, Fotos |
+| π-Vielfaches | (a/b)·π | HB S. 19 |
+| Komplex | Paar aus zwei Zahlen obiger Typen; Ausgabe a+bi oder r∠θ nach Modus | HB S. 71 |
+| Matrix / Vektor | Bis 3 × 3 bzw. Dimension 3, Elemente reell | HB S. 54–57 |
+| Liste | Bis 50 reelle Elemente | HB S. 47 |
+
+Regeln:
+
+- Sobald eine Dezimalzahl eingegeben oder berechnet wird, ist das Ergebnis dezimal. HB S. 14
+- Konstanten für Berechnungen: π ≈ 3,14159265359, e ≈ 2,718281828459. HB S. 19, 28
+- Überlauf (|x| ≥ 1E100) → Fehler „Overflow“.
+- **Keine JavaScript-Gleitkommazahlen im Rechenkern.** Grundlage ist eine eigene Dezimalarithmetik auf Ganzzahlbasis (BigInt), Funktionen (sin, ln, …) mit Schutzstellen und Rundung auf 13 Stellen.
+
+## 3.2 Anzeigeformate
+
+| Modus | Regel |
+|---|---|
+| NORMAL FLOAT | Bis 10 signifikante Stellen; bei Bedarf automatisch E-Schreibweise **[offen: Umschaltgrenzen messen, z. B. ≥ 1E10 und < 1E−3?]** |
+| SCI | Eine Stelle vor dem Komma + E-Exponent |
+| ENG | Mantisse 1–999, Exponent Vielfaches von 3 |
+| FIX 0–9 | Feste Nachkommastellen, gerundet |
+| Dezimalpunkt | Punkt `.`; führende Null bei 0,x **[offen: Gerät zeigt „0.036…“ (IMG_4987) – Ergebnis ja; Eingabe „.5“ bleibt „.5“]** |
+
+## 3.3 Rangfolge (EOS, HB S. 8–9)
+
+1. Klammern
+2. Präfixfunktionen mit `)` (sin, log, …) und R▶P-Befehle
+3. Postfixfunktionen (x², Winkelzeichen)
+4. Potenzen `^` und x-te Wurzel (MathPrint: rechts nach links, 2^3^2 = 512; CLASSIC: links nach rechts = 64); x² und x⁻¹ immer links nach rechts (3²² = 81)
+5. Negation (−)
+6. Brüche
+7. nPr, nCr
+8. Multiplikation, implizite Multiplikation, Division, Winkel ∠
+9. Addition, Subtraktion
+10. and, nand
+11. or, xor, xnor
+12. Umwandlungen (▶n/d◀▶Un/d, f◀▶d, ▶DMS)
+13. sto→
+14. enter
+
+Gleiche Ebene: links nach rechts. Endoperatoren (▶Bin, ▶DMS, ▶Pfactor, ▶r∠θ, ▶a+bi) nur auf dem Hauptbildschirm, sonst ignoriert.
+
+## 3.4 Funktionsumfang
+
+| Gruppe | Funktionen | Grenzen/Regeln |
+|---|---|---|
+| Grundrechenarten, %, x², x^□, √, x-te Wurzel, x⁻¹ | | √ negativer Werte nur in a+bi/r∠θ; x-te Wurzel negativ nur bei ungeradem ganzem x |
+| Trigonometrie | sin cos tan und Umkehrungen, DEG/RAD/GRAD | tan(90°) → Domain; asin/acos |x|>1 → Domain |
+| Hyperbel | sinh cosh tanh und Umkehrungen | unabhängig vom Winkelmodus |
+| Log/Exp | ln, log, logBASE, e^x, 10^x | Argument ≤ 0 → Domain |
+| MATH | lcm gcd Pfactor sum prod nDeriv fnInt | nDeriv: symmetrischer Differenzenquotient, H = 1E−5; fnInt: Toleranz 1E−5 **[offen: Verfahren – Gauß-Kronrod]** |
+| NUM | abs round iPart fPart int min max mod | |
+| DMS | ° ′ ″ r g ▶DMS | |
+| R▶P | P▶Rx P▶Ry R▶Pr R▶Pθ | |
+| Wahrscheinlichkeit | n! (0–69), nCr, nPr, rand, randint | rand mit Startwert über sto→ |
+| Statistik | 1-Var, 2-Var, 9 Regressionen, Ergebnisvariablen HB S. 35–36 | Häufigkeiten auch dezimal, Sx dann Error |
+| Verteilungen | Normalpdf/cdf, invNormal, Binomialpdf/cdf, Poissonpdf/cdf | Grenzen HB S. 33–35, 78 |
+| Matrizen | + − × Skalar, det, Transponierte, Inverse, ref, rref | |
+| Vektoren | + − Skalar, DotP, CrossP, norm | |
+| Löser | numerisch, Polynom Grad 2/3, LGS 2×2/3×3 | |
+| Zahlensysteme | HEX BIN OCT DEC, and or xor xnor not 2's nand | Wortbreiten **[offen: HB nennt keine; am Gerät prüfen – vermutlich 32 Bit HEX, 16 Bit BIN]** |
+| Komplex | ∠, angle, abs, ▶r∠θ, ▶a+bi, conj, real, imag | |
+| Konstanten | 20 Werte wie HB S. 68–69 (c, g, h, NA, R, me, mp, mn, mμ, G, F, a0, re, k, e, u, atm, ε0, μ0, Cc) | Werte genau wie HB |
+| Umrechnungen | 20 Paare (40 Richtungen) HB S. 69–70 | Faktoren aus HB-Tabellen bzw. Normwerten |
+
+## 3.5 Prüfbarkeit
+
+- Jede Funktion bekommt Unit-Tests mit Sollwerten aus HB und aus Gerätefotos.
+- Zusätzlich Vergleich gegen eine hochgenaue Referenz (Python mpmath, 30 Stellen) zur Prüfung der 13-Stellen-Rundung.
+- Abweichungen zum Gerät werden als Testfall mit Foto aufgenommen.
