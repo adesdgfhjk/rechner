@@ -399,6 +399,11 @@ if __name__=='__main__':
     ys_,xs_=np.nonzero(dtpl); dtpl=dtpl[ys_.min():ys_.max()+1,xs_.min():xs_.max()+1]
     cv2.imwrite('/tmp/hi/dtpl.png',dtpl*255); print('   d-Vorlage',dtpl.shape,'Schnitt bei',cutc,'Dicke',int(cs[cutc]))
     l_,s_,js=comps(gdd[0]); tg=[((l_==js[q]),tuple(s_[js[q],:4])) for q in (0,2)]
+    # x von d/dx → Integral: dort „dx“ komplett neu setzen (d-Vorlage + x im selben Abstand wie bei d/dx)
+    xtpl=glyph(gdd,3); d2=s_[js[2],:4]; x2=s_[js[3],:4]; offx=int(x2[0]-(d2[0]+(d2[2]-dtpl.shape[1])//2)); offb=int((x2[1]+x2[3])-(d2[1]+d2[3]))
+    li,si,ji=comps(gi[0]); jx=ji[-1]; X,Y,W,H=si[jx,:4]; gi[0][li==jx]=0
+    th,tw=dtpl.shape; gi[0][Y+H-th:Y+H,X:X+tw]|=dtpl
+    xh,xw=xtpl.shape; yb=Y+H+offb; gi[0][yb-xh:yb,X+offx:X+offx+xw]|=xtpl; print('   Integral: dx neu gesetzt, x-Abstand %d, Breite alt %d neu %d'%(offx,W,offx+xw))
     for cm,(x,y,w,h) in tg: gdd[0][cm]=0
     for cm,(x,y,w,h) in tg:
         th,tw=dtpl.shape; y0=y+h-th; x0=x+(w-tw)//2; gdd[0][y0:y0+th,x0:x0+tw]|=dtpl; print('   d ersetzt: alt %dx%d neu %dx%d'%(w,h,tw,th))

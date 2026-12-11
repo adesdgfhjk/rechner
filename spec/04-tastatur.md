@@ -123,3 +123,4 @@ Die Werte werden in Phase 5 mit entzerrtem Foto auf ±1 % genau vermessen.
 - r von „distr“ = r von „matrix“ (gleiche Grundlinie, linke Kante des alten r).
 - Beide d von „d/dx“ = d aus „∫…dx“. Dort hängen d und x zusammen: an der dünnsten Stelle getrennt, Ansatz des x am Fuß abgeschnitten, Kerbe unten geschlossen.
 - Umsetzung: Gruppen werden erst gesammelt, dann getauscht, dann vektorisiert (`trace_hi.py`, Abschnitt „Zeichen zwischen Gruppen übernehmen“).
+- „dx“ beim Integral wird komplett neu gesetzt: d-Vorlage plus x von „d/dx“, im selben Abstand und auf derselben Höhe wie bei „d/dx“. Beide „dx“ sind damit identisch.
