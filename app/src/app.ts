@@ -49,13 +49,12 @@ const grid = document.getElementById('keys')!;
   const tri = (x: number, y: number, dx: number, dy: number) =>
     `M${x + dx * t} ${y + dy * t}L${x - dx * t * 0.6 + dy * t} ${y - dy * t * 0.6 + dx * t}L${x - dx * t * 0.6 - dy * t} ${y - dy * t * 0.6 - dx * t}Z`;
   const keys = KEYS.map(k =>
-    `<g class="key ${k.kind}" data-k="${k.id}"><rect class="sh" x="${k.x}" y="${k.y + 7}" width="${k.w}" height="${k.h}" rx="17"/>` +
+    `<g class="key ${k.kind}" data-k="${k.id}">` +
     `<g class="cap"><rect x="${k.x}" y="${k.y}" width="${k.w}" height="${k.h}" rx="17"/><path d="${k.d}"/></g></g>`).join('');
   grid.innerHTML =
     `<svg viewBox="${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}" xmlns="http://www.w3.org/2000/svg">` +
-    `<defs><radialGradient id="ng" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#6a737d"/><stop offset="1" stop-color="#4a525b"/></radialGradient></defs>` +
     keys +
-    `<g class="pad"><rect class="sh" x="${n.x}" y="${n.y + 7}" width="${n.w}" height="${n.h}" rx="46"/><g class="cap"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="46" fill="url(#ng)"/>` +
+    `<g class="pad"><g class="cap"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="46"/>` +
     `<path class="arr" d="${tri(cx, n.y + 46, 0, -1)}${tri(cx, n.y + n.h - 46, 0, 1)}${tri(n.x + 48, cy, -1, 0)}${tri(n.x + n.w - 48, cy, 1, 0)}"/></g></g><path class="lab" d="${LABELS}"/></svg>`;
 }
 
