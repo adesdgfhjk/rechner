@@ -106,3 +106,5 @@ MEMORY CLEARED
 - Geräte-Raster liegen als Golden-Dateien in `app/test/ref/`, geprüft durch `app/test/geraet.test.ts`.
 - Übernommen vom Gerät: √-Form (IMG_5062), Platzhalter groß 10×14 (IMG_5063/5064), MathPrint-Cursor mit Pfeil (IMG_5061), Integral-Vorlage mit 2 px ∫ (IMG_5064), Summenzeichen mit 1-px-Balken (IMG_5063), fette Hex-Ziffern A–F (IMG_5060), Glyphen : f θ ° ▶ ↔ ′ ″ ʳ ᵍ, klein = 3 2.
 - Restabweichungen (Pixel): 5059 40, 5060 140, 5061 1, 5062 4, 5063 117, 5064 60, 5065 131, 5066 245, 5067 125, 5068 70, 5069 59, 5070 46, 5071 70, 5072 63, 5073 50, 5074 64, 5075 156 — überwiegend Ränder der Markierungsbalken in Menüs und Fotounschärfe.
+
+- Anzeige nutzt die volle verfügbare Breite (krummer Maßstab erlaubt, Pixelkanten auf ganzen Gerätepixeln; Spalt zwischen LCD-Pixeln erst ab Maßstab 6).

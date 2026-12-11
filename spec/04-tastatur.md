@@ -72,5 +72,8 @@ Die Werte werden in Phase 5 mit entzerrtem Foto auf ±1 % genau vermessen.
 ## Tastatur vom Gerätefoto abgenommen (Dez. 2026, IMG_4995) – ersetzt alle früheren Schrift-/Rasterangaben
 - Keine Schriftarten mehr: alle Tastenbeschriftungen und blauen Zweitbeschriftungen sind als Vektorumrisse direkt aus dem entzerrten Foto IMG_4995 nachgezeichnet (`app/tools/keypad/rect.py`, `trace.py` → `app/src/keypad/traced.ts`).
 - Tastenlage in Fotopixeln: Spaltenmitten 962/1237/1512/1787/2062; Reihenmitten Außen- und Funktionstasten 1635, 1858, 2081, 2304, 2526, 2747, 2974, 3198, 3422; Zifferntasten eigene Reihen 2756, 3003, 3250, 3497 (größerer Abstand, deshalb sitzt 0 tiefer als on und enter).
-- Tastengrößen: Funktion 204×152, Ziffer 198×169, Operator 196×150, 2nd 200×150; Navigationsfeld 438×336.
+- Tastengrößen (nachgemessen): Funktion 214×162, Ziffer 204×174, Operator 207×153, 2nd 207×153; Navigationsfeld 438×336.
+- Schwarze Tasten sitzen 5 px höher als der gemessene Schacht, in Spalte 1/5 zusätzlich 3 px nach außen (Deckfläche statt Schatten).
+- Nachzeichnen: Foto in einem Schritt entzerrt (2-fach), entrauscht, entfaltet (Richardson–Lucy), Schwelle 55 %; Glanzlichter an Tastenkanten werden verworfen.
+- Grenze: Schärfe der Umrisse = Schärfe des Fotos (≈214 px je Taste). Für gestochen scharfe Umrisse Nahaufnahmen verwenden.
 - Neu erzeugen: Foto nach /tmp/ref/4995.jpg, dann `python3 rect.py && python3 trace.py` (braucht opencv, potracer).
