@@ -21,8 +21,32 @@ def keys():
             cy-={'add':6,'toggle':8,'enter':7,'2nd':8}.get(k,0)   # Deckfläche in den Nahaufnahmen gemessen (IMG_5078/5080)
             out.append(dict(id=k,kind=kind,x=CX[c]-w/2,y=cy-h/2,w=w,h=h,r=r,c=c,cx=CX[c],cy=cy))
     return out
+def regbox(m, only=False):
+    """Platzhalter-Kästchen (rechteckiger Ring) durch ein sauberes Rechteck mit gleichmäßiger Strichstärke ersetzen.
+    only=True: liefert nur die Kästchen."""
+    m=m.astype(np.uint8).copy(); boxes=np.zeros_like(m)
+    cs,hier=cv2.findContours(m,cv2.RETR_CCOMP,cv2.CHAIN_APPROX_NONE)
+    if hier is None: return m
+    hier=hier[0]
+    for i,c in enumerate(cs):
+        if hier[i][3]!=-1: continue                       # nur Außenkonturen
+        kids=[j for j in range(len(cs)) if hier[j][3]==i and cv2.contourArea(cs[j])>4*K*K]
+        if len(kids)!=1: continue
+        x,y,w,h=cv2.boundingRect(c); hx,hy,hw,hh=cv2.boundingRect(cs[kids[0]])
+        if not (7*K<=w<=46*K and 7*K<=h<=50*K): continue
+        ao=cv2.contourArea(c); ah=cv2.contourArea(cs[kids[0]])
+        if ao<0.88*w*h or ah<0.80*hw*hh: continue          # außen und innen müssen nahezu rechteckig sein
+        t=np.mean([hx-x,hy-y,(x+w)-(hx+hw),(y+h)-(hy+hh)])
+        if t<1.2*K or t>0.3*min(w,h): continue
+        t=int(round(t))
+        cv2.drawContours(m,[c],-1,0,-1)
+        m[y:y+h,x:x+w]=1; m[y+t:y+h-t,x+t:x+w-t]=0
+        boxes[y:y+h,x:x+w]=1; boxes[y+t:y+h-t,x+t:x+w-t]=0
+    return boxes if only else m
 def trace(mask, ox, oy):
-    mask=cv2.GaussianBlur(mask.astype(np.float32),(0,0),2.2)>0.5      # Kontur glätten (Druckrand ist nicht gezackt)
+    mask=regbox(mask)
+    box=regbox(mask); mask=(cv2.GaussianBlur(mask.astype(np.float32),(0,0),2.2)>0.5).astype(np.uint8)      # Kontur glätten
+    mask=regbox(mask)  # Kästchen nach dem Glätten wieder scharfkantig (Druckrand ist nicht gezackt)
     bm=potrace.Bitmap(~mask.astype(bool)); pl=bm.trace(turdsize=int(2.5*K*K),alphamax=1.0,opttolerance=0.4)
     d=[]; f=lambda p: f"{(p.x/K+ox):.1f} {(p.y/K+oy):.1f}"
     for curve in pl:
@@ -104,8 +128,18 @@ if __name__=='__main__':
             if ang: c=cv2.warpAffine(c,cv2.getRotationMatrix2D((c.shape[1]/2,c.shape[0]/2),ang,1.0),(c.shape[1],c.shape[0]),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
             c=cv2.medianBlur(c,5)
             if k['kind']=='second':
-                g=cv2.GaussianBlur(c[...,0].astype(np.float32)-c[...,2].astype(np.float32),(0,0),2.0)
-                lo,hi=np.percentile(g,[1,50]); m=cv2.morphologyEx((g<lo+0.5*(hi-lo)).astype(np.uint8),cv2.MORPH_CLOSE,np.ones((5,5),np.uint8))
+                # glänzend schwarzer Druck auf Blau: Abstand zur Tastenfarbe (Lab), entrauscht; Glanzstellen im Strich schließen
+                cd=cv2.fastNlMeansDenoisingColored(c,None,10,10,7,21); lab_=cv2.cvtColor(cd,cv2.COLOR_BGR2LAB).astype(np.float32)
+                med=np.median(lab_.reshape(-1,3),axis=0); dist=cv2.GaussianBlur(np.linalg.norm(lab_-med,axis=2),(0,0),2.0)
+                thr,_=cv2.threshold(np.clip(dist*4,0,255).astype(np.uint8),0,255,cv2.THRESH_BINARY+cv2.THRESH_OTSU)
+                m=(dist*4>thr*0.8).astype(np.uint8)
+                m=cv2.morphologyEx(m,cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(int(2.5*K)|1,)*2))
+                # kleine Löcher (Glanz) füllen, die Punze des d bleibt
+                inv=1-m; nn_,ll_,ss_,_=cv2.connectedComponentsWithStats(inv)
+                for j_ in range(1,nn_):
+                    if ss_[j_,cv2.CC_STAT_AREA]<45*K*K: m[ll_==j_]=1
+                m=cv2.medianBlur(m*255,int(2.5*K)|1)//255
+                g=255-np.clip(dist*4,0,255); lo,hi=0.0,255.0
             else:
                 g=cv2.GaussianBlur(cv2.cvtColor(c,cv2.COLOR_BGR2GRAY),(0,0),1.2).astype(np.float32)
                 lo,hi=np.percentile(g,[50,99.6]); m=(g>lo+0.66*(hi-lo)).astype(np.uint8)
@@ -175,6 +209,16 @@ if __name__=='__main__':
         nn=[float(v) for v in re.findall(r'-?\d+\.?\d*',k['path'])]; lx=(min(nn[0::2])+max(nn[0::2]))/2-k['cx'] if nn else 0; ly=(min(nn[1::2])+max(nn[1::2]))/2-k['cy'] if nn else 0
         print(f"{k['id']:7s} {k['src']} {k['how']} shift=({dx:+.1f},{dy:+.1f}) Beschriftung zur Tastenmitte=({lx:+.1f},{ly:+.1f})")
         out['keys'].append({a:k[a] for a in ('id','kind','x','y','w','h','path')})
+    # 2nd: In den Nahaufnahmen glänzt der schwarze Druck (ungleichmäßiger Umriss). Im Gesamtfoto IMG_4995 ist er gleichmäßig
+    # dunkel → dessen Umriss nehmen und auf die gemessene Lage (Rahmenmitte +4,5/−2,2 zur Tastenmitte) setzen.
+    import re as _re2
+    old95={o['id']:o for o in json.load(open('/tmp/kp/traced.json'))['keys']}['2nd']['path']
+    nums=[float(v) for v in _re2.findall(r'-?\d+\.?\d*',old95)]; bx=(min(nums[0::2])+max(nums[0::2]))/2; by=(min(nums[1::2])+max(nums[1::2]))/2
+    k2=next(k for k in ks if k['id']=='2nd'); tx,ty=k2['cx']+4.5-bx,k2['cy']-2.2-by
+    def _mv(mt):
+        v=[float(q) for q in mt.group(2).split()]
+        return mt.group(1)+' '.join(f"{(q+tx) if j%2==0 else (q+ty):.1f}" for j,q in enumerate(v))
+    next(o for o in out['keys'] if o['id']=='2nd')['path']=_re2.sub(r'([MLC])([-0-9. ]+)',_mv,old95)
     # „(“ ist das Spiegelbild von „)“ (auf der „(“-Taste sitzt im Foto ein Staubkorn im Strich) → identische Größe und Höhe
     import re as _re
     kp={k['id']:k for k in ks}; rp=next(o for o in out['keys'] if o['id']=='rpar'); lp=next(o for o in out['keys'] if o['id']=='lpar')
@@ -262,7 +306,17 @@ if __name__=='__main__':
         if gy1<2035:
             # oberste zwei Beschriftungsreihen liegen in IMG_5078 im Lichtreflex (i-Punkte und Ränder gehen verloren):
             # hier die saubere, etwas weichere Maske aus IMG_4995 verwenden
-            m=cv2.GaussianBlur(ref,(0,0),K*0.6)>0.5; m=m.astype(np.uint8); dx=dy=0
+            r8=ref.astype(np.uint8); bx_=regbox(r8,only=True)
+            # Kästchen beiseitelegen, beim Rest unterbrochene Haarstriche (kursives d, x) schließen
+            nb,lb=cv2.connectedComponents(r8); isbox=np.unique(lb[(bx_>0)&(r8>0)]); rest=r8.copy(); rest[np.isin(lb,isbox[isbox>0])]=0
+            ital=(gx0+gx1)/2<1090            # d/dx und ∫…dx: kursive Zeichen mit Haarstrichen
+            rest=cv2.morphologyEx(rest,cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(int((3.4 if ital else 1.6)*K)|1,)*2))
+            if ital:
+                nr,lr,sr,_=cv2.connectedComponentsWithStats(rest)
+                for j_ in range(1,nr):
+                    if sr[j_,cv2.CC_STAT_AREA]<14*K*K: rest[lr==j_]=0        # abgerissene Strichenden
+            m=rest|bx_
+            m=(cv2.GaussianBlur(m.astype(np.float32),(0,0),K*0.6)>0.5).astype(np.uint8); dx=dy=0
         if DBG: cv2.imwrite(f'/tmp/hi/dbg/g{i}.png',cv2.hconcat([m0*255,m*255]))
         paths.append(trace(m,gx0-dx/K,gy0-dy/K))
         print('Label',i,src,int(dist),'dx,dy=%.1f,%.1f score=%.2f'%(dx/K,dy/K,score))

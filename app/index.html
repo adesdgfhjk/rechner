@@ -21,9 +21,14 @@
     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
   body { display: flex; justify-content: center; align-items: center; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
   #dev { width: calc(var(--u) * 100); }
-  #bezel { margin: 0 calc(var(--u) * 1.5) calc(var(--u) * 5); background: #111; border-radius: calc(var(--u) * 2.4);
+  #bezel { margin: 0 calc(var(--u) * 1.5) calc(var(--u) * 5); background: linear-gradient(180deg, #19191b, #0c0c0d); border-radius: calc(var(--u) * 2.4);
+    box-shadow: 0 calc(var(--u) * .6) calc(var(--u) * 1) rgba(0,0,0,.45);
     padding: calc(var(--u) * 1.5) calc(var(--u) * 1.5) calc(var(--u) * 2.2); }
-  #screen { background: var(--lcd); border-radius: calc(var(--u) * 1.2); padding: 0 calc(var(--u) * 1) calc(var(--u) * 1.2); }
+  #screen { position: relative; background: var(--lcd); border-radius: calc(var(--u) * .5); padding: 0 calc(var(--u) * 1) calc(var(--u) * 1.2); }
+  /* Das LCD liegt unter dem Glas (nicht laminiert): weicher Schattenabsatz am Rand, oben am stärksten */
+  #screen::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    box-shadow: inset 0 calc(var(--u) * 1.1) calc(var(--u) * 1.3) rgba(0,0,0,.42), inset calc(var(--u) * .6) 0 calc(var(--u) * .9) rgba(0,0,0,.2),
+      inset calc(var(--u) * -.5) 0 calc(var(--u) * .8) rgba(0,0,0,.16), inset 0 calc(var(--u) * -.35) calc(var(--u) * .6) rgba(0,0,0,.12); }
   #status { position: relative; height: calc(var(--u) * 4.5); font-weight: 700; font-size: calc(var(--u) * 2.7); color: #2a2b28; }
   #status span { position: absolute; top: calc(var(--u) * 0.9); transform: translateX(-50%); letter-spacing: .02em; }
   #lcd { display: block; width: 100%; image-rendering: pixelated; }

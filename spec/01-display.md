@@ -108,3 +108,4 @@ MEMORY CLEARED
 - Restabweichungen (Pixel): 5059 40, 5060 140, 5061 1, 5062 4, 5063 117, 5064 60, 5065 131, 5066 245, 5067 125, 5068 70, 5069 59, 5070 46, 5071 70, 5072 63, 5073 50, 5074 64, 5075 156 — überwiegend Ränder der Markierungsbalken in Menüs und Fotounschärfe.
 
 - Anzeige nutzt die volle verfügbare Breite (krummer Maßstab erlaubt, Pixelkanten auf ganzen Gerätepixeln; Spalt zwischen LCD-Pixeln erst ab Maßstab 6).
+- Displayrahmen: Das LCD liegt unter dem Glas (nicht laminiert). Nachgebildet als weicher Schattenabsatz innen am Rand des Displays (oben am stärksten), Glasfläche mit leichtem Verlauf und weichem Schatten; kleine Eckenrundung.

@@ -105,3 +105,6 @@ Die Werte werden in Phase 5 mit entzerrtem Foto auf ±1 % genau vermessen.
 - Rechentasten +, ◀▶≈, enter und 2nd liegen 6–8 px höher als das Raster (Deckfläche in den Nahaufnahmen gemessen); dadurch sitzt f◀▶d nicht mehr zu hoch.
 - Tasten und Navigationsfeld haben einen weichen, kleinen Schatten (drop-shadow 0/13/9 Tastatureinheiten ≈ 3,5 px auf dem iPhone, 70 %) nur unter der Tastenfläche; Navigationsfeld mit leichtem Verlauf. Gedrückt: abgedunkelt, ohne Schatten.
 - Schatten und Druck-Rückmeldung ohne CSS-Filter: Safari (iPhone) wendet CSS-Filter nicht auf einzelne SVG-Teile an, deshalb war der Schatten dort unsichtbar und gedrückte Tasten wurden nicht abgedunkelt. Jetzt: eigene Schattenebene (alle Tastenumrisse schwarz, 8 Einheiten nach unten, SVG-Weichzeichner 5, 55 % Deckkraft – nach Rückmeldung „zu stark“ abgeschwächt) und je Taste eine Überlagerung für den Druckzustand (helle/blaue Tasten dunkler, schwarze heller).
+- Platzhalter-Kästchen (weiß und blau) werden als saubere Rechtecke mit gleichmäßiger Strichstärke gezeichnet (`regbox`); der Farbklecks in der Ecke des großen Integral-Kästchens ist ein Druckfehler am Gerät und wird nicht nachgebildet.
+- 2nd: Umriss aus IMG_4995 (dort glänzt der Druck nicht), Lage aus der Nahaufnahme.
+- Kursive blaue Beschriftungen (d/dx, ∫…dx): Haarstriche werden geschlossen, abgerissene Strichenden entfernt.
