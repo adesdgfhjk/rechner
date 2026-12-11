@@ -177,12 +177,14 @@ export class Calc {
       case 'down': e.vertical(1); return;
       case 'del': e.del(); return;
       case 'clear':
-        // In einem MathPrint-Feld nur dieses Feld leeren; ist es schon leer, das umgebende Feld (IMG_0483/0486)
+        // In einem MathPrint-Feld: volles Feld leeren; leeres Feld → das Element entfernen,
+        // Cursor ans Ende des umgebenden Feldes (Philipp 11.12., IMG_0483/0486)
         if (e.depth > 0) {
           if (e.curLine.length) { e.curLine.splice(0); e.cur.pos = 0; return; }
-          const pp = e.cur.path.slice(0, -1);
-          if (pp.length) { e.cur = { path: pp, pos: 0 }; e.curLine.splice(0); return; }
-          e.clear(); return;
+          const pp = e.cur.path.slice(0, -1), ni = e.cur.path[e.cur.path.length - 1][0];
+          lineAt(e.line, pp).splice(ni, 1);
+          e.cur = { path: pp, pos: ni };
+          return;
         }
         if (!e.isEmpty()) e.clear(); else this.history = [];
         return;

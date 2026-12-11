@@ -79,12 +79,15 @@ describe('Tastenfolgen', () => {
     expect(c.idle).toBe(false);
     expect(new Calc().idle).toBe(false);
   });
-  test('clear im Exponenten leert nur das Feld, dann das umgebende (IMG_0486)', () => {
-    const c = calc('1 pow 2 pow 3 pow 4 pow 5 clear');
-    expect(c.ed.line.length).toBe(2); // 1 und Hochzahl bleiben
-    c.press('clear');
+  test('clear im Exponenten: Feld leeren, dann Kästchen entfernen (Philipp 11.12.)', () => {
     const P = (k: any[]) => ({ t: 'pow', k: [k] });
     const C = (s: string) => ({ t: 'c', s });
+    const c = calc('1 pow 2 pow 3 pow 4 pow 5 clear');
+    expect(c.ed.line).toEqual([C('1'), P([C('2'), P([C('3'), P([C('4'), P([])])])])]);
+    c.press('clear'); // leeres Kästchen entfernen, Cursor hinter der 4
+    expect(c.ed.line).toEqual([C('1'), P([C('2'), P([C('3'), P([C('4')])])])]);
+    expect(c.ed.cur.pos).toBe(1);
+    c.press('clear'); // Feld mit der 4 leeren → 1²³□ (IMG_0486)
     expect(c.ed.line).toEqual([C('1'), P([C('2'), P([C('3'), P([])])])]);
   });
   test('1/1001 mit Bruchvorlage ist dezimal (IMG_5058)', () => {

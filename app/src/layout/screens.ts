@@ -36,7 +36,9 @@ export function drawMode(fb: FB, rows: { opts: string[]; val: number }[], cur: {
       drawText(fb, SMALL, o, x, top);
       const isCur = cur.r === ri && cur.c === ci;
       const on = r.val === ci;
-      if ((on && !(isCur && blinkOff)) || (isCur && !blinkOff && !on)) mark(fb, x, top - 1, w, 12);
+      // Cursor blinkt: voller schwarzer Block ↔ normaler Zustand (Philipp 11.12., IMG_5014/5015)
+      if (isCur && !blinkOff) fb.fill(x - 1, top - 1, w, 12);
+      else if (on) mark(fb, x, top - 1, w, 12);
       x += w + SMALL.cell - (/^\d$/.test(o) ? 2 : 0);
     });
   });

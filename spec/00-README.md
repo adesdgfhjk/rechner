@@ -39,6 +39,7 @@ Ein Verhalten, das weder durch Foto noch Handbuch belegt ist, wird als **[offen]
 | 11.12.2026 | Startbildschirm nur nach Reset; beim Öffnen letzter Zustand | Philipp |
 | 11.12.2026 | Fotos IMG_5055–5057: Bruchgrenze Nenner ≤ 1000 (1/1000 Bruch, 1/9999 dezimal), √2÷2 = √2/2 | Claude |
 | 11.12.2026 | Phase 3 begonnen: erster Testlink /rechner/v2/ | Claude |
+| 11.12.2026 | Rückmeldung 3: clear-Regel genau beschrieben, Mode-Cursor blinkt voll schwarz ↔ normal | Philipp |
 | 11.12.2026 | Rückmeldung 2 + IMG_5058, IMG_0477–0486: Bruchgrenze 1000 belegt, clear pro Feld, MathPrint-Cursor mit Pfeil, Integral mit Klammern | Philipp / Claude |
 | 11.12.2026 | Rückmeldung Philipp + IMG_0467–0476: kein Cursor nach enter, 2nd 1–6 = A–F, Negationszeichen, neutrale Farben | Philipp / Claude |
 | 11.12.2026 | Fotos IMG_5052–5054: ÷ nur bei rein rationalen Quotienten dezimal, Vorlage 1/1000 bleibt Bruch | Claude |
