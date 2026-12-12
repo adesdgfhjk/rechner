@@ -67,7 +67,7 @@ test/
 | 2 ✓ | Zahlenmodell `num/` + Parser `eval/` (nur Rechnen, ohne Oberfläche) | Testkatalog 5.1–5.5 rechnerisch grün (erledigt 11.12.) |
 | 3 (läuft) | Editor + Hauptbildschirm + Verlauf + Cursor + Mode-Menü; erste Tastatur zum Testen | Pixel-Sollbilder D-01 … D-05; Tastenfolgen 5.1–5.5. Stand 11.12.: Editor, Verlauf, Mode-Menü, MATH-Menü, Fehlerbild, Reset, Testlink /rechner/v2/ |
 | 4 ✓ | Tastatur nach 04 + iPhone-Bedienung + Speicherung + Veröffentlichung | Test auf Philipps iPhone |
-| 5 (läuft) | Menüs math/recall/clear var/reset/constants/convert/complex, Zahlensysteme. Stand 11.12.: recall, random, clear var, reset, Umrechnungen, Konstanten fertig; Abgleich mit Handbuch-Bildern läuft. Brüche, Hochzahlen und kleine Schrift abgeglichen. Als Nächstes: set op/op, Zahlensysteme, komplexe Zahlen, CLASSIC-Darstellung | 5.3, 5.9, Menüfotos, HB-Bilder |
+| 5 (läuft) | Menüs math/recall/clear var/reset/constants/convert/complex, Zahlensysteme. Stand 11.12.: recall, random, clear var, reset, Umrechnungen, Konstanten fertig; Abgleich mit Handbuch-Bildern läuft. Brüche, Hochzahlen und kleine Schrift abgeglichen. set op/op und Zahlensysteme fertig. Als Nächstes: komplexe Zahlen, CLASSIC-Darstellung | 5.3, 5.9, Menüfotos, HB-Bilder |
 | 6 | Daten, Statistik, Verteilungen, Tabelle, op, expr-eval | 5.6, 5.8 |
 | 7 | Matrizen, Vektoren, Löser | 5.7 |
 | 8 | CLASSIC-Modus, Feinschliff, Gerätevergleich Seite an Seite | Abnahme durch Philipp |

@@ -122,3 +122,12 @@ Alle Texte wörtlich nach HB S. 74–78 (u. a. Argument, Bad Guess, Bounds, Brea
 - `2nd )` (op): hängt die Operation an die Eingabe und rechnet sofort. Ohne Eingabe wird das letzte Ergebnis als Zahl eingesetzt. Vor dem Ergebnis steht `n=1` in kleiner Schrift, 11 px Abstand; folgt op direkt auf ein op-Ergebnis, zählt n weiter.
 - Ohne gespeicherte Operation: Meldung „[2nd] [set op]: / Operation / is not defined.“ **[offen: Zeilenlage am Gerät nicht geprüft]**
 - Die Operation bleibt gespeichert (auch nach Schließen der App); Reset löscht sie.
+
+## 2.13 Zahlensysteme und Logik (HB S. 64–66, Bilder 65-320 … 66-327)
+- Modus DEC/HEX/BIN/OCT legt fest, wie Zahlen ohne Kennbuchstabe gelesen und Ergebnisse angezeigt werden. Ergebnisse in HEX/BIN/OCT tragen den Kennbuchstaben h/b/o. Statuszeile zeigt H, B oder O.
+- `2nd 9` TYPE: Kennbuchstabe h, b, d, o direkt hinter der Zahl, unabhängig vom Modus. Hex-Ziffern A–F über `2nd 1` … `2nd 6` (fette Form).
+- `2nd 9` CONVR: `▶Hex ▶Bin ▶Dec ▶Oct` am Ende der Eingabe, auf leerer Zeile mit `ans` davor.
+- `2nd 9` LOGIC: `and or xor xnor nand` als Operatoren mit Leerzeichen davor und danach, `not(` und `2's(` als Funktionen. Rang: and/nand unter + −, or/xor/xnor darunter.
+- Wortbreite 10 Stellen je System: BIN 10 Bit, OCT 30 Bit, HEX 40 Bit, negative Zahlen im Zweierkomplement (11111 xnor 10101 = 1111110101b; 2's(FF) = FFFFFFFF01h).
+- **[offen, am Gerät nicht geprüft]** Fehlerarten: Zahl außerhalb der Wortbreite → Overflow; ungültige Ziffer → Syntax; nicht ganzzahliger Wert bei Logik oder Anzeige im System → Invalid data type.
+- Eine Zeile mit genau 16 Zeichen wird ganz gezeigt, ohne Rollpfeil.

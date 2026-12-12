@@ -99,6 +99,22 @@ describe('Tastenfolgen', () => {
     keys(c, '2nd mul clear 2nd mode 2nd rpar'); // clear im Bildschirm op= löscht die Operation
     expect(c.screen).toBe('msg');
   });
+  test('Zahlensysteme und Logik (HB S. 64–66)', () => {
+    const HEX = 'mode down down down down right enter clear ', BIN = 'mode down down down down right right enter clear ';
+    expect(last(calc('127 2nd 9 1 enter'))).toBe('7Ｆh');
+    expect(last(calc('255 2nd 9 2 enter'))).toBe('11111111b');
+    expect(last(calc('neg 1 2nd 9 2 enter'))).toBe('1111111111b');           // Zweierkomplement, 10 Bit
+    expect(calc('512 2nd 9 2 enter').error?.code).toBe('OVERFLOW');          // passt nicht in 10 Bit
+    expect(last(calc('neg 1 2nd 9 4 enter'))).toBe('7777777777o');           // 30 Bit
+    expect(calc('2nd 6 enter').error?.code).toBe('SYNTAX');                  // Hex-Ziffer ohne h im Modus DEC
+    expect(last(calc('2nd 6 2nd 9 right 1 add 1 enter'))).toBe('16');        // Fh+1
+    expect(last(calc(HEX + '2nd 6 2nd 6 add 1 enter'))).toBe('100h');
+    expect(last(calc(HEX + '2nd 6 2nd 6 2nd 9 3 enter'))).toBe('255');       // ▶Dec
+    expect(calc(BIN + '12 enter').error?.code).toBe('SYNTAX');               // 2 ist keine Binärziffer
+    expect(last(calc(BIN + '10 2nd 9 right 3 enter'))).toBe('1010b');        // 10d im Modus BIN
+    expect(last(calc('6 2nd 9 left 1 3 add 1 enter'))).toBe('4');            // and bindet schwächer als +
+    expect(calc('1 dot 5 2nd 9 left 1 3 enter').error?.code).toBe('DATA_TYPE');
+  });
   test('Überschreiben ist Standard, 2nd delete fügt ein', () => {
     const c = calc('1 2 3 left left 9 enter');
     expect(last(c)).toBe('193');

@@ -4,6 +4,8 @@ import { CalcError } from '../num/errors';
 
 export type Node =
   | { k: 'num'; s: string }
+  | { k: 'bnum'; s: string; suf: '' | 'h' | 'b' | 'o' | 'd' }
+  | { k: 'logic'; op: 'and' | 'or' | 'xor' | 'xnor' | 'nand'; a: Node; b: Node }
   | { k: 'const'; name: 'pi' | 'e' | 'i' }
   | { k: 'var'; name: string }
   | { k: 'ans' }
@@ -30,9 +32,26 @@ export function parse(toks: Tok[]): Parsed {
 
   function startsOperand(t: Tok | undefined): boolean {
     if (!t) return false;
-    return ['num', 'const', 'var', 'ans', '(', 'fn', 'frac', 'mixed', 'sqrt', 'root', 'exp10', 'expE', 'abs', 'sum', 'prod', 'nderiv', 'fnint', 'neg'].includes(t.k);
+    return ['num', 'bnum', 'const', 'var', 'ans', '(', 'fn', 'frac', 'mixed', 'sqrt', 'root', 'exp10', 'expE', 'abs', 'sum', 'prod', 'nderiv', 'fnint', 'neg'].includes(t.k);
   }
 
+  // Ebene 11: or xor xnor; Ebene 10: and nand (HB S. 9)
+  function pOr(): Node {
+    let a = pAnd();
+    for (let t = peek(); t && t.k === 'logic' && (t.name === 'or' || t.name === 'xor' || t.name === 'xnor'); t = peek()) {
+      i++;
+      a = { k: 'logic', op: t.name, a, b: pAnd() };
+    }
+    return a;
+  }
+  function pAnd(): Node {
+    let a = pAdd();
+    for (let t = peek(); t && t.k === 'logic' && (t.name === 'and' || t.name === 'nand'); t = peek()) {
+      i++;
+      a = { k: 'logic', op: t.name, a, b: pAdd() };
+    }
+    return a;
+  }
   // Ebene 9: + −
   function pAdd(): Node {
     let a = pMul();
@@ -87,7 +106,7 @@ export function parse(toks: Tok[]): Parsed {
     const out: Node[] = [];
     if (peek()?.k === ')') { i++; return out; }
     for (;;) {
-      out.push(pAdd());
+      out.push(pOr());
       const t = peek();
       if (t?.k === ',') { i++; continue; }
       if (t?.k === ')') { i++; return out; }
@@ -101,11 +120,12 @@ export function parse(toks: Tok[]): Parsed {
     i++;
     switch (t.k) {
       case 'num': return { k: 'num', s: t.s };
+      case 'bnum': return { k: 'bnum', s: t.s, suf: t.suf };
       case 'const': return { k: 'const', name: t.name };
       case 'var': return { k: 'var', name: t.name };
       case 'ans': return { k: 'ans' };
       case '(': {
-        const e = pAdd();
+        const e = pOr();
         if (peek()?.k === ')') i++;
         else if (peek()) fail();
         return e;
@@ -129,7 +149,7 @@ export function parse(toks: Tok[]): Parsed {
   }
 
   if (toks.length === 0) fail();
-  const node = pAdd();
+  const node = pOr();
   const conv: ConvName[] = [];
   let sto: string | undefined;
   while (peek()?.k === 'conv') conv.push((toks[i++] as { name: ConvName }).name);

@@ -59,6 +59,7 @@ const INVFN = /^(sin|cos|tan|sinh|cosh|tanh)⁻¹\($/;
 
 function charBox(s: string, ctx: Ctx): Box {
   if (s === '⦅' || s === '⦆') return tallParen(s === '⦅');
+  if (/^#[hbod]$/.test(s)) return text(s[1], ctx); // Kennbuchstabe des Zahlensystems
   const kc = constOf(s);
   if (kc) return text(kc.sym, ctx); // Konstante: Symbol wie im Menü (IMG_5134)
   // Hex-Ziffern A–F haben eine eigene, fette Form (IMG_5060)
@@ -223,6 +224,7 @@ function numPart(s: string, ctx: Ctx): Box {
 }
 
 export function resultBox(s: string): Box {
+  if (/^[0-9Ａ-Ｆ]+[hbo]$/.test(s)) return text(s, 'big'); // Ergebnis im Zahlensystem, z. B. 7Ｆh
   // E-Schreibweise: Mantisse groß, kleines E, Exponent groß (IMG_4986)
   let m = /^(-?[\d.]+)E(-?\d+)$/.exec(s);
   if (m) return row([text(m[1].replace('-', '⁻'), 'big'), text('ᴇ', 'big'), text(m[2].replace('-', '⁻'), 'big')]);

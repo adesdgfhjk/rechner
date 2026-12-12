@@ -2,6 +2,7 @@
 import { Node, Parsed, parse } from './parse';
 import { Tok, lex } from './tokens';
 import { convert } from './units';
+import { Base, baseOf, parseBase, formatBase, logic } from './basen';
 import { CalcError } from '../num/errors';
 import { Dec } from '../num/dec';
 import * as T from '../num/transc';
@@ -12,8 +13,8 @@ import {
 import { formatReal, formatExact, formatMixed, formatDMS, NumMode, DEFAULT_MODE } from '../num/format';
 
 export type Angle = 'deg' | 'rad' | 'grad';
-export type Env = { angle: Angle; vars: Record<string, Real>; ans: Real; rng: { s1: bigint; s2: bigint } };
-export const newEnv = (): Env => ({ angle: 'deg', vars: Object.fromEntries('xyztabcd'.split('').map(v => [v, ZERO])), ans: ZERO, rng: { s1: 12345n, s2: 67890n } });
+export type Env = { angle: Angle; vars: Record<string, Real>; ans: Real; rng: { s1: bigint; s2: bigint }; base: Base };
+export const newEnv = (): Env => ({ angle: 'deg', vars: Object.fromEntries('xyztabcd'.split('').map(v => [v, ZERO])), ans: ZERO, rng: { s1: 12345n, s2: 67890n }, base: 'dec' });
 
 // ---------- Winkel ----------
 /** Winkel im aktuellen Modus als Bruchteil einer Umdrehung, falls exakt. */
@@ -119,7 +120,19 @@ export function seed(env: Env, v: Real) {
 export function evalNode(n: Node, env: Env): Real {
   const ev = (x: Node) => evalNode(x, env);
   switch (n.k) {
+    case 'bnum': {
+      const b = n.suf ? baseOf(n.suf) : env.base;
+      if (b === 'dec') { if (!/^\d+$/.test(n.s)) throw new CalcError('SYNTAX'); return R.int(BigInt(n.s)); }
+      return R.int(parseBase(n.s, b));
+    }
+    case 'logic': {
+      const a = asInt(ev(n.a)), b = asInt(ev(n.b));
+      if (a === null || b === null) throw new CalcError('DATA_TYPE');
+      return R.int(logic(n.op, a, b));
+    }
     case 'num': {
+      // in HEX/BIN/OCT sind Zahlen ohne Kennbuchstabe Ziffern des eingestellten Systems
+      if (env.base !== 'dec') { if (!/^\d+$/.test(n.s)) throw new CalcError('SYNTAX'); return R.int(parseBase(n.s, env.base)); }
       const v = Dec.parse(n.s);
       // Ganze Zahlen und Zahlen ohne Komma sind exakt; Dezimalpunkt macht dezimal (HB S. 14)
       if (n.s.includes('.') || n.s.includes('E')) {
@@ -313,6 +326,8 @@ function fn(name: string, a: Real[], env: Env, base?: Real): Real {
       if (name === 'fPart') return R.dec(Dec.sub(v, v.trunc(), T.WP));
       return R.dec(v.floor());
     }
+    case 'not': { arity(1); const k = asInt(a[0]); if (k === null) throw new CalcError('DATA_TYPE'); return R.int(~k); }
+    case 'twos': { arity(1); const k = asInt(a[0]); if (k === null) throw new CalcError('DATA_TYPE'); return R.int(-k); }
     case 'randint': {
       arity(2);
       const lo = asInt(a[0]), hi = asInt(a[1]);
@@ -411,8 +426,16 @@ export function primeFactors(n: bigint): [bigint, number][] {
 
 export function run(p: Parsed, env: Env, mode: NumMode = DEFAULT_MODE): Result {
   let value = evalNode(p.node, env);
-  let text = formatReal(value, mode);
+  // Anzeige im eingestellten Zahlensystem; ▶Hex ▶Bin ▶Oct ▶Dec am Ende der Eingabe hat Vorrang
+  const inBase = (b: Base) => {
+    if (b === 'dec') return formatReal(value, mode);
+    const n = asInt(value);
+    if (n === null) throw new CalcError('DATA_TYPE');
+    return formatBase(n, b);
+  };
+  let text = inBase(env.base);
   for (const c of p.conv) {
+    if (c.startsWith('b:')) { text = inBase(c.slice(2) as Base); continue; }
     if (c === 'mixed') text = formatMixed(value);
     else if (c === 'dms') text = formatDMS(angleIn(value, env.angle, 'deg'));
     else if (c === 'pfactor') {

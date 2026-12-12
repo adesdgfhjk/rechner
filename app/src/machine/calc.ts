@@ -51,6 +51,7 @@ const MENUS: Record<string, { tabs: string[]; items: string[][] }> = {
   },
   reset: { tabs: ['RESET'], items: [['No', 'Yes']] },
   clearvar: { tabs: ['CLEAR VAR'], items: [['Yes', 'No']] },
+  basen: { tabs: ['CONVR', 'TYPE', 'LOGIC'], items: [['▶Hex', '▶Bin', '▶Dec', '▶Oct'], ['h', 'b', 'd', 'o'], ['and', 'or', 'xor', 'xnor', 'not(', "2's(", 'nand']] },
   random: { tabs: ['RANDOM'], items: [['rand', 'randint(']] },
   constants: { tabs: ['NAMES', 'UNITS'], items: [CONSTS.map(c => `${c.sym} ${c.name}`), CONSTS.map(c => `${c.sym} ${c.unit}`)] },
   convert: { tabs: ['CONVERSIONS'], items: [GROUPS.map(g => g.menu)] },
@@ -246,6 +247,7 @@ export class Calc {
       case 'sto': return this.openMenu('recall');
       case 'fact': return this.openMenu('random');
       case '8': return this.openMenu('convert');
+      case '9': return this.openMenu('basen');
       case 'lpar': return this.openMenu('constants');
       case 'mul': return this.openSetop();
       case 'rpar': return this.applyOp();
@@ -289,6 +291,7 @@ export class Calc {
       e.load(this.history[this.history.length - 1].input);
     }
     try {
+      this.env.base = this.mode.base;
       const r = run(parse(toTokens(e.line)), this.env, this.numMode());
       this.history.push({ input: autoParens(clone(e.line)), value: r.value, text: r.text });
       if (this.history.length > 30) this.history.shift();
@@ -373,6 +376,12 @@ export class Calc {
         if (item === 'Yes') this.reset();
         return;
       case 'random': e.type(item); return;
+      case 'basen':
+        if (m.tab === 0) { this.startEntry(); e.type(item); }
+        else if (m.tab === 1) e.type('#' + item);
+        else if (item.endsWith('(')) e.type(item);
+        else { this.startEntry(); e.type(` ${item} `); }
+        return;
       case 'constants': e.type(constNode(CONSTS[m.sel])); return;
       case 'convert': this.grid = { g: m.sel, items: gridItems(m.sel), sel: 0 }; this.screen = 'grid'; return;
       case 'recall': {
@@ -518,6 +527,7 @@ export function textToLine(s: string): Line {
     }
     if (c === '-') { out.push(ch(out.length && !is2D(out[out.length - 1]) && (out[out.length - 1] as { s: string }).s !== 'E' ? '-' : '~')); continue; }
     if (c === '∗') { out.push(ch('∗')); continue; }
+    if (/[hbo]/.test(c) && i === s.length - 1 && /^[0-9Ａ-Ｆ]+[hbo]$/.test(s)) { out.push(ch('#' + c)); continue; }
     out.push(ch(c));
   }
   return out;

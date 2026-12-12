@@ -2,10 +2,12 @@
 // verschachtelte Folgen. Spezifikation 02, 2.2 und 03, 3.3.
 
 export type PostName = 'sq' | 'inv' | 'fact' | 'pct' | 'deg' | 'min' | 'sec' | 'rad' | 'grad';
-export type ConvName = 'mixed' | 'fd' | 'dms' | 'pfactor' | `u:${string}`; // u:<Umrechnung>, z. B. u:°F▶°C
+export type ConvName = 'mixed' | 'fd' | 'dms' | 'pfactor' | `u:${string}` | 'b:hex' | 'b:bin' | 'b:dec' | 'b:oct'; // u:<Umrechnung>, z. B. u:°F▶°C
 
 export type Tok =
   | { k: 'num'; s: string } // Ziffern, Punkt, E-Exponent (Minus als ~)
+  | { k: 'bnum'; s: string; suf: '' | 'h' | 'b' | 'o' | 'd' } // Zahl mit Hex-Ziffern und/oder Kennbuchstabe (HB S. 65)
+  | { k: 'logic'; name: 'and' | 'or' | 'xor' | 'xnor' | 'nand' }
   | { k: 'op'; v: '+' | '-' | '*' | '/' }
   | { k: 'neg' }
   | { k: '(' } | { k: ')' } | { k: ',' }
@@ -29,7 +31,7 @@ export type Tok =
   | { k: 'fnint'; v: string; lo: Tok[]; hi: Tok[]; f: Tok[]; tol?: Tok[] };
 
 const FN = ['asinh', 'acosh', 'atanh', 'sinh', 'cosh', 'tanh', 'asin', 'acos', 'atan', 'sin', 'cos', 'tan', 'ln', 'log',
-  'randint', 'abs', 'round', 'iPart', 'fPart', 'int', 'min', 'max', 'mod', 'lcm', 'gcd', 'PRx', 'PRy', 'RPr', 'RPt'];
+  'randint', 'not', 'twos', 'abs', 'round', 'iPart', 'fPart', 'int', 'min', 'max', 'mod', 'lcm', 'gcd', 'PRx', 'PRy', 'RPr', 'RPt'];
 const VARS = 'xyztabcd';
 
 /**

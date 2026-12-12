@@ -188,7 +188,7 @@ const FN_MAP: Record<string, string> = {
   'sin(': 'sin', 'cos(': 'cos', 'tan(': 'tan', 'sin⁻¹(': 'asin', 'cos⁻¹(': 'acos', 'tan⁻¹(': 'atan',
   'sinh(': 'sinh', 'cosh(': 'cosh', 'tanh(': 'tanh', 'sinh⁻¹(': 'asinh', 'cosh⁻¹(': 'acosh', 'tanh⁻¹(': 'atanh',
   'ln(': 'ln', 'log(': 'log', 'abs(': 'abs', 'round(': 'round', 'iPart(': 'iPart', 'fPart(': 'fPart', 'int(': 'int',
-  'randint(': 'randint', 'min(': 'min', 'max(': 'max', 'mod(': 'mod', 'lcm(': 'lcm', 'gcd(': 'gcd',
+  'randint(': 'randint', 'not(': 'not', "2's(": 'twos', 'min(': 'min', 'max(': 'max', 'mod(': 'mod', 'lcm(': 'lcm', 'gcd(': 'gcd',
   'P▶Rx(': 'PRx', 'P▶Ry(': 'PRy', 'R▶Pr(': 'RPr', 'R▶Pθ(': 'RPt',
 };
 const POST: Record<string, Tok> = {
@@ -196,7 +196,7 @@ const POST: Record<string, Tok> = {
   '°': { k: 'post', name: 'deg' }, '′': { k: 'post', name: 'min' }, '″': { k: 'post', name: 'sec' }, 'ʳ': { k: 'post', name: 'rad' }, 'ᵍ': { k: 'post', name: 'grad' },
 };
 const CONV: Record<string, Tok> = {
-  '▶n/d↔Un/d': { k: 'conv', name: 'mixed' }, '▶f↔d': { k: 'conv', name: 'fd' }, '▶DMS': { k: 'conv', name: 'dms' }, '▶Pfactor': { k: 'conv', name: 'pfactor' },
+  '▶n/d↔Un/d': { k: 'conv', name: 'mixed' }, '▶f↔d': { k: 'conv', name: 'fd' }, '▶Hex': { k: 'conv', name: 'b:hex' }, '▶Bin': { k: 'conv', name: 'b:bin' }, '▶Dec': { k: 'conv', name: 'b:dec' }, '▶Oct': { k: 'conv', name: 'b:oct' }, '▶DMS': { k: 'conv', name: 'dms' }, '▶Pfactor': { k: 'conv', name: 'pfactor' },
 };
 
 export function toTokens(l: Line): Tok[] {
@@ -222,15 +222,23 @@ export function toTokens(l: Line): Tok[] {
       continue;
     }
     const s = n.s;
-    if (/^[0-9.]$/.test(s) || s === 'E') {
-      // Zahl sammeln: Ziffern, Punkt, E und Minus direkt nach E
-      let num = '';
+    if (/^[0-9.Ａ-Ｆ]$/.test(s) || s === 'E') {
+      // Zahl sammeln: Ziffern, Punkt, E und Minus direkt nach E; Hex-Ziffern Ａ–Ｆ; Kennbuchstabe #h #b #o #d danach
+      let num = '', hex = false;
       for (; i < l.length; i++) {
         const m = l[i];
         if (is2D(m)) break;
         if (/^[0-9.]$/.test(m.s) || m.s === 'E') num += m.s;
-        else if (m.s === '~' && num.endsWith('E')) num += '-';
+        else if (/^[Ａ-Ｆ]$/.test(m.s)) { num += String.fromCharCode(m.s.charCodeAt(0) - 0xff21 + 65); hex = true; }
+        else if (m.s === '~' && num.endsWith('E') && !hex) num += '-';
         else break;
+      }
+      const sufNode = l[i];
+      const suf = sufNode && !is2D(sufNode) && /^#[hbod]$/.test(sufNode.s) ? sufNode.s[1] as 'h' | 'b' | 'o' | 'd' : '';
+      if (suf || hex) {
+        if (!suf) i--;
+        out.push({ k: 'bnum', s: num, suf });
+        continue;
       }
       i--;
       if (num.startsWith('E')) num = '1' + num;
@@ -243,6 +251,7 @@ export function toTokens(l: Line): Tok[] {
       if (v && !is2D(v)) { out.push({ k: 'sto', name: v.s }); i++; continue; }
     }
     if (FN_MAP[s]) { out.push({ k: 'fn', name: FN_MAP[s] }); continue; }
+    if (/^ (and|or|xor|xnor|nand) $/.test(s)) { out.push({ k: 'logic', name: s.trim() as 'and' }); continue; }
     if (POST[s]) { out.push(POST[s]); continue; }
     if (CONV[s]) { out.push(CONV[s]); continue; }
     const kc = constOf(s);

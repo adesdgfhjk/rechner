@@ -38,7 +38,7 @@ function drawRow(fb: FB, r: Row, top: number) {
   const base = top + 1 + asc;
   if (r.left) {
     const b = r.left;
-    if (b.w + 1 <= W) {
+    if (b.w - 1 <= W) { // 16 Zeichen passen ganz (HB-Bild 66-325), der Zeichenabstand rechts darf überstehen
       b.draw(fb, 1, base);
       if (r.leftSel) fb.invert(0, top, b.w + 1, h);
     } else {
