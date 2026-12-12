@@ -87,6 +87,18 @@ describe('Tastenfolgen', () => {
     expect(last(calc('1 2nd 8 3 down down enter enter'))).toBe('3.085677581E16');
     expect(last(calc('1 2nd 8 3 down enter enter'))).toBe('9.460730473E15');
   });
+  test('gespeicherte Operation (HB S. 46–47)', () => {
+    const c = calc('2nd rpar');
+    expect(c.screen).toBe('msg'); expect(c.msg![2]).toBe('is not defined.');
+    keys(c, 'clear 2nd mul mul 2 add 3 enter');
+    expect(c.screen).toBe('msg');
+    keys(c, 'clear 4 2nd rpar 2nd rpar 2nd rpar');
+    expect(last(c)).toBe('53'); expect(c.history[2].n).toBe(3);
+    keys(c, '7 enter 2nd rpar');            // nach einer normalen Rechnung beginnt n wieder bei 1
+    expect(last(c)).toBe('17'); expect(c.history[4].n).toBe(1);
+    keys(c, '2nd mul clear 2nd mode 2nd rpar'); // clear im Bildschirm op= löscht die Operation
+    expect(c.screen).toBe('msg');
+  });
   test('Überschreiben ist Standard, 2nd delete fügt ein', () => {
     const c = calc('1 2 3 left left 9 enter');
     expect(last(c)).toBe('193');

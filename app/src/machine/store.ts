@@ -21,7 +21,7 @@ function dec(_k: string, v: any): unknown {
 
 export function save(c: Calc) {
   try {
-    const s = { v: VERSION, mode: c.mode, vars: c.env.vars, ans: c.env.ans, rng: c.env.rng, history: c.history, line: c.ed.line };
+    const s = { v: VERSION, mode: c.mode, vars: c.env.vars, ans: c.env.ans, rng: c.env.rng, history: c.history, line: c.ed.line, op: c.op };
     localStorage.setItem(KEY, JSON.stringify(s, enc));
   } catch { /* Speicher voll oder gesperrt: ohne Speichern weiterarbeiten */ }
 }
@@ -38,6 +38,7 @@ export function load(c: Calc): boolean {
     c.env.ans = s.ans as Real;
     if (s.rng) c.env.rng = s.rng;
     c.history = s.history;
+    c.op = s.op ?? null;
     c.ed.load(s.line ?? []);
     c.idle = c.ed.isEmpty() && c.history.length > 0;
     return true;

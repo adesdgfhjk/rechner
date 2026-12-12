@@ -115,3 +115,10 @@ Alle Texte wörtlich nach HB S. 74–78 (u. a. Argument, Bad Guess, Bounds, Brea
 - `2nd 0` → RESET: Yes stellt Werkseinstellungen her, löscht Variablen, Verlauf, Statistik, gespeicherte Operation, ans; zeigt Startbildschirm 1.7.
 - Startbildschirm nur nach Reset (01, 1.7).
 - Die App speichert den gesamten Zustand lokal auf dem iPhone und stellt ihn beim nächsten Start wieder her (entspricht „Ausschalten behält alles“).
+
+## 2.12 Gespeicherte Operation (HB S. 46–47, Bilder 46-212 … 47-222)
+- `2nd ×` (set op): Bildschirm `op=` mit Eingabezeile ab Spalte 37. Leer: Hinweis „Enter operation.“ / „Set op:[enter]“ in Zeile 3 und 4, Pfeil ↓ unten rechts. Operatoren stehen hier ohne `ans` davor. `clear` löscht die Operation, `2nd quit` verlässt den Bildschirm.
+- `enter` speichert und zeigt die Meldung „Operation set! / [2nd][op] pastes / to Home Screen.“ (Zeilen zentriert, Zeile 2 und 3 ab Pixelzeile 24). Beliebige Taste schließt sie.
+- `2nd )` (op): hängt die Operation an die Eingabe und rechnet sofort. Ohne Eingabe wird das letzte Ergebnis als Zahl eingesetzt. Vor dem Ergebnis steht `n=1` in kleiner Schrift, 11 px Abstand; folgt op direkt auf ein op-Ergebnis, zählt n weiter.
+- Ohne gespeicherte Operation: Meldung „[2nd] [set op]: / Operation / is not defined.“ **[offen: Zeilenlage am Gerät nicht geprüft]**
+- Die Operation bleibt gespeichert (auch nach Schließen der App); Reset löscht sie.

@@ -167,7 +167,7 @@ Für jedes Foto mit eindeutig lesbarem Display wird ein 192 × 64-Sollbild erste
 - `app/test/geraet.test.ts`: 17 Fälle IMG_5059–5075, Raster aus `app/test/ref/`, Grenze = gemessene Abweichung + 15 Pixel.
 
 ## HB-Golden: Pixelvergleich mit Handbuch-Bildern
-- `app/test/hb.test.ts`: je Fall Bildschlüssel, Tastenfolge, erlaubte Abweichung. Stand 11.12.: 56 Fälle, 55 davon mit 0 Pixeln Abweichung.
+- `app/test/hb.test.ts`: je Fall Bildschlüssel, Tastenfolge, erlaubte Abweichung. Stand 12.12.: 67 Fälle, 66 davon mit 0 Pixeln Abweichung.
 - Werkzeuge: `tools/hbview.py` (App, Handbuch, Unterschied nebeneinander), `tools/hbfont.py` (Zeichenformen aus den Bildern mit den Schrifttabellen vergleichen und übernehmen).
 - Offen: 44-207 (2 Pixel): Klammer im Menüeintrag `randint(`.
 

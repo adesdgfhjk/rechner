@@ -72,6 +72,17 @@ const F: [string, string, number, string?][] = [
   ['12-052', 'mode down right right enter clear 350 mul 560 sto xvar enter 340 mul 610 sto xvar xvar enter', 0],
   ['12-053', 'mode down right right enter clear 350 mul 560 sto xvar enter 340 mul 610 sto xvar xvar enter 2nd sto', 0],
   ['13-054', 'mode down right right enter clear 350 mul 560 sto xvar enter 340 mul 610 sto xvar xvar enter clear clear 150 mul 2nd sto enter enter', 0],
+  ['46-212', '2nd mul', 0],
+  ['46-213', '2nd mul mul 2 add 3', 0],
+  ['46-214', '2nd mul mul 2 add 3 enter', 0],
+  ['46-215', '2nd mul mul 2 add 3 enter clear 4 2nd rpar', 0],
+  ['46-216', '2nd mul mul 2 add 3 enter clear 4 2nd rpar 2nd rpar', 0],
+  ['47-217', '2nd mul mul 2 add 3 enter clear 4 2nd rpar 2nd rpar 2nd rpar', 0],
+  ['47-218', '2nd mul mul 2 add 3 enter clear 2nd mul clear sq', 0],
+  ['47-219', '2nd mul sq enter clear 5 2nd rpar 20 2nd rpar', 0],
+  ['47-220', '2nd mul add 35', 0, 'cursor'],
+  ['47-221', '2nd mul add 35 enter clear 0 2nd rpar 2nd rpar 2nd rpar 2nd rpar', 0],
+  ['47-222', '2nd mul add 35 enter clear 0 2nd rpar 2nd rpar 2nd rpar 2nd rpar 2nd rpar 2nd rpar 2nd rpar 2nd rpar', 0],
   ['44-204', '4 fact enter', 0],
   ['44-207', '2nd fact', 2, 'Klammer im Menüeintrag randint( ist im Handbuch symmetrisch'],
   ['44-210', '5 sto 2nd fact 1 enter 2nd fact 1 enter 2nd fact 2 3 2nd dot 5 rpar enter', 0],
@@ -79,11 +90,11 @@ const F: [string, string, number, string?][] = [
 ];
 const DUMP = process.env.HB_DUMP;
 describe('Pixelvergleich mit Handbuch-Bildern', () => {
-  for (const [key, seq, max] of F) {
+  for (const [key, seq, max, note] of F) {
     test(`HB ${key}: ${seq}`, () => {
       const c = new Calc(); keys(c, seq);
       RECORD.on = !!DUMP; RECORD.items = [];
-      const app = render(c, true).fb.ascii().split('\n');
+      const app = render(c, note !== 'cursor').fb.ascii().split('\n'); // 'cursor': Bild zeigt den Cursor
       const glyphs = RECORD.items.slice(); RECORD.on = false;
       const ref = hbRows(key);
       let d = 0;

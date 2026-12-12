@@ -22,9 +22,9 @@ export type Mode = {
 };
 export const DEFAULT_MODE: Mode = { angle: 'deg', notation: 'normal', fix: null, complex: 'real', base: 'dec', print: 'mathprint' };
 
-export type Entry = { input: Line; value: Real; text: string; approx?: boolean; toggled?: boolean };
+export type Entry = { input: Line; value: Real; text: string; approx?: boolean; toggled?: boolean; n?: number }; // n: Zähler der gespeicherten Operation
 export type Menu = { id: string; tabs: string[]; items: string[][]; tab: number; sel: number; top: number };
-export type Screen = 'home' | 'mode' | 'menu' | 'grid' | 'error' | 'splash';
+export type Screen = 'home' | 'mode' | 'menu' | 'grid' | 'setop' | 'msg' | 'error' | 'splash';
 
 // Mehrfachtasten (HB S. 5)
 type Variant = { c?: string; d2?: Kind2D };
@@ -82,6 +82,12 @@ export class Calc {
   private multi: { key: Key; idx: number } | null = null;
   /** Nach enter blinkt kein Cursor, bis wieder getippt wird (Hinweis Philipp 11.12.) */
   idle = false;
+  /** Gespeicherte Operation (2nd set op), null = keine */
+  op: Line | null = null;
+  /** Editor des Bildschirms op= ; solange er offen ist, zeigt this.ed darauf */
+  private edHome: Editor | null = null;
+  /** Meldung über den ganzen Bildschirm (4 Zeilen), beliebige Taste schließt sie */
+  msg: string[] | null = null;
 
   get multiActive() { return this.multi !== null; }
 
@@ -127,6 +133,8 @@ export class Calc {
       case 'mode': return this.modeKey(k, second);
       case 'menu': return this.menuKey(k, second);
       case 'grid': return this.gridKey(k, second);
+      case 'msg': this.msg = null; this.screen = 'home'; return;
+      case 'setop': return this.setopKey(k, second, wasMulti);
       default: return this.homeKey(k, second, wasMulti);
     }
   }
@@ -134,7 +142,8 @@ export class Calc {
   // ---------- Hauptbildschirm ----------
   private startEntry() {
     // Operator am Zeilenanfang setzt ans davor (HB S. 7) – auch ohne Verlauf, ans ist dann 0 (Philipp 11.12.)
-    if (this.ed.isEmpty()) this.ed.type('ans');
+    // im Bildschirm op= beginnt die Operation ohne ans (HB-Bild 46-213)
+    if (this.ed.isEmpty() && this.screen !== 'setop') this.ed.type('ans');
   }
   private typeChar(s: string) { this.leaveHist(); this.ed.type(s); }
   private leaveHist() {
@@ -238,6 +247,8 @@ export class Calc {
       case 'fact': return this.openMenu('random');
       case '8': return this.openMenu('convert');
       case 'lpar': return this.openMenu('constants');
+      case 'mul': return this.openSetop();
+      case 'rpar': return this.applyOp();
       default: return;
     }
   }
@@ -393,6 +404,49 @@ export class Calc {
     }
   }
 
+  // ---------- Gespeicherte Operation (HB S. 46–47) ----------
+  private openSetop() {
+    this.edHome = this.ed;
+    this.ed = new Editor();
+    if (this.op) this.ed.load(this.op);
+    this.histSel = null;
+    this.screen = 'setop';
+  }
+  private closeSetop() { this.ed = this.edHome!; this.edHome = null; this.screen = 'home'; }
+  private setopKey(k: Key, second: boolean, wasMulti: Calc['multi']) {
+    if (second && k === 'mode') return this.closeSetop();
+    if (k === 'up' || k === 'down') return;
+    if (!second && k === 'clear') { this.ed.clear(); this.op = null; return; }
+    if (!second && k === 'enter') {
+      if (this.ed.isEmpty()) return;
+      this.op = clone(this.ed.line);
+      this.closeSetop();
+      this.msg = ['Operation set!', '[2nd][op] pastes', 'to Home Screen.'];
+      this.screen = 'msg';
+      return;
+    }
+    // Menüs und andere Bildschirme sind von hier aus nicht erreichbar; getippt wird wie auf dem Hauptbildschirm
+    if (second && ['xvar', 'sto', 'fact', '8', 'lpar', 'mul', 'rpar', '0'].includes(k)) return;
+    if (!second && ['mode', 'math'].includes(k)) return;
+    this.homeKey(k, second, wasMulti);
+  }
+  /** 2nd op: hängt die Operation an die Eingabe (oder an das letzte Ergebnis) und rechnet sofort */
+  private applyOp() {
+    if (!this.op) { this.msg = ['[2nd] [set op]:', 'Operation', 'is not defined.']; this.screen = 'msg'; return; }
+    const e = this.ed, last = this.history[this.history.length - 1];
+    let n = 1;
+    if (e.isEmpty()) {
+      // ohne Eingabe: letztes Ergebnis als Zahl; folgt es direkt auf ein op-Ergebnis, zählt n weiter
+      if (last?.n) n = last.n + 1;
+      e.load(textToLine(last ? (isExact(last.value) ? last.text : fullDec(last.value)) : '0'));
+      e.cur = { path: [], pos: e.line.length };
+    }
+    for (const node of clone(this.op)) { e.line.push(node); }
+    e.cur = { path: [], pos: e.line.length };
+    this.enter();
+    if (this.screen === 'home' && this.ed.isEmpty()) this.history[this.history.length - 1].n = n;
+  }
+
   private gridKey(k: Key, second: boolean) {
     const g = this.grid!, n = g.items.length;
     if (second && k === 'mode') { this.screen = 'home'; this.grid = null; return; }
@@ -410,6 +464,7 @@ export class Calc {
 
   reset() {
     this.ed.clear();
+    this.op = null;
     this.mode = { ...DEFAULT_MODE };
     this.env = newEnv();
     this.history = [];

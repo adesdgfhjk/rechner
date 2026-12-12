@@ -109,6 +109,21 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
     drawMode(fb, rows, { r: c.modeCur.r - page * 4, c: c.modeCur.c }, blinkOff, page);
     return { fb, status };
   }
+  if (c.screen === 'msg' && c.msg) {
+    // Zeile 1 oben, die weiteren Zeilen ab Zeile 24 (HB-Bild 46-214)
+    c.msg.forEach((t, i) => drawText(fb, BIG, t, Math.floor((W - textWidth(BIG, t)) / 2) + 1, i === 0 ? 1 : 9 + 16 * i)); // zentriert
+    return { fb, status };
+  }
+  if (c.screen === 'setop') {
+    // op= und dahinter die Operation; leer: Hinweistext (HB-Bilder 46-212, 46-213)
+    const b = layoutLine(c.ed.line, 'big', { cur: c.ed.cur, blinkOff, insert: c.ed.insert });
+    const base = 1 + Math.max(b.asc, 14);
+    drawText(fb, BIG, 'op=', 1, base - 14);
+    b.draw(fb, 37, base);
+    if (c.ed.isEmpty()) { drawText(fb, BIG, 'Enter operation.', 1, 33); drawText(fb, BIG, 'Set op:[enter]', 1, 49); }
+    for (let y = 0; y < 10; y++) fb.fill(y < 6 ? 187 : y < 8 ? 185 : y === 8 ? 186 : 187, 53 + y, y < 6 ? 2 : y < 8 ? 6 : y === 8 ? 4 : 2, 1);
+    return { fb, status };
+  }
   if (c.screen === 'grid' && c.grid) {
     drawGrid(fb, GROUPS[c.grid.g].title, c.grid.items.map(gridShow), c.grid.sel);
     return { fb, status };
@@ -129,7 +144,12 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
   let selRow = -1;
   c.history.forEach((h, i) => {
     const inp = layoutLine(h.input, 'big');
-    const res = resultBox(c.displayText(h));
+    let res = resultBox(c.displayText(h));
+    // gespeicherte Operation: Zähler n=… in kleiner Schrift, 11 px vor dem Ergebnis (HB-Bilder 46-215, 47-221)
+    if (h.n) {
+      const lab = text(`n=${h.n}`, 'small'), r0 = res;
+      res = { w: lab.w + 11 + r0.w, asc: r0.asc, desc: r0.desc, draw: (f, x, base) => { lab.draw(f, x, base); r0.draw(f, x + lab.w + 11, base); } };
+    }
     const ls = !!sel && sel[0] === i && sel[1] === 0, rs = !!sel && sel[0] === i && sel[1] === 1;
     if (inp.w + GAP + res.w <= W) { if (ls || rs) selRow = rows.length; rows.push({ left: inp, right: res, leftSel: ls, rightSel: rs }); }
     else {
