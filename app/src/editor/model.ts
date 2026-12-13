@@ -1,7 +1,7 @@
 // Eingabe-Editor: Ausdrucksbaum mit Cursor (Spezifikation 02, 2.2).
 // Eine Zeile ist eine Folge von Knoten; 2D-Knoten (Bruch, Wurzel, Hochzahl, Vorlagen) enthalten eigene Zeilen.
 import type { Tok } from '../eval/tokens';
-import { CLASSIC, CTok, SQ_FLAT, foldClassic } from './classic';
+import { CLASSIC, CTok, SQ_FLAT, INV_FLAT, foldClassic } from './classic';
 import { isUnit } from '../eval/units';
 import { constOf } from '../eval/consts';
 
@@ -193,7 +193,7 @@ const FN_MAP: Record<string, string> = {
   'P▶Rx(': 'PRx', 'P▶Ry(': 'PRy', 'R▶Pr(': 'RPr', 'R▶Pθ(': 'RPt',
 };
 const POST: Record<string, Tok> = {
-  '²': { k: 'post', name: 'sq' }, [SQ_FLAT]: { k: 'post', name: 'sq' }, '⁻¹': { k: 'post', name: 'inv' }, '!': { k: 'post', name: 'fact' }, '%': { k: 'post', name: 'pct' },
+  '²': { k: 'post', name: 'sq' }, [SQ_FLAT]: { k: 'post', name: 'sq' }, [INV_FLAT]: { k: 'post', name: 'inv' }, '⁻¹': { k: 'post', name: 'inv' }, '!': { k: 'post', name: 'fact' }, '%': { k: 'post', name: 'pct' },
   '°': { k: 'post', name: 'deg' }, '′': { k: 'post', name: 'min' }, '″': { k: 'post', name: 'sec' }, 'ʳ': { k: 'post', name: 'rad' }, 'ᵍ': { k: 'post', name: 'grad' },
 };
 const CONV: Record<string, Tok> = {

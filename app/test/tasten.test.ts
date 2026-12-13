@@ -156,6 +156,10 @@ describe('Tastenfolgen', () => {
     expect(last(calc(CL + 'math 6 xvar 2nd dot xvar 2nd dot 1 2nd dot 4 rpar enter'))).toBe('24');  // prod(x,x,1,4)
     expect(last(calc(CL + '2nd exp xvar sq 2nd dot xvar 2nd dot 0 2nd dot 3 rpar enter'))).toBe('9'); // fnInt(x²,x,0,3)
     expect(last(calc(CL + '2nd lnlog xvar sq 2nd dot xvar 2nd dot 3 rpar enter'))).toBe('6');         // nDeriv(x²,x,3)
+    expect(last(calc(CL + '2 pi enter'))).toBe('2π');                           // IMG_5182
+    expect(last(calc(CL + '2nd sq 2 rpar enter'))).toBe('√2');                 // IMG_5183, Anzeige √(2)
+    expect(last(calc(CL + '5 2nd frac enter'))).toBe('1/5');                   // IMG_5184: 5⁻¹
+    expect(calc('1 frac 2 enter ' + CL).history.length).toBe(0);               // IMG_5185: Moduswechsel leert den Bildschirm
     expect(calc(CL + '2nd 7 enter').error?.code).toBe('SYNTAX');
     const c = calc(CL + '1 frac 8 enter toggle');
     expect(c.history.length).toBe(2); expect(c.displayText(c.history[1])).toBe('0.125');

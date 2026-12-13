@@ -1,6 +1,6 @@
 // Editorzeilen und Ergebnisse als MathPrint-Boxen (Spezifikation 01, 1.3–1.5).
 import { constOf } from '../eval/consts';
-import { SQ_FLAT } from '../editor/classic';
+import { SQ_FLAT, INV_FLAT } from '../editor/classic';
 import { FB } from '../lcd/fb';
 import { Box, Ctx, FONT, text, variable, frac, sup, fnSup, row, placeholder, cursor, MID, tallParen } from './box';
 import { Line, Node, is2D, Cursor } from '../editor/model';
@@ -77,6 +77,7 @@ function charBox(s: string, ctx: Ctx): Box {
   if (m) return row([text(m[1], ctx), fnSup(text('⁻1', 'small')), tx('(', ctx)]);
   if (s === '²') return sup(text('2', 'small'), ctx === 'big' ? 10 : 6);
   if (s === SQ_FLAT) return text('²', 'big'); // CLASSIC: kleine 2 in der Zeile, ohne die Zeile zu erhöhen (HB-Bild 16-067)
+  if (s === INV_FLAT) return sup(text('⁻1', 'small'), 4);
   if (s === '⁻¹') return sup(text('⁻1', 'small'), ctx === 'big' ? 10 : 6);
   return tx((ctx === 'small' ? SHOW_SMALL[s] : undefined) ?? SHOW[s] ?? s, ctx);
 }

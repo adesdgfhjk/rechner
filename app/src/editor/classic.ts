@@ -9,6 +9,8 @@ import { CalcError } from '../num/errors';
 
 /** x² im Modus CLASSIC: eigenes Zeichen, weil es in der Zeile steht statt hochgestellt */
 export const SQ_FLAT = '²ᶜ';
+/** x⁻¹ im Modus CLASSIC: kleine −1 oben bündig in der Zeile (IMG_5184) */
+export const INV_FLAT = '⁻¹ᶜ';
 export const CLASSIC = new Set(['⁄', '␣', '^', 'ˣ√', '√(', 'e^(', '10^(', 'logBASE(', 'sum(', 'prod(', 'nDeriv(', 'fnInt(']);
 export type CTok = { k: 'cl'; v: string };
 type T = Tok | CTok;

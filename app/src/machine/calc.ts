@@ -1,6 +1,6 @@
 // Zustandsautomat: Taste → neuer Zustand (Spezifikation 02). Ohne Oberfläche, vollständig testbar.
 import { Editor, Line, Kind2D, ch, clone, toTokens, is2D, lineAt } from '../editor/model';
-import { SQ_FLAT } from '../editor/classic';
+import { SQ_FLAT, INV_FLAT } from '../editor/classic';
 import { parse } from '../eval/parse';
 import { GROUPS, gridItems } from '../eval/units';
 import { CONSTS, constNode } from '../eval/consts';
@@ -246,7 +246,7 @@ export class Calc {
       case 'frac': {
         // Kehrwert-Vorlage 1/□, auf leerer Zeile mit ans im Nenner (IMG_5022)
         this.leaveHist();
-        if (this.classic) { this.startEntry(); e.type('⁻¹'); return; } // [offen: am Gerät nicht geprüft]
+        if (this.classic) { this.startEntry(); e.type(INV_FLAT); return; } // IMG_5184
         const useAns = e.isEmpty();
         e.insert2D('frac', { fill: [[ch('1')], useAns ? [ch('ans')] : []], focus: useAns ? -1 : 1 });
         return;
@@ -356,7 +356,12 @@ export class Calc {
         case 2: m.fix = c.c === 0 ? null : c.c - 1; break;
         case 3: m.complex = (['real', 'rect', 'polar'] as const)[c.c]; break;
         case 4: m.base = (['dec', 'hex', 'bin', 'oct'] as const)[c.c]; break;
-        case 5: m.print = (['mathprint', 'classic'] as const)[c.c]; break;
+        case 5: {
+          // Wechsel zwischen MATHPRINT und CLASSIC leert den Hauptbildschirm (IMG_5185)
+          const p = (['mathprint', 'classic'] as const)[c.c];
+          if (p !== m.print) { this.history = []; this.histSel = null; this.ed.clear(); }
+          m.print = p; break;
+        }
       }
     }
   }

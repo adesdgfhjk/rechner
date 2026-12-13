@@ -158,10 +158,10 @@ Ein- und Ausgabe stehen in einer Zeile, es gibt keine Vorlagen mit Feldern. Jede
 | logBASE | `logBASE(Wert,Basis)` | HB S. 28 |
 | sum, prod | `sum(Ausdruck,Variable,untere,obere)`, `prod(…)` | HB S. 19 |
 | nDeriv, fnInt | `nDeriv(Ausdruck,Variable,Punkt[,Toleranz])`, `fnInt(Ausdruck,Variable,untere,obere[,Toleranz])` | HB S. 19, 30 |
-| `2nd` Bruchtaste (1/□) | `⁻¹` **[offen: am Gerät nicht geprüft]** | – |
+| `2nd` Bruchtaste (1/□) | kleine `⁻¹` oben bündig in der Zeile: `5⁻¹` | IMG_5184 |
 
 - Ergebnisse: Bruch `7⁄3`, gemischte Zahl `4␣1⁄2` (Bilder 16-064, 16-065). ◀▶≈ arbeitet wie im MathPrint-Modus, die neue Eingabezeile steht in klassischen Zeichen (Bild 04-013).
 - Intern werden die Zeichen in dieselben Elemente gefaltet wie die MathPrint-Vorlagen (`editor/classic.ts`); der Rechenkern kennt nur eine Schreibweise.
-- **[offen]** Ergebnisse mit π und Wurzel im Modus CLASSIC: Die Bilder 04-015 und 05-021 zeigen nur die Zeile mit ◀▶≈, nicht das Ergebnis direkt nach enter. Eingesetzt: wie MathPrint exakt, Wurzel als `√(2)`.
-- **[offen]** Verhalten beim Umschalten des Modus mit vorhandenem Verlauf; klassische Eingabezeilen innerhalb von MathPrint (Daten, Tabelle) folgen mit Phase 6.
+- Ergebnisse mit π und Wurzel bleiben exakt: `2π` → `2π` (IMG_5182), `√(2)` → `√(2)` (IMG_5183).
+- Der Wechsel zwischen MATHPRINT und CLASSIC leert den Hauptbildschirm samt Verlauf (IMG_5185). Klassische Eingabezeilen innerhalb von MathPrint (Daten, Tabelle) folgen mit Phase 6.
 
