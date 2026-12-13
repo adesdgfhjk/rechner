@@ -1,5 +1,6 @@
 // Editorzeilen und Ergebnisse als MathPrint-Boxen (Spezifikation 01, 1.3–1.5).
 import { constOf } from '../eval/consts';
+import { SQ_FLAT } from '../editor/classic';
 import { FB } from '../lcd/fb';
 import { Box, Ctx, FONT, text, variable, frac, sup, fnSup, row, placeholder, cursor, MID, tallParen } from './box';
 import { Line, Node, is2D, Cursor } from '../editor/model';
@@ -57,6 +58,12 @@ const SHOW: Record<string, string> = { '*': '∗', '∗': '∗', '-': '−', '~'
 const SHOW_SMALL: Record<string, string> = { '~': '⁻', '-': '−' }; // Negation klein: 4 px breit, hoch gesetzt (HB-Bild 18-080)
 const INVFN = /^(sin|cos|tan|sinh|cosh|tanh)⁻¹\($/;
 
+/** Darstellungsart der Ausdruckszeilen; wird vor dem Zeichnen gesetzt (machine/screen.ts) */
+export const STYLE = { classic: false };
+// MathPrint zeichnet Klammern in Ausdrücken als eigene Form (unterer Haken eine Spalte weiter rechts; IMG_5175, IMG_5177).
+// CLASSIC und alle Texte (Menüs, Meldungen) nutzen die symmetrische Schriftklammer (HB-Bilder 16-067, 44-207).
+const tx = (s: string, ctx: Ctx): Box => text(ctx === 'big' && !STYLE.classic ? s.replace(/\(/g, '\ue010').replace(/\)/g, '\ue011') : s, ctx);
+
 function charBox(s: string, ctx: Ctx): Box {
   if (s === '⦅' || s === '⦆') return tallParen(s === '⦅');
   if (/^#[hbod]$/.test(s)) return text(s[1], ctx); // Kennbuchstabe des Zahlensystems
@@ -67,10 +74,11 @@ function charBox(s: string, ctx: Ctx): Box {
   if (/^[Ａ-Ｆ]$/.test(s)) return text(ctx === 'big' ? s : String.fromCharCode(s.charCodeAt(0) - 0xff21 + 65), ctx);
   if (/^[a-dtxyz]$/.test(s) || s === 'e' || s === 'i') return variable(s, ctx);
   const m = INVFN.exec(s);
-  if (m) return row([text(m[1], ctx), fnSup(text('⁻1', 'small')), text('(', ctx)]);
+  if (m) return row([text(m[1], ctx), fnSup(text('⁻1', 'small')), tx('(', ctx)]);
   if (s === '²') return sup(text('2', 'small'), ctx === 'big' ? 10 : 6);
+  if (s === SQ_FLAT) return text('²', 'big'); // CLASSIC: kleine 2 in der Zeile, ohne die Zeile zu erhöhen (HB-Bild 16-067)
   if (s === '⁻¹') return sup(text('⁻1', 'small'), ctx === 'big' ? 10 : 6);
-  return text((ctx === 'small' ? SHOW_SMALL[s] : undefined) ?? SHOW[s] ?? s, ctx);
+  return tx((ctx === 'small' ? SHOW_SMALL[s] : undefined) ?? SHOW[s] ?? s, ctx);
 }
 
 /** Zeile → Box. cv: Cursor, falls er in dieser Zeile oder darunter liegt. */
@@ -232,7 +240,10 @@ function numPart(s: string, ctx: Ctx): Box {
   return row(items);
 }
 
-export function resultBox(s: string): Box {
+/** Ergebnistext in klassischer Schreibweise: 7/3 → 7⁄3, 4 1/2 → 4␣1⁄2, √2 → √(2) */
+export const classicText = (s: string) => s.replace(/√(\d+)/g, '√($1)').replace(/\//g, '⁄').replace(/ /g, '␣').replace(/-/g, '⁻');
+
+export function resultBox(s: string, classic = false): Box {
   // komplex in Polarform: r∠θ
   if (s.includes('∠')) { const [r, t] = s.split('∠'); return row([resultBox(r), text('∠', 'big'), resultBox(t)]); }
   // komplex kartesisch: a+bi, a-bi, bi, i (i kursiv wie in der Eingabe)
@@ -248,6 +259,8 @@ export function resultBox(s: string): Box {
     return row(parts);
   }
   if (/^[0-9Ａ-Ｆ]+[hbo]$/.test(s)) return text(s, 'big'); // Ergebnis im Zahlensystem, z. B. 7Ｆh
+  // CLASSIC: alles in einer Zeile – Bruch mit dickem Strich, gemischte Zahl mit ␣ (HB-Bilder 04-013, 04-017, 16-065)
+  if (classic && !/E-?\d+$/.test(s)) return text(classicText(s), 'big');
   // E-Schreibweise: Mantisse groß, kleines E, Exponent groß (IMG_4986)
   let m = /^(-?[\d.]+)E(-?\d+)$/.exec(s);
   if (m) return row([text(m[1].replace('-', '⁻'), 'big'), text('ᴇ', 'big'), text(m[2].replace('-', '⁻'), 'big')]);

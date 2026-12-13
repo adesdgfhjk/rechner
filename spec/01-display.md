@@ -144,3 +144,11 @@ MEMORY CLEARED
 - Betragsstriche: je eine Zeichenstelle breit, Strich 2 px, so hoch wie der Inhalt (ersetzt das schmale Maß aus den Fotos).
 - Kleines π: 10 breit, Vorschub 12, 8 Zeilen. Zeichen ∠, j und kursives i aus den Bildern übernommen.
 - Im Ergebnis und in `▶a+bi` steht i kursiv.
+
+## 1.14 Klammern und Zeichen im Modus CLASSIC (HB-Bilder 16-067, 44-207; IMG_5175, IMG_5177)
+
+- Es gibt zwei Klammerformen. Die **Schriftklammer** ist oben und unten gleich; sie steht in Menüs, Meldungen, im Startbildschirm und in allen Zeilen des Modus CLASSIC (Bilder 16-067, 44-207).
+- In Ausdruckszeilen des MathPrint-Modus zeichnet das Gerät Klammern als eigene Form, deren unterer Haken eine Spalte weiter rechts sitzt (Handbuch-Bilder und IMG_5175, IMG_5177). Das ist kein Fehler der App.
+- Neue Zeichen der großen Schrift aus den Handbuch-Bildern: dicker Bruchstrich `⁄`, `␣`, `^`, kleines `ˣ`, Wurzelzeichen ohne Überstrich.
+- Startbildschirm: drei Zeilen große Schrift, die vierte Zeile in kleiner Schrift (IMG_5176).
+

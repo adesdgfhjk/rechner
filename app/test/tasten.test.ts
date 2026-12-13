@@ -140,6 +140,26 @@ describe('Tastenfolgen', () => {
     const c = calc(`3 add 4 ${I}sto xvar enter clear xvar mul 2 enter`);
     expect(last(c)).toBe('6+8i');
   });
+  test('Modus CLASSIC (HB S. 4–5, 14–16, 19, 28–30)', () => {
+    const CL = 'mode down down down down down right enter clear ';
+    expect(last(calc(CL + '2 pow 3 pow 2 enter'))).toBe('64');                 // von links nach rechts (HB S. 8)
+    expect(last(calc('2 pow 3 pow 2 enter'))).toBe('512');                     // MathPrint: von rechts nach links
+    expect(last(calc(CL + '3 frac 4 add 1 2nd 7 7 frac 12 enter'))).toBe('7/3');
+    expect(last(calc(CL + '9 frac 2 math 1 enter'))).toBe('4 1/2');
+    expect(last(calc(CL + 'lpar 2 sq sub 1 rpar frac lpar 2 sq add 1 rpar enter'))).toBe('3/5');
+    expect(last(calc(CL + '3 2nd pow 64 enter'))).toBe('4');
+    expect(last(calc(CL + '2nd sq 16 rpar enter'))).toBe('4');
+    expect(last(calc(CL + 'exp 0 rpar enter'))).toBe('1');                     // e^(
+    expect(last(calc(CL + 'exp exp 3 rpar enter'))).toBe('1000');              // 10^(
+    expect(last(calc(CL + 'lnlog lnlog lnlog 8 2nd dot 2 rpar enter'))).toBe('3'); // logBASE(Wert,Basis)
+    expect(last(calc(CL + 'math 5 xvar 2nd dot xvar 2nd dot 1 2nd dot 4 rpar enter'))).toBe('10');  // sum(x,x,1,4)
+    expect(last(calc(CL + 'math 6 xvar 2nd dot xvar 2nd dot 1 2nd dot 4 rpar enter'))).toBe('24');  // prod(x,x,1,4)
+    expect(last(calc(CL + '2nd exp xvar sq 2nd dot xvar 2nd dot 0 2nd dot 3 rpar enter'))).toBe('9'); // fnInt(x²,x,0,3)
+    expect(last(calc(CL + '2nd lnlog xvar sq 2nd dot xvar 2nd dot 3 rpar enter'))).toBe('6');         // nDeriv(x²,x,3)
+    expect(calc(CL + '2nd 7 enter').error?.code).toBe('SYNTAX');
+    const c = calc(CL + '1 frac 8 enter toggle');
+    expect(c.history.length).toBe(2); expect(c.displayText(c.history[1])).toBe('0.125');
+  });
   test('Überschreiben ist Standard, 2nd delete fügt ein', () => {
     const c = calc('1 2 3 left left 9 enter');
     expect(last(c)).toBe('193');

@@ -1,8 +1,8 @@
 // Bildschirmaufbau aus dem Zustand (Spezifikation 01).
 import { FB, W, H } from '../lcd/fb';
-import { BIG, textWidth, drawText } from '../lcd/font';
+import { BIG, SMALL, textWidth, drawText } from '../lcd/font';
 import { Box, row, text, variable } from '../layout/box';
-import { layoutLine, resultBox } from '../layout/expr';
+import { layoutLine, resultBox, STYLE } from '../layout/expr';
 import { drawMenu, drawMode, drawGrid } from '../layout/screens';
 import { GROUPS, gridShow } from '../eval/units';
 import { Calc, MODE_ROWS } from './calc';
@@ -75,6 +75,7 @@ function cursorX(c: Calc): number {
 export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
   const fb = new FB();
   const m = c.mode;
+  STYLE.classic = c.classic;
   const status: Status = {
     second: c.second, fix: m.fix !== null, base: ({ dec: '', hex: 'H', bin: 'B', oct: 'O' } as const)[m.base],
     notation: ({ normal: '', sci: 'SCI', eng: 'ENG' } as const)[m.notation],
@@ -83,10 +84,13 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
   };
   if (c.screen === 'splash') {
     // Startbildschirm nach Reset, neutrale Zeilen (01, 1.7)
-    ['MEMORY CLEARED', 'RECHNER v2', 'v2.0.0', '(C)2026 P.B.'].forEach((s, i) => {
+    // drei große Zeilen, die vierte in kleiner Schrift wie am Gerät (IMG_5176)
+    ['MEMORY CLEARED', 'RECHNER v2', 'v2.0.0'].forEach((s, i) => {
       const w = textWidth(BIG, s);
       drawText(fb, BIG, s, Math.floor((W - w) / 2), 1 + i * 16);
     });
+    const last = '(C)2026 P.B.';
+    drawText(fb, SMALL, last, Math.floor((W - textWidth(SMALL, last)) / 2), 52);
     return { fb, status };
   }
   if (c.screen === 'error') {
@@ -144,7 +148,7 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
   let selRow = -1;
   c.history.forEach((h, i) => {
     const inp = layoutLine(h.input, 'big');
-    let res = resultBox(c.displayText(h));
+    let res = resultBox(c.displayText(h), c.classic);
     // gespeicherte Operation: Zähler n=… in kleiner Schrift, 11 px vor dem Ergebnis (HB-Bilder 46-215, 47-221)
     if (h.n) {
       const lab = text(`n=${h.n}`, 'small'), r0 = res;

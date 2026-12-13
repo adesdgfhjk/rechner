@@ -1,6 +1,7 @@
 // Eingabe-Editor: Ausdrucksbaum mit Cursor (Spezifikation 02, 2.2).
 // Eine Zeile ist eine Folge von Knoten; 2D-Knoten (Bruch, Wurzel, Hochzahl, Vorlagen) enthalten eigene Zeilen.
 import type { Tok } from '../eval/tokens';
+import { CLASSIC, CTok, SQ_FLAT, foldClassic } from './classic';
 import { isUnit } from '../eval/units';
 import { constOf } from '../eval/consts';
 
@@ -192,7 +193,7 @@ const FN_MAP: Record<string, string> = {
   'P▶Rx(': 'PRx', 'P▶Ry(': 'PRy', 'R▶Pr(': 'RPr', 'R▶Pθ(': 'RPt',
 };
 const POST: Record<string, Tok> = {
-  '²': { k: 'post', name: 'sq' }, '⁻¹': { k: 'post', name: 'inv' }, '!': { k: 'post', name: 'fact' }, '%': { k: 'post', name: 'pct' },
+  '²': { k: 'post', name: 'sq' }, [SQ_FLAT]: { k: 'post', name: 'sq' }, '⁻¹': { k: 'post', name: 'inv' }, '!': { k: 'post', name: 'fact' }, '%': { k: 'post', name: 'pct' },
   '°': { k: 'post', name: 'deg' }, '′': { k: 'post', name: 'min' }, '″': { k: 'post', name: 'sec' }, 'ʳ': { k: 'post', name: 'rad' }, 'ᵍ': { k: 'post', name: 'grad' },
 };
 const CONV: Record<string, Tok> = {
@@ -200,7 +201,8 @@ const CONV: Record<string, Tok> = {
 };
 
 export function toTokens(l: Line): Tok[] {
-  const out: Tok[] = [];
+  const raw: (Tok | CTok)[] = [];
+  const out = raw as Tok[];
   for (let i = 0; i < l.length; i++) {
     const n = l[i];
     if (is2D(n)) {
@@ -250,6 +252,7 @@ export function toTokens(l: Line): Tok[] {
       const v = l[i + 1];
       if (v && !is2D(v)) { out.push({ k: 'sto', name: v.s }); i++; continue; }
     }
+    if (CLASSIC.has(s)) { raw.push({ k: 'cl', v: s }); continue; }
     if (FN_MAP[s]) { out.push({ k: 'fn', name: FN_MAP[s] }); continue; }
     if (/^ (and|or|xor|xnor|nand) $/.test(s)) { out.push({ k: 'logic', name: s.trim() as 'and' }); continue; }
     if (POST[s]) { out.push(POST[s]); continue; }
@@ -276,5 +279,5 @@ export function toTokens(l: Line): Tok[] {
         else out.push({ k: 'op', v: '+' }); // unbekannt → Syntaxfehler über Parser provozieren
     }
   }
-  return out;
+  return foldClassic(raw);
 }

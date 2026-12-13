@@ -141,3 +141,27 @@ Alle Texte wörtlich nach HB S. 74–78 (u. a. Argument, Bad Guess, Bounds, Brea
 - Wurzel aus einer negativen Zahl: im Modus REAL Fehler Domain, in a+bi und r∠θ das imaginäre Ergebnis (HB S. 18).
 - Komplexe Werte lassen sich in Variablen speichern.
 - Komplexe Ergebnisse sind dezimal, nie Bruch oder Wurzel: `(1+i)/2` = `0.5+0.5i` (IMG_5175). Ganze Zahlen bleiben ganz. **[offen]** Anzeige des Winkels bei exakten Werten (π/2) am Gerät nicht geprüft.
+
+## 2.15 Modus CLASSIC (HB S. 4–5, 8, 14–16, 19, 28–30; Bilder 04-013 … 05-023, 16-064 … 16-067)
+
+Ein- und Ausgabe stehen in einer Zeile, es gibt keine Vorlagen mit Feldern. Jede Taste, die im MathPrint-Modus eine Vorlage öffnet, schreibt Zeichen:
+
+| Taste | Zeichen | Beleg |
+|---|---|---|
+| Bruchtaste | dicker Schrägstrich `⁄`, davor und danach Zahl oder Klammerausdruck | HB S. 14, Bild 04-013 |
+| `2nd 7` (gemischte Zahl) | `␣` zwischen ganzem Teil und Bruch: `4␣5⁄9` | Bild 04-017 |
+| `x□` | `^`; mehrere Potenzen werden von links nach rechts gerechnet: 2^3^2 = 64 | HB S. 8, Bild 04-019 |
+| `x²` | kleine 2 in der Zeile, die Zeile wird nicht höher | Bild 16-067 |
+| `2nd x²` (Wurzel) | `√(` ohne Überstrich | Bild 05-021 |
+| `2nd x□` (x-te Wurzel) | `ˣ√` zwischen Wurzelexponent und Radikand: `3ˣ√64` | Bild 05-023 |
+| `e□` / `10□` | `e^(` / `10^(` | HB S. 28 **[offen: Schreibweise ohne Bild]** |
+| logBASE | `logBASE(Wert,Basis)` | HB S. 28 |
+| sum, prod | `sum(Ausdruck,Variable,untere,obere)`, `prod(…)` | HB S. 19 |
+| nDeriv, fnInt | `nDeriv(Ausdruck,Variable,Punkt[,Toleranz])`, `fnInt(Ausdruck,Variable,untere,obere[,Toleranz])` | HB S. 19, 30 |
+| `2nd` Bruchtaste (1/□) | `⁻¹` **[offen: am Gerät nicht geprüft]** | – |
+
+- Ergebnisse: Bruch `7⁄3`, gemischte Zahl `4␣1⁄2` (Bilder 16-064, 16-065). ◀▶≈ arbeitet wie im MathPrint-Modus, die neue Eingabezeile steht in klassischen Zeichen (Bild 04-013).
+- Intern werden die Zeichen in dieselben Elemente gefaltet wie die MathPrint-Vorlagen (`editor/classic.ts`); der Rechenkern kennt nur eine Schreibweise.
+- **[offen]** Ergebnisse mit π und Wurzel im Modus CLASSIC: Die Bilder 04-015 und 05-021 zeigen nur die Zeile mit ◀▶≈, nicht das Ergebnis direkt nach enter. Eingesetzt: wie MathPrint exakt, Wurzel als `√(2)`.
+- **[offen]** Verhalten beim Umschalten des Modus mit vorhandenem Verlauf; klassische Eingabezeilen innerhalb von MathPrint (Daten, Tabelle) folgen mit Phase 6.
+

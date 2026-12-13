@@ -1,5 +1,6 @@
 // Zustandsautomat: Taste → neuer Zustand (Spezifikation 02). Ohne Oberfläche, vollständig testbar.
 import { Editor, Line, Kind2D, ch, clone, toTokens, is2D, lineAt } from '../editor/model';
+import { SQ_FLAT } from '../editor/classic';
 import { parse } from '../eval/parse';
 import { GROUPS, gridItems } from '../eval/units';
 import { CONSTS, constNode } from '../eval/consts';
@@ -108,7 +109,7 @@ export class Calc {
     this.second = false;
     if (k === '2nd') { this.second = !second; return; }
     // Mehrfachtaste fortsetzen?
-    const m = MULTI[k];
+    const m = this.variants(k);
     if (m && !second && this.multi?.key === k && this.screen === 'home') {
       const prev = m[this.multi.idx];
       this.multi.idx = (this.multi.idx + 1) % m.length;
@@ -143,6 +144,17 @@ export class Calc {
   }
 
   // ---------- Hauptbildschirm ----------
+  /** Modus CLASSIC: Ein- und Ausgabe in einer Zeile */
+  get classic() { return this.mode.print === 'classic'; }
+  /** Mehrfachbelegung einer Taste; im Modus CLASSIC stehen Vorlagen als Text (HB S. 28) */
+  private variants(k: Key): Variant[] | undefined {
+    const m = MULTI[k];
+    if (!m || !this.classic) return m;
+    const TEXT: Partial<Record<Kind2D, string>> = { logb: 'logBASE(', expE: 'e^(', exp10: '10^(' };
+    return m.map(v => (v.d2 ? { c: TEXT[v.d2]! } : v));
+  }
+  /** Ergebnistext als Eingabezeile, je nach Modus mit Vorlagen oder in klassischen Zeichen */
+  private toLine(s: string): Line { return this.classic ? classicLine(s) : textToLine(s); }
   private startEntry() {
     // Operator am Zeilenanfang setzt ans davor (HB S. 7) – auch ohne Verlauf, ans ist dann 0 (Philipp 11.12.)
     // im Bildschirm op= beginnt die Operation ohne ans (HB-Bild 46-213)
@@ -164,7 +176,7 @@ export class Calc {
     }
     if (second) return this.homeSecond(k);
     if (/^[0-9]$/.test(k)) return this.typeChar(k);
-    const multi = MULTI[k];
+    const multi = this.variants(k);
     if (multi) {
       this.leaveHist();
       const v = multi[0];
@@ -183,9 +195,12 @@ export class Calc {
       case 'sub': this.startEntry(); return this.typeChar('-');
       case 'mul': this.startEntry(); return this.typeChar('∗');
       case 'div': this.startEntry(); return this.typeChar('/');
-      case 'sq': this.startEntry(); return this.typeChar('²');
-      case 'pow': this.startEntry(); this.leaveHist(); e.power(); return;
-      case 'frac': this.leaveHist(); e.insert2D('frac', { grab: true }); return;
+      case 'sq': this.startEntry(); return this.typeChar(this.classic ? SQ_FLAT : '²');
+      case 'pow': this.startEntry(); this.leaveHist(); if (this.classic) e.type('^'); else e.power(); return;
+      case 'frac':
+        // klassisch: dicker Bruchstrich in der Zeile (HB S. 14, Bild 04-013)
+        if (this.classic) { this.startEntry(); return this.typeChar('⁄'); }
+        this.leaveHist(); e.insert2D('frac', { grab: true }); return;
       case 'lpar': return this.typeChar('(');
       case 'rpar': return this.typeChar(')');
       case 'sto': this.startEntry(); return this.typeChar('→');
@@ -226,18 +241,19 @@ export class Calc {
       case 'left': e.home(); return;
       case 'right': e.end(); return;
       case 'up': if (this.history.length) this.histSel = this.selectables().length - 1; return;
-      case 'sq': this.leaveHist(); e.insert2D('sqrt'); return;
-      case 'pow': this.leaveHist(); e.insert2D('root', { grab: true }); return;
+      case 'sq': if (this.classic) return this.typeChar('√('); this.leaveHist(); e.insert2D('sqrt'); return;
+      case 'pow': if (this.classic) { this.startEntry(); return this.typeChar('ˣ√'); } this.leaveHist(); e.insert2D('root', { grab: true }); return;
       case 'frac': {
         // Kehrwert-Vorlage 1/□, auf leerer Zeile mit ans im Nenner (IMG_5022)
         this.leaveHist();
+        if (this.classic) { this.startEntry(); e.type('⁻¹'); return; } // [offen: am Gerät nicht geprüft]
         const useAns = e.isEmpty();
         e.insert2D('frac', { fill: [[ch('1')], useAns ? [ch('ans')] : []], focus: useAns ? -1 : 1 });
         return;
       }
-      case '7': this.leaveHist(); e.insert2D('mixed', { grab: true }); return;
-      case 'lnlog': this.leaveHist(); e.insert2D('nderiv'); return;
-      case 'exp': this.leaveHist(); e.insert2D('fnint'); return;
+      case '7': if (this.classic) return this.typeChar('␣'); this.leaveHist(); e.insert2D('mixed', { grab: true }); return;
+      case 'lnlog': if (this.classic) return this.typeChar('nDeriv('); this.leaveHist(); e.insert2D('nderiv'); return;
+      case 'exp': if (this.classic) return this.typeChar('fnInt('); this.leaveHist(); e.insert2D('fnint'); return;
       case 'div': this.startEntry(); return this.typeChar('%');
       case 'dot': return this.typeChar(',');
       case 'neg': return this.typeChar('ans');
@@ -262,7 +278,7 @@ export class Calc {
     const [i, part] = this.selectables()[this.histSel!];
     const h = this.history[i];
     this.histSel = null;
-    const nodes = part === 0 ? clone(h.input) : textToLine(this.displayText(h));
+    const nodes = part === 0 ? clone(h.input) : this.toLine(this.displayText(h));
     for (const n of nodes) {
       const l = this.ed.curLine;
       l.splice(this.ed.cur.pos, 0, n);
@@ -282,7 +298,7 @@ export class Calc {
     // Jeder Druck legt eine neue Zeile an: Eingabe = bisher angezeigtes Ergebnis + ↔, Ergebnis = andere Darstellung.
     // Die dezimale Eingabe steht in voller Länge (13 Stellen): 2.828427124746↔ (IMG_5109–5112, HB-Bild 07-028).
     const shown = h.approx ? fullDec(h.value) : h.text;
-    this.history.push({ input: [...textToLine(shown), ch('↔')], value: h.value, text: h.text, approx: !h.approx, toggled: true });
+    this.history.push({ input: [...this.toLine(shown), ch('↔')], value: h.value, text: h.text, approx: !h.approx, toggled: true });
     if (this.history.length > 30) this.history.shift();
   }
 
@@ -402,7 +418,7 @@ export class Calc {
       case 'recall': {
         // Der Wert (nicht der Name) wird eingefügt, in voller Länge unabhängig von SCI/ENG (HB-Bild 017-054: 150∗196000)
         const v = this.env.vars['xyztabcd'[m.sel]];
-        for (const n of textToLine(formatReal(v, FLOAT))) { e.curLine.splice(e.cur.pos, 0, n); e.cur.pos++; }
+        for (const n of this.toLine(formatReal(v, FLOAT))) { e.curLine.splice(e.cur.pos, 0, n); e.cur.pos++; }
         return;
       }
       case 'clearvar':
@@ -410,7 +426,7 @@ export class Calc {
         return;
       case 'math': {
         const tab = m.tabs[m.tab];
-        if (tab === 'MATH') {
+        if (tab === 'MATH' && !this.classic) {
           if (item === 'sum(') { e.insert2D('sum'); return; }
           if (item === 'prod(') { e.insert2D('prod'); return; }
           if (item === 'nDeriv(') { e.insert2D('nderiv'); return; }
@@ -463,7 +479,7 @@ export class Calc {
     if (e.isEmpty()) {
       // ohne Eingabe: letztes Ergebnis als Zahl; folgt es direkt auf ein op-Ergebnis, zählt n weiter
       if (last?.n) n = last.n + 1;
-      e.load(textToLine(last ? (isExact(last.value) ? last.text : fullDec(last.value)) : '0'));
+      e.load(this.toLine(last ? (isExact(last.value) ? last.text : fullDec(last.value)) : '0'));
       e.cur = { path: [], pos: e.line.length };
     }
     for (const node of clone(this.op)) { e.line.push(node); }
@@ -551,6 +567,22 @@ export function textToLine(s: string): Line {
     if (c === '∗') { out.push(ch('∗')); continue; }
     if (/[hbo]/.test(c) && i === s.length - 1 && /^[0-9Ａ-Ｆ]+[hbo]$/.test(s)) { out.push(ch('#' + c)); continue; }
     out.push(ch(c));
+  }
+  return out;
+}
+
+/** Ergebnistext als klassische Eingabezeile: 7/3 → 7⁄3, 4 1/2 → 4␣1⁄2, √2 → √(2) */
+export function classicLine(s: string): Line {
+  if (/E/.test(s) || /^[0-9Ａ-Ｆ]+[hbo]$/.test(s)) return textToLine(s);
+  const out: Line = [];
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (c === '√') {
+      let j = i + 1; while (j < s.length && /\d/.test(s[j])) j++;
+      out.push(ch('√('), ...s.slice(i + 1, j).split('').map(ch), ch(')'));
+      i = j - 1; continue;
+    }
+    out.push(ch(c === '/' ? '⁄' : c === ' ' ? '␣' : c === '-' ? (out.length ? '-' : '~') : c));
   }
   return out;
 }

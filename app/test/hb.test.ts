@@ -20,6 +20,15 @@ function keys(c: Calc, seq: string) { for (const t of seq.trim().split(/\s+/).fi
 
 // [Bild, Tastenfolge, erlaubte Abweichung in Pixeln, Bemerkung]
 const F: [string, string, number, string?][] = [
+  // Modus CLASSIC (HB S. 4–5, 16)
+  ['04-013', 'mode down down down down down right enter clear 1 frac 8 enter toggle', 0],
+  ['04-017', 'mode down down down down down right enter clear 4 2nd 7 5 frac 9 enter', 0],
+  ['04-019', 'mode down down down down down right enter clear 2 pow 5 enter', 0],
+  ['05-023', 'mode down down down down down right enter clear 3 2nd pow 64 enter', 0],
+  ['16-064', 'mode down down down down down right enter clear 3 frac 4 add 1 2nd 7 7 frac 12 enter', 0],
+  ['16-065', 'mode down down down down down right enter clear 9 frac 2 math 1 enter', 0],
+  ['16-066', 'mode down down down down down right enter clear 4 2nd 7 1 frac 2 2nd toggle enter', 0],
+  ['16-067', 'mode down down down down down right enter clear lpar 2 sq sub 1 rpar frac lpar 2 sq add 1 rpar enter', 0],
   ['07-027', '2nd sq 8 right enter', 0],
   ['07-028', '2nd sq 8 right enter toggle', 0],
   ['07-029', '3 mul 3 enter', 0],
@@ -99,7 +108,7 @@ const F: [string, string, number, string?][] = [
   ['73-352', 'mode right enter clear 2nd pi 6 5 sub 6 pi pi pi rpar enter', 0],
   ['73-353', 'mode right enter clear 2nd pi 7 5 sub 6 pi pi pi rpar enter', 0],
   ['44-204', '4 fact enter', 0],
-  ['44-207', '2nd fact', 2, 'Klammer im Menüeintrag randint( ist im Handbuch symmetrisch'],
+  ['44-207', '2nd fact', 0],
   ['44-210', '5 sto 2nd fact 1 enter 2nd fact 1 enter 2nd fact 2 3 2nd dot 5 rpar enter', 0],
   ['45-211', '25 fact fact 3 enter', 0],
 ];

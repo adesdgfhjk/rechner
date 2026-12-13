@@ -70,6 +70,6 @@ test/
 | 5 (läuft) | Menüs math/recall/clear var/reset/constants/convert/complex, Zahlensysteme. Stand 11.12.: recall, random, clear var, reset, Umrechnungen, Konstanten fertig; Abgleich mit Handbuch-Bildern läuft. Brüche, Hochzahlen und kleine Schrift abgeglichen. set op/op, Zahlensysteme und komplexe Zahlen fertig. Phase 5 abgeschlossen; Gerätefragen zu op, 512▶Bin und Menü complex am 13.12. per Foto geklärt (IMG_5169–5175). Als Nächstes: CLASSIC-Darstellung, dann Phase 6 | 5.3, 5.9, Menüfotos, HB-Bilder |
 | 6 | Daten, Statistik, Verteilungen, Tabelle, op, expr-eval | 5.6, 5.8 |
 | 7 | Matrizen, Vektoren, Löser | 5.7 |
-| 8 | CLASSIC-Modus, Feinschliff, Gerätevergleich Seite an Seite | Abnahme durch Philipp |
+| 8 | Feinschliff, Gerätevergleich Seite an Seite. CLASSIC-Modus am 13.12. vorgezogen (Hauptbildschirm fertig), weil Phase 6 klassische Eingabezeilen braucht | Abnahme durch Philipp |
 
 Jede Phase: Spezifikation verfeinern → Tests schreiben → programmieren → Testlink.
