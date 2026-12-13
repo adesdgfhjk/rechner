@@ -154,7 +154,7 @@ Ein- und Ausgabe stehen in einer Zeile, es gibt keine Vorlagen mit Feldern. Jede
 | `x²` | kleine 2 in der Zeile, die Zeile wird nicht höher | Bild 16-067 |
 | `2nd x²` (Wurzel) | `√(` ohne Überstrich | Bild 05-021 |
 | `2nd x□` (x-te Wurzel) | `ˣ√` zwischen Wurzelexponent und Radikand: `3ˣ√64` | Bild 05-023 |
-| `e□` / `10□` | `e^(` / `10^(` | HB S. 28 **[offen: Schreibweise ohne Bild]** |
+| `e□` / `10□` | `e^(` / `10^(`; die 10 steht als schmales Zeichen in einer einzigen Zeichenstelle | IMG_5187, IMG_5188 |
 | logBASE | `logBASE(Wert,Basis)` | HB S. 28 |
 | sum, prod | `sum(Ausdruck,Variable,untere,obere)`, `prod(…)` | HB S. 19 |
 | nDeriv, fnInt | `nDeriv(Ausdruck,Variable,Punkt[,Toleranz])`, `fnInt(Ausdruck,Variable,untere,obere[,Toleranz])` | HB S. 19, 30 |
