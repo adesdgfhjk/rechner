@@ -211,5 +211,8 @@ Ablauf am Gerät nach den Handbuch-Bildern 37-154 … 37-163:
 
 Reihenfolge der Umsetzung: (a) Menü und Assistenten 1-Var/2-Var, (b) Rechenkern der Kennwerte samt Quartilen und linearer Regression, (c) Ergebnisliste und Einfügen der Variablen, (d) die neun weiteren Regressionen mit Speichern in f(x)/g(x), (e) Verteilungen (Schritt 6d).
 
-**[offen, Fotos nötig]** Zeichen σ und Σ der Ergebnisliste, die Einträge unterhalb der drei sichtbaren Zeilen (Reihenfolge und Schreibweise), der Hinweis bei StatVars ohne Berechnung.
+Stand 14.12.: (a) bis (c) für **eine Liste** eingebaut – Menü `2nd data`, Assistent 1-VAR STATS, Ergebnisliste, StatVars, Übernehmen in die Rechenzeile. Handbuch-Bilder 37-154 … 37-158 pixelgenau.
+- Ergebnisliste 1-Var nach IMG_5202–5206: n, x̄, Sx, σx, Σx, Σx², minX, Q1, Med, Q3, maxX. Werte dezimal, ganze Zahlen ganz. Quartile sind die Mediane der unteren und oberen Hälfte (Prüfwerte für 1, 2, 4, 7: Q1 = 1.5, Med = 3, Q3 = 5.5).
+- Häufigkeiten aus einer Liste: Titel `1-Var:L1,L2`. Nicht ganzzahlige Häufigkeiten: Sx entfällt (HB S. 36: am Gerät `Sx=Error`) **[offen: Darstellung]**.
+- **[offen]** Zeichen σ vom Foto abgelesen (unscharf); Hinweis bei StatVars ohne Berechnung (eingesetzt: nichts passiert); Fehlerart bei leerer Liste (eingesetzt: Dimension mismatch); 2-VAR STATS, Regressionen und Verteilungen fehlen noch.
 

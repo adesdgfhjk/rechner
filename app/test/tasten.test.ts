@@ -231,6 +231,16 @@ describe('Tastenfolgen', () => {
     keys(c, 'data right 3 left 2nd up 7 enter'); expect(c.formulas[1]).toBe(null);      // Clear L2 Frmla: Werte bleiben, Zelle wieder frei
     expect(c.cellText(c.lists[1][0])).toBe('7');
   });
+  test('Statistik mit einer Liste (HB S. 35–37, IMG_5202–5206)', () => {
+    const c = calc('data data 4 1 enter 2 enter 4 enter 7 enter 2nd mode 2nd data 2 down down enter');
+    expect(c.screen).toBe('menu'); expect(c.menu!.tabs).toEqual(['1-Var:L1,1']);
+    expect(c.menu!.items[0]).toEqual(['n=4', '\ue019=3.5', 'Sx=2.645751311', 'σx=2.291287847', '∑x=14', '∑x²=70', 'minX=1', 'Q1=1.5', 'Med=3', 'Q3=5.5', 'maxX=7']);
+    keys(c, '3 mul 2 enter'); expect(last(c)).toBe('5.291502622');                // Sx∗2
+    keys(c, '2nd data 1 down down down down down down down enter enter'); expect(last(c)).toBe('1.5'); // StatVars → Q1
+    const d = calc('data data 4 45 enter 55 enter right 1 enter 3 enter 2nd mode 2nd data 2 enter right right enter enter'); // Häufigkeiten aus L2
+    expect(d.menu!.tabs).toEqual(['1-Var:L1,L2']); expect(d.menu!.items[0].slice(0, 2)).toEqual(['n=4', '\ue019=52.5']);
+    const e = calc('2nd data 2 down down enter'); expect(e.error?.code).toBe('DIM_MISMATCH'); // leere Liste [offen: Fehlerart]
+  });
   test('Überschreiben ist Standard, 2nd delete fügt ein', () => {
     const c = calc('1 2 3 left left 9 enter');
     expect(last(c)).toBe('193');

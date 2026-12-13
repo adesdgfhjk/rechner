@@ -4,6 +4,7 @@ import { SQ_FLAT, INV_FLAT } from '../editor/classic';
 import { parse } from '../eval/parse';
 import { GROUPS, gridItems } from '../eval/units';
 import { CONSTS, constNode } from '../eval/consts';
+import { oneVar, STAT_NAMES } from '../eval/stats';
 import { run, newEnv, Env, Angle } from '../eval/evaluate';
 import { CalcError, ErrCode } from '../num/errors';
 import { NumMode } from '../num/format';
@@ -52,7 +53,15 @@ const MENUS: Record<string, { tabs: string[]; items: string[][] }> = {
     ],
   },
   reset: { tabs: ['RESET'], items: [['No', 'Yes']] },
-  names: { tabs: ['NAMES'], items: [['L1', 'L2', 'L3']] }, // Listennamen für Formeln (HB-Bild 49-226)
+  names: { tabs: ['NAMES'], items: [['L1', 'L2', 'L3']] },
+  // 2nd data: Statistik, Regressionen und Verteilungen (HB S. 31–34, Bild 37-154)
+  statreg: {
+    tabs: ['STAT-REG', 'DISTR'],
+    items: [
+      ['StatVars', '1-VAR STATS', '2-VAR STATS', 'LinReg ax+b', 'PropReg ax', 'RecipReg a/x+b', 'QuadraticReg', 'CubicReg', 'LnReg a+blnx', 'PwrReg ax^b', 'ExpReg ab^x', 'expReg ae^(bx)'],
+      ['Normalpdf', 'Normalcdf', 'invNormal', 'Binomialpdf', 'Binomialcdf', 'Poissonpdf', 'Poissoncdf'],
+    ],
+  }, // Listennamen für Formeln (HB-Bild 49-226)
   // Menü der Taste data im Dateneditor (HB S. 48, Bilder 49-224, 50-234, 50-235)
   data: { tabs: ['CLR', 'FORMULA', 'OPS'], items: [['Clear L1', 'Clear L2', 'Clear L3', 'Clear ALL'], ['Add/Edit Frmla', 'Clear L1 Frmla', 'Clear L2 Frmla', 'Clear L3 Frmla', 'Clear ALL'], ['Sort Sm-Lg...', 'Sort Lg-Sm...', 'Sequence...', 'Sum List...']] },
   clearvar: { tabs: ['CLEAR VAR'], items: [['Yes', 'No']] },
@@ -257,6 +266,7 @@ export class Calc {
     switch (k) {
       case 'mode': this.ed.clear(); this.histSel = null; return; // quit
       case 'del': e.insert = !e.insert; return; // insert
+      case 'data': return this.openMenu('statreg');
       case 'left': e.home(); return;
       case 'right': e.end(); return;
       case 'up': if (this.history.length) this.histSel = this.selectables().length - 1; return;
@@ -434,6 +444,12 @@ export class Calc {
         if (m.tab === 2) this.openWiz(m.sel === 3 ? 'sum' : m.sel === 2 ? 'seq' : m.sel === 0 ? 'sortUp' : 'sortDown');
         return;
       case 'names': e.type(item); return;
+      case 'statreg':
+        // StatVars zeigt die letzte Ergebnisliste; die Regressionen und Verteilungen folgen (6c Teil 2, 6d)
+        if (m.tab === 0 && m.sel === 0 && this.stat) return this.openStatVars();
+        if (m.tab === 0 && m.sel === 1) return this.openWiz('var1');
+        return;
+      case 'statvars': e.type(this.stat!.items[m.sel][0]); return; // Variablenzeichen in die Rechenzeile (HB-Bild 37-157)
       case 'reset':
         if (item === 'Yes') this.reset();
         return;
@@ -648,7 +664,25 @@ export class Calc {
   private seqFresh = false;
   private seqTarget = 0;
   private wizEd: Editor | null = null;
-  private openWiz(id: 'sum' | 'sortUp' | 'sortDown' | 'seq') {
+  /** letzte Statistik: Titel und Ergebnisse in der Reihenfolge der Ergebnisliste */
+  stat: { title: string; items: [string, Real][] } | null = null;
+  private wizBack: Screen = 'data';
+  private openStatVars() {
+    const st = this.stat!;
+    this.menu = { id: 'statvars', tabs: [st.title], items: [st.items.map(([k, v]) => `${k}=${formatReal(v, this.numMode())}`)], tab: 0, sel: 0, top: 0 };
+    this.screen = 'menu';
+  }
+  private openWiz(id: 'sum' | 'sortUp' | 'sortDown' | 'seq' | 'var1') {
+    this.wizBack = this.ret;
+    if (id === 'var1') {
+      // HB-Bild 37-155: Optionen der Datenzeile ab 73, der Häufigkeitszeile ab 64 (ONE) und 97
+      this.wiz = {
+        id, title: '1-VAR STATS', button: 'CALC', focus: 0, cur: 0,
+        rows: [{ label: 'DATA:', lx: 20, opts: ['L1', 'L2', 'L3'], xs: [73, 97, 121], sel: 0 }, { label: 'FREQ:', lx: 20, opts: ['ONE', 'L1', 'L2', 'L3'], xs: [64, 97, 121, 145], sel: 0 }],
+      };
+      this.screen = 'wiz';
+      return;
+    }
     // Optionen beginnen 13 Pixel hinter dem Doppelpunkt, Raster 24 (HB-Bilder 50-232: ab 78; 49-229: ab 83)
     const lists = (label: string, lx: number, sel: number, x0 = 78): WizRow => ({ label, lx, opts: ['L1', 'L2', 'L3'], xs: [x0, x0 + 24, x0 + 48], sel });
     const src = 0; // Vorbelegung immer L1, Ziel L2 – auch wenn L2 markiert ist (IMG_5195, IMG_5198)
@@ -688,7 +722,7 @@ export class Calc {
   private wizExit() {
     if (this.wizEd) { this.ed = this.wizEd; this.wizEd = null; }
     this.wiz = null;
-    this.screen = 'data';
+    this.screen = this.wizBack;
   }
   /** Seite 2 der Folge zeigen, Cursor in Feld f (4 = Schaltfläche) */
   private seqPage(f: number) {
@@ -743,6 +777,20 @@ export class Calc {
   }
   private wizDone() {
     const w = this.wiz!;
+    if (w.id === 'var1') {
+      const d = w.rows[0].sel, f = w.rows[1].sel;
+      this.wizExit();
+      try {
+        const items = oneVar(this.lists[d], f === 0 ? null : this.lists[f - 1]);
+        this.stat = { title: `1-Var:L${d + 1},${f === 0 ? '1' : 'L' + f}`, items };
+        for (const k of STAT_NAMES) delete this.env.vars[k];
+        for (const [k, v] of items) this.env.vars[k] = v;
+        this.openStatVars();
+      } catch (err) {
+        if (err instanceof CalcError) { this.error = { code: err.code }; this.screen = 'error'; } else throw err;
+      }
+      return;
+    }
     if (w.id === 'sum') {
       // Summe anzeigen und zum Speichern in einer Variablen anbieten (HB-Bild 50-233)
       const sum = this.lists[w.rows[0].sel].reduce((a, v) => add(a, v), R.int(0));

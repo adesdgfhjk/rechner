@@ -1,6 +1,7 @@
 // Eingabe-Editor: Ausdrucksbaum mit Cursor (Spezifikation 02, 2.2).
 // Eine Zeile ist eine Folge von Knoten; 2D-Knoten (Bruch, Wurzel, Hochzahl, Vorlagen) enthalten eigene Zeilen.
 import type { Tok } from '../eval/tokens';
+import { STAT_NAMES } from '../eval/stats';
 import { CLASSIC, CTok, SQ_FLAT, INV_FLAT, foldClassic } from './classic';
 import { isUnit } from '../eval/units';
 import { constOf } from '../eval/consts';
@@ -275,7 +276,7 @@ export function toTokens(l: Line): Tok[] {
       case 'ans': out.push({ k: 'ans' }); break;
       case 'nPr': case 'nCr': out.push({ k: 'inf', name: s }); break;
       default:
-        if (/^[a-dtxyz]$/.test(s) || s === 'rand' || /^L[123]$/.test(s)) out.push({ k: 'var', name: s }); // L1–L3: Listenname in einer Listenformel
+        if (/^[a-dtxyz]$/.test(s) || s === 'rand' || /^L[123]$/.test(s) || STAT_NAMES.includes(s)) out.push({ k: 'var', name: s }); // L1–L3: Listenname in einer Listenformel
         else out.push({ k: 'op', v: '+' }); // unbekannt → Syntaxfehler über Parser provozieren
     }
   }
