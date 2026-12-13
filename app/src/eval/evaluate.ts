@@ -489,6 +489,11 @@ export function primeFactors(n: bigint): [bigint, number][] {
 
 export function run(p: Parsed, env: Env, mode: NumMode = DEFAULT_MODE): Result {
   let value = evalNode(p.node, env);
+  // Komplexe Ergebnisse zeigt das Gerät dezimal, nicht als Bruch: (1+i)/2 = 0.5+0.5i (IMG_5175)
+  if (isCx(value)) {
+    const d = (x: Real): Real => (asInt(x) !== null ? x : R.dec(toDec(x)));
+    value = cx(d(re(value)), d(im(value)));
+  }
   // Anzeige im eingestellten Zahlensystem; ▶Hex ▶Bin ▶Oct ▶Dec am Ende der Eingabe hat Vorrang
   // Polarform r∠θ: Winkel im eingestellten Maß, dezimal (HB-Bild 73-350: 5∠0.927295218)
   const polar = () => `${formatReal(cabs(value), mode)}∠${formatReal(R.dec(toDec(fn('RPt', [re(value), im(value)], env))), mode)}`;

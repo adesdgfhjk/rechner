@@ -456,7 +456,8 @@ export class Calc {
   }
   /** 2nd op: hängt die Operation an die Eingabe (oder an das letzte Ergebnis) und rechnet sofort */
   private applyOp() {
-    if (!this.op) { this.msg = ['[2nd] [set op]:', 'Operation', 'is not defined.']; this.screen = 'msg'; return; }
+    // ohne gespeicherte Operation: Fehlerbildschirm mit Titel Error (IMG_5169)
+    if (!this.op) { this.error = { code: 'OP_UNDEFINED' }; this.screen = 'error'; return; }
     const e = this.ed, last = this.history[this.history.length - 1];
     let n = 1;
     if (e.isEmpty()) {

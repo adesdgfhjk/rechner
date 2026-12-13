@@ -89,7 +89,7 @@ describe('Tastenfolgen', () => {
   });
   test('gespeicherte Operation (HB S. 46–47)', () => {
     const c = calc('2nd rpar');
-    expect(c.screen).toBe('msg'); expect(c.msg![2]).toBe('is not defined.');
+    expect(c.screen).toBe('error'); expect(c.error?.code).toBe('OP_UNDEFINED'); // IMG_5169: Titel Error
     keys(c, 'clear 2nd mul mul 2 add 3 enter');
     expect(c.screen).toBe('msg');
     keys(c, 'clear 4 2nd rpar 2nd rpar 2nd rpar');
@@ -97,7 +97,7 @@ describe('Tastenfolgen', () => {
     keys(c, '7 enter 2nd rpar');            // nach einer normalen Rechnung beginnt n wieder bei 1
     expect(last(c)).toBe('17'); expect(c.history[4].n).toBe(1);
     keys(c, '2nd mul clear 2nd mode 2nd rpar'); // clear im Bildschirm op= löscht die Operation
-    expect(c.screen).toBe('msg');
+    expect(c.screen).toBe('error');
   });
   test('Zahlensysteme und Logik (HB S. 64–66)', () => {
     const HEX = 'mode down down down down right enter clear ', BIN = 'mode down down down down right right enter clear ';
@@ -129,6 +129,14 @@ describe('Tastenfolgen', () => {
     expect(last(calc(RECT + '2nd sq neg 4 right enter'))).toBe('2i');
     expect(last(calc(POLAR + `3 add 4 ${I}enter`))).toBe('5∠53.13010235'); // Winkel im Modus DEG
     expect(last(calc(POLAR + `3 add 4 ${I}2nd pi 5 enter`))).toBe('3+4i');  // ▶a+bi
+    expect(last(calc(`lpar 1 add ${I}rpar div 2 enter`))).toBe('0.5+0.5i');   // IMG_5175: dezimal, kein Bruch
+    expect(last(calc(RECT + '2nd sq neg 2 right enter'))).toBe('1.414213562i');
+    expect(calc('512 2nd 9 2 enter').error?.code).toBe('OVERFLOW');          // IMG_5171
+    const m = calc('2nd pi');                                                 // IMG_5172–5174
+    expect(m.menu!.tabs).toEqual(['COMPLEX']);
+    expect(m.menu!.items[0]).toEqual(['∠', 'polar angle', 'magnitude', '▶r∠θ', '▶a+bi', 'conjugate', 'real', 'imaginary']);
+    keys(m, 'down down down down down'); expect([m.menu!.sel, m.menu!.top]).toEqual([5, 3]);
+    keys(m, 'down down'); expect([m.menu!.sel, m.menu!.top]).toEqual([7, 5]);
     const c = calc(`3 add 4 ${I}sto xvar enter clear xvar mul 2 enter`);
     expect(last(c)).toBe('6+8i');
   });

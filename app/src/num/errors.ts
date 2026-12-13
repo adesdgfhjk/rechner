@@ -12,6 +12,7 @@ export const ERR_TEXT = {
   INVALID_DIM: ['Invalid Dimension'],
   INVALID_FUNC: ['Invalid', 'function'],
   MEMORY: ['Memory limit', 'reached'],
+  OP_UNDEFINED: ['[2nd] [set op]:', 'Operation', 'is not defined.'],
   OVERFLOW: ['Overflow'],
   SINGULAR: ['Singular', 'matrix'],
   SYNTAX: ['Syntax'],
