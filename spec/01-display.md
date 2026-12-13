@@ -152,13 +152,13 @@ MEMORY CLEARED
 - Neue Zeichen der großen Schrift aus den Handbuch-Bildern: dicker Bruchstrich `⁄`, `␣`, `^`, kleines `ˣ`, Wurzelzeichen ohne Überstrich.
 - Startbildschirm: drei Zeilen große Schrift, die vierte Zeile in kleiner Schrift (IMG_5176).
 
-## 1.15 Dateneditor – Maße aus den Handbuch-Bildern 49-223 … 51-241 (Analyse 13.12., noch nicht programmiert)
+## 1.15 Dateneditor – Maße aus den Handbuch-Bildern 49-223 … 51-241 (Schritt 6a programmiert 13.12.; Bilder 49-223 und 50-236 pixelgenau)
 
-- Drei Spalten: x = 0…62, 64…127, 129…191; senkrechte Trennlinien in Spalte 63 und 128 von Zeile 0 bis 49; waagrechte Linie in Zeile 50 über die ganze Breite.
+- Drei Spalten mit Anfang x = 0, 65, 130 (Markierung ab Spaltenanfang, Text und Striche ab Anfang + 1); senkrechte Trennlinien in Spalte 63 und 128 von Zeile 0 bis 49; waagrechte Linie in Zeile 50 über die ganze Breite.
 - Zellen in **kleiner Schrift** (8 × 10), Text ab x = Spaltenanfang + 1; vier Zellen sichtbar, Oberkanten in Zeile 1, 13, 25, 37 (Raster 12).
 - Markierte Zelle: invertierter Balken, 56 px breit, Zeilen −1 bis +10 der Zelle; leere Endzelle zeigt sieben Striche `-------`.
-- Bearbeitungszeile: kleine Schrift, Oberkante Zeile 53, Text `L1(5)=`; bei markierter Zelle mit Wert ist der Zellname invertiert (Bild 49-228). Formelzustand: Schloss-Zeichen vor `L2=` (Bild 49-225).
+- Bearbeitungszeile: kleine Schrift, Oberkante Zeile 53, Text `L1(5)=`: L bei x = 1, die weiteren Zeichen im 7er-Raster ab x = 9, Klammern kräftiger als in der kleinen Schrift; bei markierter Zelle mit Wert ist der Zellname invertiert (Bild 49-228). Formelzustand: Schloss-Zeichen vor `L2=` (Bild 49-225).
 - Brüche stehen in Zellen einzeilig mit dickem Strich (`1⁄2`), π und Wurzeln bleiben exakt (Bild 50-231).
-- Spaltenköpfe L1 L2 L3 liegen in der Statuszeile über den Spalten, der Kopf der aktiven Liste ist hervorgehoben.
+- Spaltenköpfe L1 L2 L3 liegen in der Statuszeile über den Spalten, alle drei als dunkles Feld mit heller Schrift (IMG_5189–5192).
 - Menüs `data` im Editor: CLR · FORMULA · OPS in großer Schrift (Bilder 49-224, 50-234, 50-235); Assistenten SEQUENCE FILL und SUM LIST in kleiner Schrift mit invertiertem Titel und Schaltfläche rechts unten (Bilder 49-229 … 50-233).
 

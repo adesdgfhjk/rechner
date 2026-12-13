@@ -165,3 +165,15 @@ Ein- und Ausgabe stehen in einer Zeile, es gibt keine Vorlagen mit Feldern. Jede
 - Ergebnisse mit π und Wurzel bleiben exakt: `2π` → `2π` (IMG_5182), `√(2)` → `√(2)` (IMG_5183).
 - Der Wechsel zwischen MATHPRINT und CLASSIC leert den Hauptbildschirm samt Verlauf (IMG_5185). Klassische Eingabezeilen innerhalb von MathPrint (Daten, Tabelle) folgen mit Phase 6.
 
+## 2.16 Dateneditor, Schritt 6a (HB S. 47–50; IMG_5189–5192)
+
+- `data` öffnet den Editor mit markierter Zelle L1(1) (IMG_5189). `2nd quit` führt zum Hauptbildschirm; dessen Eingabezeile bleibt erhalten.
+- Pfeile bewegen die Markierung; in jeder Liste bis zur leeren Endzelle (sieben Striche). `2nd ▲` springt an den Anfang, `2nd ▼` ans Ende. Vier Zeilen sind sichtbar, die Listen rollen gemeinsam.
+- Tippen beginnt die Eingabe in der Bearbeitungszeile; sie ist eine klassische Zeile (2.15). `enter` oder ▼ rechnet aus, schreibt den Wert in die Zelle und geht eine Zeile nach unten (IMG_5190); in der Endzelle wird angehängt, sonst überschrieben. `clear` leert die Bearbeitungszeile.
+- `delete` auf einer Zelle löscht sie, die folgenden rücken auf, die Markierung bleibt stehen (IMG_5192).
+- Markierte Zelle mit Wert: die Bearbeitungszeile zeigt `L1(2)=2` (IMG_5191). Bei Formel-Listen ist der Zellname invertiert (HB S. 48) – folgt mit 6b.
+- Höchstens 50 Werte je Liste; komplexe Werte sind nicht zulässig (Invalid data type). Fehler zeigen den Fehlerbildschirm und führen in den Editor zurück.
+- `data` im Editor öffnet CLR · FORMULA · OPS. CLR ist eingebaut (Clear L1/L2/L3/ALL). FORMULA und OPS werden angezeigt, ihre Einträge wirken erst mit Schritt 6b.
+- Listen werden gespeichert; Reset leert sie.
+- **[offen]** Rundung langer Dezimalzahlen auf die Zellbreite (eingesetzt: höchstens 7 Zeichen); Markierung beim Öffnen des Editors mit vorhandenen Daten; ◀▶≈ und `sto` auf einer Zelle (6b); Editor nur im Modus DEC.
+

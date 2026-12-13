@@ -164,6 +164,23 @@ describe('Tastenfolgen', () => {
     const c = calc(CL + '1 frac 8 enter toggle');
     expect(c.history.length).toBe(2); expect(c.displayText(c.history[1])).toBe('0.125');
   });
+  test('Dateneditor: Eingabe, Bewegen, Löschen, Menü CLR (HB S. 47–50, IMG_5189–5192)', () => {
+    const c = calc('data');
+    expect(c.screen).toBe('data'); expect(c.dataCur).toEqual({ c: 0, r: 0 });
+    keys(c, '1 enter 2 enter 3 enter');
+    expect(c.lists[0].map(v => c.cellText(v))).toEqual(['1', '2', '3']); expect(c.dataCur.r).toBe(3);   // IMG_5190
+    keys(c, 'up up'); expect(c.dataCur.r).toBe(1);                                                       // IMG_5191
+    keys(c, 'del'); expect(c.lists[0].map(v => c.cellText(v))).toEqual(['1', '3']); expect(c.dataCur.r).toBe(1); // IMG_5192
+    keys(c, '7 enter'); expect(c.lists[0].map(v => c.cellText(v))).toEqual(['1', '7']);                 // überschreibt die markierte Zelle
+    keys(c, 'right 1 frac 4 down 2 sq enter'); expect(c.lists[1].map(v => c.cellText(v))).toEqual(['1/4', '4']);
+    keys(c, 'right 1 div 3 enter'); expect(c.cellText(c.lists[2][0])).toBe('0.33333'); // auf Zellbreite gekürzt [offen]
+    keys(c, '2nd up'); expect(c.dataCur.r).toBe(0); keys(c, '2nd down'); expect(c.dataCur.r).toBe(1);
+    keys(c, '1 div 0 enter'); expect(c.error?.code).toBe('DIV0'); keys(c, 'clear'); expect(c.screen).toBe('data');
+    keys(c, 'clear data 2'); expect(c.lists.map(l => l.length)).toEqual([2, 0, 1]);                     // Clear L2
+    keys(c, 'data 4'); expect(c.lists.map(l => l.length)).toEqual([0, 0, 0]);                           // Clear ALL
+    keys(c, '5 2nd mode'); expect(c.screen).toBe('home'); expect(c.ed.isEmpty()).toBe(true);
+    keys(c, '2 add 3 enter'); expect(last(c)).toBe('5');
+  });
   test('Überschreiben ist Standard, 2nd delete fügt ein', () => {
     const c = calc('1 2 3 left left 9 enter');
     expect(last(c)).toBe('193');

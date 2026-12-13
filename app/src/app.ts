@@ -25,6 +25,8 @@ function draw() {
   st('sup').style.visibility = status.up ? 'visible' : 'hidden';
   st('sdown').style.visibility = status.down ? 'visible' : 'hidden';
   st('smulti').style.visibility = status.multi ? 'visible' : 'hidden';
+  // Dateneditor: Spaltenköpfe L1 L2 L3 statt 2ND-Anzeige links (IMG_5189)
+  document.querySelectorAll<HTMLElement>('#status .lst').forEach(e => { e.style.visibility = status.lists ? 'visible' : 'hidden'; });
 }
 
 function restartBlink() {

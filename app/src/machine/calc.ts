@@ -25,7 +25,7 @@ export const DEFAULT_MODE: Mode = { angle: 'deg', notation: 'normal', fix: null,
 
 export type Entry = { input: Line; value: Real; text: string; approx?: boolean; toggled?: boolean; n?: number }; // n: Zähler der gespeicherten Operation
 export type Menu = { id: string; tabs: string[]; items: string[][]; tab: number; sel: number; top: number };
-export type Screen = 'home' | 'mode' | 'menu' | 'grid' | 'setop' | 'msg' | 'error' | 'splash';
+export type Screen = 'home' | 'mode' | 'menu' | 'grid' | 'setop' | 'msg' | 'error' | 'splash' | 'data';
 
 // Mehrfachtasten (HB S. 5)
 type Variant = { c?: string; d2?: Kind2D };
@@ -51,6 +51,8 @@ const MENUS: Record<string, { tabs: string[]; items: string[][] }> = {
     ],
   },
   reset: { tabs: ['RESET'], items: [['No', 'Yes']] },
+  // Menü der Taste data im Dateneditor (HB S. 48, Bilder 49-224, 50-234, 50-235)
+  data: { tabs: ['CLR', 'FORMULA', 'OPS'], items: [['Clear L1', 'Clear L2', 'Clear L3', 'Clear ALL'], ['Add/Edit Frmla', 'Clear L1 Frmla', 'Clear L2 Frmla', 'Clear L3 Frmla', 'Clear ALL'], ['Sort Sm-Lg...', 'Sort Lg-Sm...', 'Sequence...', 'Sum List...']] },
   clearvar: { tabs: ['CLEAR VAR'], items: [['Yes', 'No']] },
   basen: { tabs: ['CONVR', 'TYPE', 'LOGIC'], items: [['▶Hex', '▶Bin', '▶Dec', '▶Oct'], ['h', 'b', 'd', 'o'], ['and', 'or', 'xor', 'xnor', 'not(', "2's(", 'nand']] },
   // Titel am Gerät nicht belegt [offen]; Einträge nach HB S. 72
@@ -90,6 +92,12 @@ export class Calc {
   op: Line | null = null;
   /** Editor des Bildschirms op= ; solange er offen ist, zeigt this.ed darauf */
   private edHome: Editor | null = null;
+  /** Dateneditor (HB S. 47–50): drei Listen mit je höchstens 50 Werten, markierte Zelle, oberste sichtbare Zeile */
+  lists: Real[][] = [[], [], []];
+  dataCur = { c: 0, r: 0 };
+  dataTop = 0;
+  /** Bildschirm, zu dem Menüs und Fehlermeldungen zurückkehren */
+  private ret: Screen = 'home';
   /** Meldung über den ganzen Bildschirm (4 Zeilen), beliebige Taste schließt sie */
   msg: string[] | null = null;
 
@@ -139,13 +147,14 @@ export class Calc {
       case 'grid': return this.gridKey(k, second);
       case 'msg': this.msg = null; this.screen = 'home'; return;
       case 'setop': return this.setopKey(k, second, wasMulti);
+      case 'data': return this.dataKey(k, second, wasMulti);
       default: return this.homeKey(k, second, wasMulti);
     }
   }
 
   // ---------- Hauptbildschirm ----------
   /** Modus CLASSIC: Ein- und Ausgabe in einer Zeile */
-  get classic() { return this.mode.print === 'classic'; }
+  get classic() { return this.mode.print === 'classic' || this.screen === 'data'; } // Bearbeitungszeile des Dateneditors ist klassisch (HB S. 14)
   /** Mehrfachbelegung einer Taste; im Modus CLASSIC stehen Vorlagen als Text (HB S. 28) */
   private variants(k: Key): Variant[] | undefined {
     const m = MULTI[k];
@@ -158,7 +167,7 @@ export class Calc {
   private startEntry() {
     // Operator am Zeilenanfang setzt ans davor (HB S. 7) – auch ohne Verlauf, ans ist dann 0 (Philipp 11.12.)
     // im Bildschirm op= beginnt die Operation ohne ans (HB-Bild 46-213)
-    if (this.ed.isEmpty() && this.screen !== 'setop') this.ed.type('ans');
+    if (this.ed.isEmpty() && this.screen !== 'setop' && this.screen !== 'data') this.ed.type('ans');
   }
   private typeChar(s: string) { this.leaveHist(); this.ed.type(s); }
   private leaveHist() {
@@ -227,6 +236,7 @@ export class Calc {
       case 'enter': return this.enter();
       case 'mode': this.screen = 'mode'; this.modeCur = { r: 0, c: 0 }; return;
       case 'math': return this.openMenu('math');
+      case 'data': return this.openData();
       case 'toggle': return this.toggleLast();
       case 'on': return;
       default: return; // weitere Tasten folgen in späteren Phasen
@@ -324,8 +334,8 @@ export class Calc {
   }
 
   private errorKey(k: Key, second: boolean) {
-    if (second && k === 'mode') { this.screen = 'home'; this.error = null; this.ed.clear(); return; }
-    if (k === 'clear' || k === 'left' || k === 'right' || k === 'del') { this.screen = 'home'; this.error = null; return; }
+    if (second && k === 'mode') { this.screen = this.ret; this.error = null; this.ed.clear(); return; }
+    if (k === 'clear' || k === 'left' || k === 'right' || k === 'del') { this.screen = this.ret; this.error = null; return; }
   }
 
   // ---------- Mode-Menü ----------
@@ -378,7 +388,7 @@ export class Calc {
   private menuKey(k: Key, second: boolean) {
     const m = this.menu!;
     const items = m.items[m.tab];
-    if (k === 'clear' || (second && k === 'mode')) { this.screen = 'home'; this.menu = null; return; }
+    if (k === 'clear' || (second && k === 'mode')) { this.screen = this.ret; this.menu = null; return; }
     if (k === 'left' || k === 'right') {
       if (m.tabs.length > 1) { m.tab = (m.tab + (k === 'right' ? 1 : m.tabs.length - 1)) % m.tabs.length; m.sel = 0; m.top = 0; }
       return;
@@ -393,10 +403,18 @@ export class Calc {
   private choose() {
     const m = this.menu!;
     const item = m.items[m.tab][m.sel];
-    this.screen = 'home';
+    this.screen = this.ret;
     this.menu = null;
     const e = this.ed;
     switch (m.id) {
+      case 'data':
+        // CLR: Listen leeren. FORMULA und OPS folgen in Schritt 6b.
+        if (m.tab === 0) {
+          for (const i of m.sel === 3 ? [0, 1, 2] : [m.sel]) this.lists[i] = [];
+          this.dataCur.r = Math.min(this.dataCur.r, this.lists[this.dataCur.c].length);
+          this.dataScroll();
+        }
+        return;
       case 'reset':
         if (item === 'Yes') this.reset();
         return;
@@ -508,6 +526,80 @@ export class Calc {
     }
   }
 
+  // ---------- Dateneditor ----------
+  private openData() {
+    this.edHome = this.ed;
+    this.ed = new Editor();
+    this.ret = 'data';
+    this.dataCur = { c: 0, r: 0 };
+    this.dataTop = 0;
+    this.screen = 'data';
+  }
+  private closeData() { this.ed = this.edHome!; this.edHome = null; this.ret = 'home'; this.screen = 'home'; }
+  private dataScroll() {
+    const r = this.dataCur.r;
+    if (r < this.dataTop) this.dataTop = r;
+    if (r > this.dataTop + 3) this.dataTop = r - 3;
+  }
+  /** Bearbeitungszeile auswerten und in die markierte Zelle schreiben; false bei Fehler */
+  private dataCommit(): boolean {
+    const e = this.ed, L = this.lists[this.dataCur.c];
+    try {
+      this.env.base = this.mode.base;
+      this.env.cmode = this.mode.complex;
+      const v = run(parse(toTokens(e.line)), this.env, this.numMode()).value;
+      if (v.t === 'cx') throw new CalcError('DATA_TYPE'); // komplexe Zahlen sind in Listen nicht zulässig (HB S. 72)
+      if (this.dataCur.r < L.length) L[this.dataCur.r] = v; else L.push(v);
+      e.clear();
+      return true;
+    } catch (err) {
+      if (err instanceof CalcError) { this.error = { code: err.code }; this.screen = 'error'; return false; }
+      throw err;
+    }
+  }
+  private dataMove(dc: number, dr: number) {
+    const cur = this.dataCur;
+    cur.c = (cur.c + dc + 3) % 3;
+    cur.r = Math.max(0, Math.min(cur.r + dr, this.lists[cur.c].length, 49));
+    this.dataScroll();
+  }
+  private dataKey(k: Key, second: boolean, wasMulti: { key: Key; idx: number } | null) {
+    const editing = !this.ed.isEmpty(), cur = this.dataCur, L = this.lists[cur.c];
+    if (second) {
+      if (k === 'mode') { this.ed.clear(); return this.closeData(); }
+      if (!editing && k === 'up') { cur.r = 0; return this.dataScroll(); }
+      if (!editing && k === 'down') { cur.r = Math.min(L.length, 49); return this.dataScroll(); }
+      // Menüs und Bildschirme, die den Editor verlassen würden, sind hier gesperrt
+      if (['0', 'mul', 'rpar', 'xvar', 'sto', 'up', 'down'].includes(k)) return;
+      return this.homeKey(k, true, wasMulti);
+    }
+    if (k === 'data') return this.openMenu('data');
+    if (['mode', 'table', 'toggle', 'sto', 'on'].includes(k)) return; // ◀▶≈ und sto in Zellen folgen in Schritt 6b
+    if (editing) {
+      if (k === 'enter' || k === 'down') { if (this.dataCommit()) this.dataMove(0, 1); return; }
+      if (k === 'up') { if (this.dataCommit()) this.dataMove(0, -1); return; }
+      if (k === 'clear') { this.ed.clear(); return; }
+      return this.homeKey(k, false, wasMulti);
+    }
+    switch (k) {
+      case 'up': return this.dataMove(0, -1);
+      case 'down': case 'enter': return this.dataMove(0, 1);
+      case 'left': return this.dataMove(-1, 0);
+      case 'right': return this.dataMove(1, 0);
+      case 'del': if (cur.r < L.length) L.splice(cur.r, 1); return; // Zelle löschen, die folgenden rücken auf (IMG_5192)
+      case 'clear': return;
+      default: return this.homeKey(k, false, wasMulti); // Eingabe beginnt in der Bearbeitungszeile
+    }
+  }
+  /** Zellwert, wie ihn der Dateneditor zeigt: einzeilig, höchstens 7 Zeichen */
+  cellText(v: Real): string {
+    const t = formatReal(v, this.numMode());
+    if (t.length <= 7 || !/^-?\d*\.\d+$/.test(t)) return t;
+    // [offen: Rundung langer Dezimalzahlen in der Zelle am Gerät nicht geprüft]
+    for (let p = 7; p >= 1; p--) { const u = String(Number(Number(t).toPrecision(p))); if (u.length <= 7) return u; }
+    return t;
+  }
+
   /** Rechnet die anstehende Eingabe lange (Integral, Ableitung, Summe, Produkt)? Dann zeigt das Gerät die Sanduhr (IMG_5177, IMG_5181). */
   isSlow(k: Key): boolean {
     if (k !== 'enter' || this.second || this.screen !== 'home') return false;
@@ -515,6 +607,11 @@ export class Calc {
     return slow(this.ed.line);
   }
   reset() {
+    if (this.edHome) { this.ed = this.edHome; this.edHome = null; }
+    this.ret = 'home';
+    this.lists = [[], [], []];
+    this.dataCur = { c: 0, r: 0 };
+    this.dataTop = 0;
     this.ed.clear();
     this.op = null;
     this.mode = { ...DEFAULT_MODE };

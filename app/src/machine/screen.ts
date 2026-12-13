@@ -2,7 +2,7 @@
 import { FB, W, H } from '../lcd/fb';
 import { BIG, SMALL, textWidth, drawText } from '../lcd/font';
 import { Box, row, text, variable } from '../layout/box';
-import { layoutLine, resultBox, STYLE } from '../layout/expr';
+import { layoutLine, resultBox, classicText, STYLE } from '../layout/expr';
 import { drawMenu, drawMode, drawGrid } from '../layout/screens';
 import { GROUPS, gridShow } from '../eval/units';
 import { Calc, MODE_ROWS } from './calc';
@@ -10,7 +10,7 @@ import { ERR_TEXT } from '../num/errors';
 
 export type Status = {
   second: boolean; fix: boolean; base: '' | 'H' | 'B' | 'O'; notation: '' | 'SCI' | 'ENG';
-  angle: 'DEG' | 'RAD' | 'GRAD'; up: boolean; down: boolean; multi: boolean;
+  angle: 'DEG' | 'RAD' | 'GRAD'; up: boolean; down: boolean; multi: boolean; lists: boolean;
 };
 
 // Eingabe und Ergebnis in einer Zeile nur mit mindestens zwei Zeichen Abstand: 13 + 1 Zeichen gleiche Zeile (IMG_5043),
@@ -80,8 +80,37 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
     second: c.second, fix: m.fix !== null, base: ({ dec: '', hex: 'H', bin: 'B', oct: 'O' } as const)[m.base],
     notation: ({ normal: '', sci: 'SCI', eng: 'ENG' } as const)[m.notation],
     angle: ({ deg: 'DEG', rad: 'RAD', grad: 'GRAD' } as const)[m.angle],
-    up: false, down: false, multi: c.multiActive,
+    up: false, down: false, multi: c.multiActive, lists: c.screen === 'data',
   };
+  if (c.screen === 'data') {
+    // Dateneditor (01, 1.15; HB-Bilder 49-223 … 51-241, IMG_5189–5192)
+    STYLE.classic = true;
+    const X = [0, 65, 130]; // Spaltenanfänge; Trennlinien in Spalte 63 und 128
+    for (let y = 0; y < 50; y++) { fb.set(63, y); fb.set(128, y); }
+    fb.fill(0, 50, W, 1);
+    for (let col = 0; col < 3; col++) {
+      const L = c.lists[col];
+      for (let i = 0; i < 4; i++) {
+        const r = c.dataTop + i, top = 1 + 12 * i;
+        if (r > L.length || r > 49) break;
+        if (r < L.length) drawText(fb, SMALL, classicText(c.cellText(L[r])), X[col] + 1, top);
+        else for (let d = 0; d < 7; d++) fb.fill(X[col] + 1 + 8 * d, top + 4, 6, 2);
+        if (col === c.dataCur.c && r === c.dataCur.r) fb.invert(X[col], top - 1, 56, 12);
+      }
+    }
+    const cur = c.dataCur, L = c.lists[cur.c], name = `L${cur.c + 1}(${cur.r + 1})=`;
+    // Zellname: L in voller Zeichenbreite, die folgenden Zeichen im 7er-Raster (HB-Bilder 49-223, 50-236)
+    let x = 9;
+    drawText(fb, SMALL, 'L', 1, 53);
+    // die Klammern des Zellnamens sind kräftiger als die der kleinen Schrift
+    for (const ch of name.slice(1)) { drawText(fb, SMALL, ch === '(' ? '\ue013' : ch === ')' ? '\ue014' : ch, x, 53); x += 7; }
+    x += 1;
+    if (!c.ed.isEmpty()) {
+      const b = layoutLine(c.ed.line, 'small', { cur: c.ed.cur, blinkOff, insert: c.ed.insert });
+      b.draw(fb, x, 53 + b.asc);
+    } else if (cur.r < L.length) drawText(fb, SMALL, classicText(c.cellText(L[cur.r])), x, 53);
+    return { fb, status };
+  }
   if (c.screen === 'splash') {
     // Startbildschirm nach Reset, neutrale Zeilen (01, 1.7)
     // drei große Zeilen, die vierte in kleiner Schrift wie am Gerät (IMG_5176)

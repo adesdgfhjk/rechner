@@ -29,6 +29,9 @@ const F: [string, string, number, string?][] = [
   ['16-065', 'mode down down down down down right enter clear 9 frac 2 math 1 enter', 0],
   ['16-066', 'mode down down down down down right enter clear 4 2nd 7 1 frac 2 2nd toggle enter', 0],
   ['16-067', 'mode down down down down down right enter clear lpar 2 sq sub 1 rpar frac lpar 2 sq add 1 rpar enter', 0],
+  // Dateneditor (HB S. 49–50)
+  ['49-223', 'data data 4 1 frac 4 down 2 frac 4 down 3 frac 4 down 4 frac 4 enter', 0],
+  ['50-236', 'data data 4 8 down neg 1 down 4 down right', 0],
   ['07-027', '2nd sq 8 right enter', 0],
   ['07-028', '2nd sq 8 right enter toggle', 0],
   ['07-029', '3 mul 3 enter', 0],
