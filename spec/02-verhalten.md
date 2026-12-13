@@ -201,3 +201,15 @@ Ein- und Ausgabe stehen in einer Zeile, es gibt keine Vorlagen mit Feldern. Jede
 - Klassische Zeile in kleiner Schrift: Malzeichen 10 px breit, Geteiltstrich 2 px stark, Variablen als gerade Buchstaben, Cursor-Block einen Pixel weiter links (Bilder 51-238, 51-241).
 - `2nd recall` ist im Listen-Bildschirm erlaubt und fügt den Variablenwert in die Bearbeitungszeile ein (Bild 51-242). ◀▶≈ auf einer markierten Zelle wechselt zwischen Bruch und Dezimalzahl (HB S. 48) **[offen: Anzeige am Gerät nicht geprüft]**.
 
+## 2.19 Statistik, Schritt 6c – Analyse und Plan (HB S. 31–41, Bilder 36-152 … 41-196; noch nicht programmiert)
+
+Ablauf am Gerät nach den Handbuch-Bildern 37-154 … 37-163:
+1. `2nd data` öffnet das Menü `STAT-REG · DISTR` (große Schrift, wie die übrigen Menüs). STAT-REG: 1:StatVars 2:1-VAR STATS 3:2-VAR STATS 4:LinReg ax+b 5:PropReg ax 6:RecipReg a/x+b 7:QuadraticReg 8:CubicReg 9:LnReg a+blnx, danach ohne Nummer PwrReg ax^b, ExpReg ab^x, expReg ae^(bx). DISTR: Normalpdf, Normalcdf, invNormal, Binomialpdf, Binomialcdf, Poissonpdf, Poissoncdf.
+2. 1-VAR STATS / 2-VAR STATS öffnen einen Assistenten in mittlerer Schrift, gleiche Bauart wie Sortieren und Summe: `DATA: L1 L2 L3` (bei 2-Var `xDATA:` und `yDATA:`), `FREQ: ONE L1 L2 L3`, Schaltfläche `CALC`.
+3. Danach erscheint die Ergebnisliste als Menü mit invertiertem Titel `1-Var:L1,1` bzw. `2-Var:L1,L2,1` und den Einträgen `n=4`, `x̄=52.5`, `Sx=5` … `enter` auf einem Eintrag setzt das Variablenzeichen in die Rechenzeile des Hauptbildschirms (Bild 37-157: `x̄` → 52.5).
+4. `1:StatVars` zeigt dieselbe Liste erneut; vor der ersten Berechnung kommt ein Hinweis.
+
+Reihenfolge der Umsetzung: (a) Menü und Assistenten 1-Var/2-Var, (b) Rechenkern der Kennwerte samt Quartilen und linearer Regression, (c) Ergebnisliste und Einfügen der Variablen, (d) die neun weiteren Regressionen mit Speichern in f(x)/g(x), (e) Verteilungen (Schritt 6d).
+
+**[offen, Fotos nötig]** Zeichen σ und Σ der Ergebnisliste, die Einträge unterhalb der drei sichtbaren Zeilen (Reihenfolge und Schreibweise), der Hinweis bei StatVars ohne Berechnung.
+
