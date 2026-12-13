@@ -47,3 +47,5 @@ export function drawText(fb: FB, f: Font, s: string, x: number, top: number, v =
   }
   return cx - x;
 }
+/** Hat die Schrift dieses Zeichen? */
+export const glyphIn = (f: Font, ch: string) => ch === ' ' || ch in f.glyphs;

@@ -1,6 +1,6 @@
 // Bildschirmaufbau aus Bausteinen: Menüs, Mode-Menü, Rechenzeilen.
 import { FB, W } from '../lcd/fb';
-import { BIG, SMALL, MEDIUM, textWidth, drawText } from '../lcd/font';
+import { BIG, SMALL, MEDIUM, textWidth, drawText, glyphIn } from '../lcd/font';
 import { Box } from './box';
 
 /** Markierung wie am Gerät: 1 px Rand oben/unten/links, rechts 1 px nach der letzten Spalte */
@@ -84,7 +84,9 @@ export function drawWords(fb: FB | null, s: string, x: number, top: number): num
 }
 
 export type WizRow = { label: string; lx: number; opts: string[]; xs: number[]; sel: number };
-export type Wizard = { id: string; title: string; rows: WizRow[]; info?: string; button: string; focus: number; cur: number };
+/** Eingabefeld eines Assistenten: Beschriftung ab lx, Inhalt als Zeichenfolge ab x = 73 */
+export type WizField = { label: string; lx: number; text: string[] };
+export type Wizard = { id: string; title: string; rows: WizRow[]; info?: string; foot?: string; more?: boolean; fields?: WizField[]; button: string; focus: number; cur: number };
 
 /**
  * Assistent des Dateneditors: Titel invertiert, Auswahlzeilen, Schaltfläche rechts unten.
@@ -93,8 +95,26 @@ export type Wizard = { id: string; title: string; rows: WizRow[]; info?: string;
  * (HB-Bilder 50-232, 50-233; IMG_5195).
  */
 export function drawWizard(fb: FB, w: Wizard, blinkOff: boolean) {
+  const arrow = ['..##..', '.####.', '######', '######', '..##..', '..##..', '..##..', '..##..', '..##..', '..##..'];
+  if (w.fields) {
+    // Seite mit Eingabefeldern (HB-Bild 50-230): Zeilen ab 1, 14, 27, 40; Inhalt ab x = 73
+    w.fields.forEach((f, i) => {
+      const top = 1 + 13 * i;
+      drawWords(fb, f.label, f.lx, top);
+      let x = 73;
+      for (const ch of f.text) for (const c of ch) x += drawText(fb, glyphIn(MEDIUM, c) ? MEDIUM : SMALL, c, x, top); // Zeichen, die der mittleren Schrift fehlen, aus der kleinen [offen]
+      if (i === w.focus && !blinkOff) fb.fill(x, top, 6, 10);
+    });
+    arrow.forEach((row, y) => { for (let i = 0; i < 6; i++) if (row[i] === '#') fb.set(185 + i, 1 + y); });
+    const bw0 = drawWords(null, w.button, 0, 0), bx0 = 193 - bw0;
+    drawWords(fb, w.button, bx0, 53);
+    if (w.focus === w.fields.length) fb.invert(bx0 - 1, 52, bw0, 12);
+    return;
+  }
   const tw = drawWords(fb, w.title, 1, 1);
-  fb.invert(0, 0, tw, 12); // Textbreite enthält schon den Abstand nach dem letzten Zeichen
+  fb.invert(0, 0, tw, 12);
+  if (w.foot) drawWords(fb, w.foot, 1, 53);
+  if (w.more) arrow.forEach((row, y) => { for (let i = 0; i < 6; i++) if (row[i] === '#') fb.set(185 + i, 62 - y); }); // Textbreite enthält schon den Abstand nach dem letzten Zeichen
   const up = ['..##..', '.####.', '######', '######', '..##..', '..##..', '..##..', '..##..', '..##..', '..##..'];
   up.forEach((row, y) => { for (let i = 0; i < 6; i++) if (row[i] === '#') fb.set(185 + i, 1 + y); });
   let top = 14;
@@ -108,6 +128,7 @@ export function drawWizard(fb: FB, w: Wizard, blinkOff: boolean) {
     });
     top += 13;
   });
+  if (!w.button) return;
   const bw = drawWords(null, w.button, 0, 0), bx = 193 - bw;
   drawWords(fb, w.button, bx, 53);
   if (w.focus === w.rows.length) fb.invert(bx - 1, 52, bw, 12);

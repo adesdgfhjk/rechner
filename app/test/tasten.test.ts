@@ -197,7 +197,18 @@ describe('Tastenfolgen', () => {
     keys(c, 'right right right enter enter');                                    // in z speichern
     expect(c.screen).toBe('data');
     keys(c, '2nd mode xvar xvar xvar enter'); expect(last(c)).toBe('6');
-    const d = calc('data 1 enter data left 1 clear'); expect(d.screen).toBe('data'); // clear bricht den Assistenten ab
+    const d = calc('data 1 enter data left 1 clear'); expect(d.screen).toBe('wiz');  // clear tut im Assistenten nichts (Philipp 13.12.)
+    keys(d, '2nd mode'); expect(d.screen).toBe('data');
+  });
+  test('Dateneditor: Folge füllen (HB S. 49–50, Bilder 49-229 … 50-231)', () => {
+    const c = calc('data data left 3 right right enter pi xvar enter 1 enter 4 enter 1 enter enter');
+    expect(c.screen).toBe('data'); expect(c.dataCur).toEqual({ c: 2, r: 0 });
+    expect(c.lists[2].map(v => c.cellText(v))).toEqual(['π', '2π', '3π', '4π']);
+    keys(c, 'data left 3 enter xvar sq enter 1 enter 9 enter 2 enter enter');   // x² für x = 1, 3, 5, 7, 9 nach L1
+    expect(c.lists[0].map(v => c.cellText(v))).toEqual(['1', '9', '25', '49', '81']);
+    keys(c, 'data left 3 enter xvar enter 1 enter 99 enter 1 enter enter');     // mehr als 50 Werte
+    expect(c.error?.code).toBe('INVALID_DIM'); keys(c, 'clear'); expect(c.screen).toBe('data');
+    keys(c, '7 enter'); expect(c.cellText(c.lists[0][0])).toBe('7');             // Bearbeitungszeile arbeitet danach wieder normal
   });
   test('Überschreiben ist Standard, 2nd delete fügt ein', () => {
     const c = calc('1 2 3 left left 9 enter');

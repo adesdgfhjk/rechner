@@ -186,6 +186,7 @@ Ein- und Ausgabe stehen in einer Zeile, es gibt keine Vorlagen mit Feldern. Jede
 - Bedienung: ◀ ▶ bewegen den Cursor in der Zeile, `enter` übernimmt die Option und geht zur nächsten Zeile, ▲ ▼ wechseln die Zeile, `enter` auf der Schaltfläche führt aus. `clear` oder `2nd quit` brechen ab.
 - Darstellung: gewählte Option invertiert, Option unter dem Cursor blinkt als voller Block, Schaltfläche nur invertiert, wenn der Cursor darauf steht (01, 1.15).
 - Vorbelegung: Quelle L1, Ziel L2, unabhängig von der markierten Liste (IMG_5195, IMG_5198). Titel `SORT LARGE-SMALL` und Zeichen `G` nach IMG_5198; Pfeil `→` vom Foto abgelesen.
-- **[offen]** Ob `clear` den Assistenten schließt (eingesetzt: ja).
-- Noch nicht eingebaut: `Sequence...` und das Menü FORMULA (Teil 2).
+- `clear` tut im Assistenten nichts (Philipp 13.12.); in einem Eingabefeld leert es das Feld. `2nd quit` schließt den Assistenten **[offen: führt am Gerät zum Listen- oder zum Hauptbildschirm?]**.
+- Menü OPS → 3 `Sequence...`: Seite 1 `SEQUENCE FILL` mit `FILL LIST: L1 L2 L3` und dem Hinweis `1≤dim(list)≤50`; `enter` oder ▼ führt zu Seite 2 mit den Feldern `EXPR IN x:`, `START x:`, `END x:`, `STEP SIZE:` und der Schaltfläche `SEQUENCE FILL` (Bilder 49-229, 50-230). Die Felder sind klassische Eingabezeilen. Das Ergebnis ersetzt die Zielliste, x behält seinen alten Wert; mehr als 50 Werte → Invalid Dimension, Schrittweite 0 → Domain **[offen: Fehlerarten am Gerät nicht geprüft]**.
+- Noch nicht eingebaut: das Menü FORMULA (Listenformeln).
 

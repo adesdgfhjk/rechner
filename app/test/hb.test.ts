@@ -32,6 +32,11 @@ const F: [string, string, number, string?][] = [
   // Dateneditor (HB S. 49–50)
   ['49-223', 'data data 4 1 frac 4 down 2 frac 4 down 3 frac 4 down 4 frac 4 enter', 0],
   ['50-236', 'data data 4 8 down neg 1 down 4 down right', 0],
+  ['49-224', 'data data right', 0],
+  ['50-234', 'data data up', 0],
+  ['50-235', 'data data right up', 0],
+  ['49-229', 'data data left 3 right right enter up', 0],
+  ['50-230', 'data data left 3 right right enter pi xvar enter 1 enter 4 enter 1 enter', 0],
   ['50-232', 'data data 4 1 frac 4 down 2 frac 4 down 3 frac 4 down 4 frac 4 enter data left 4 enter', 0],
   ['50-233', 'data data 4 1 frac 4 down 2 frac 4 down 3 frac 4 down 4 frac 4 enter data left 4 enter enter right right right enter', 0],
   ['07-027', '2nd sq 8 right enter', 0],

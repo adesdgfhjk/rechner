@@ -7,7 +7,7 @@ import { CONSTS, constNode } from '../eval/consts';
 import { run, newEnv, Env, Angle } from '../eval/evaluate';
 import { CalcError, ErrCode } from '../num/errors';
 import { NumMode } from '../num/format';
-import { Real, toDec, R, isExact, cmp, add } from '../num/real';
+import { Real, toDec, R, isExact, cmp, add, sign } from '../num/real';
 import type { Wizard, WizRow } from '../layout/screens';
 import { formatReal, DEFAULT_MODE as FLOAT } from '../num/format';
 
@@ -158,7 +158,7 @@ export class Calc {
 
   // ---------- Hauptbildschirm ----------
   /** Modus CLASSIC: Ein- und Ausgabe in einer Zeile */
-  get classic() { return this.mode.print === 'classic' || this.screen === 'data'; } // Bearbeitungszeile des Dateneditors ist klassisch (HB S. 14)
+  get classic() { return this.mode.print === 'classic' || this.screen === 'data' || this.screen === 'wiz'; } // Bearbeitungszeile des Dateneditors ist klassisch (HB S. 14)
   /** Mehrfachbelegung einer Taste; im Modus CLASSIC stehen Vorlagen als Text (HB S. 28) */
   private variants(k: Key): Variant[] | undefined {
     const m = MULTI[k];
@@ -171,7 +171,7 @@ export class Calc {
   private startEntry() {
     // Operator am Zeilenanfang setzt ans davor (HB S. 7) – auch ohne Verlauf, ans ist dann 0 (Philipp 11.12.)
     // im Bildschirm op= beginnt die Operation ohne ans (HB-Bild 46-213)
-    if (this.ed.isEmpty() && this.screen !== 'setop' && this.screen !== 'data') this.ed.type('ans');
+    if (this.ed.isEmpty() && !['setop', 'data', 'wiz'].includes(this.screen)) this.ed.type('ans');
   }
   private typeChar(s: string) { this.leaveHist(); this.ed.type(s); }
   private leaveHist() {
@@ -419,7 +419,7 @@ export class Calc {
           this.dataScroll();
         }
         // OPS: Assistenten. Sequence folgt mit den Formeln.
-        if (m.tab === 2 && m.sel !== 2) this.openWiz(m.sel === 3 ? 'sum' : m.sel === 0 ? 'sortUp' : 'sortDown');
+        if (m.tab === 2) this.openWiz(m.sel === 3 ? 'sum' : m.sel === 2 ? 'seq' : m.sel === 0 ? 'sortUp' : 'sortDown');
         return;
       case 'reset':
         if (item === 'Yes') this.reset();
@@ -598,19 +598,33 @@ export class Calc {
     }
   }
   // ---------- Assistenten des Dateneditors (HB S. 49–50, IMG_5195/5196) ----------
-  private openWiz(id: 'sum' | 'sortUp' | 'sortDown') {
+  /** Eingabefelder des Folgen-Assistenten und der Editor der Bearbeitungszeile, solange ein Feld bearbeitet wird */
+  private seqEds: Editor[] = [];
+  private seqTarget = 0;
+  private wizEd: Editor | null = null;
+  private openWiz(id: 'sum' | 'sortUp' | 'sortDown' | 'seq') {
     // Optionen beginnen 13 Pixel hinter dem Doppelpunkt, Raster 24 (HB-Bilder 50-232: ab 78; 49-229: ab 83)
     const lists = (label: string, lx: number, sel: number, x0 = 78): WizRow => ({ label, lx, opts: ['L1', 'L2', 'L3'], xs: [x0, x0 + 24, x0 + 48], sel });
     const src = 0; // Vorbelegung immer L1, Ziel L2 – auch wenn L2 markiert ist (IMG_5195, IMG_5198)
-    if (id === 'sum') this.wiz = { id, title: 'SUM LIST', rows: [lists('SUM LIST:', 1, src)], button: 'CALC', focus: 0, cur: src };
+    if (id === 'seq') { this.seqEds = [0, 1, 2, 3].map(() => new Editor()); this.wiz = { id: 'seq1', title: 'SEQUENCE FILL', rows: [lists('FILL LIST:', 1, src, 83)], foot: '1≤dim(list)≤50', more: true, button: '', focus: 0, cur: src }; }
+    else if (id === 'sum') this.wiz = { id, title: 'SUM LIST', rows: [lists('SUM LIST:', 1, src)], button: 'CALC', focus: 0, cur: src };
     else this.wiz = { id, title: id === 'sortUp' ? 'SORT SMALL-LARGE' : 'SORT LARGE-SMALL', rows: [lists('SORT LIST:', 1, src, 83), lists('→ LIST:', 23, 1, 83)], button: 'SORT', focus: 0, cur: src };
     this.screen = 'wiz';
   }
   private wizKey(k: Key, second: boolean) {
     const w = this.wiz!;
-    if (k === 'clear' || (second && k === 'mode')) { this.wiz = null; this.screen = 'data'; return; }
-    if (second) return;
+    // clear schließt den Assistenten nicht (Philipp 13.12.); 2nd quit führt zum Listen-Bildschirm [offen: Ziel von quit]
+    if (second && k === 'mode') return this.wizExit();
+    if (w.id === 'seq2') return this.seqKey(k, second);
+    if (second || k === 'clear') return;
     const n = w.rows.length, row = w.rows[w.focus];
+    if (w.id === 'seq1') {
+      // Seite 1 der Folge: Liste wählen; enter oder ▼ führt zu den Eingabefeldern (HB-Bilder 49-229, 50-230)
+      if (k === 'left' || k === 'right') { w.cur = (w.cur + (k === 'right' ? 1 : 2)) % 3; return; }
+      if (k === 'enter') row.sel = w.cur;
+      if (k === 'enter' || k === 'down') { this.seqTarget = row.sel; return this.seqPage(0); }
+      return;
+    }
     const focus = (f: number) => { w.focus = f; w.cur = f < n ? w.rows[f].sel : 0; };
     switch (k) {
       case 'up': return focus((w.focus + n) % (n + 1));
@@ -622,6 +636,59 @@ export class Calc {
         return this.wizDone();
       default: return;
     }
+  }
+  private wizExit() {
+    if (this.wizEd) { this.ed = this.wizEd; this.wizEd = null; }
+    this.wiz = null;
+    this.screen = 'data';
+  }
+  /** Seite 2 der Folge zeigen, Cursor in Feld f (4 = Schaltfläche) */
+  private seqPage(f: number) {
+    if (!this.wizEd) this.wizEd = this.ed;
+    if (f < 4) this.ed = this.seqEds[f];
+    const labels: [string, number][] = [['EXPR IN x:', 1], ['START x:', 15], ['END x:', 30], ['STEP SIZE:', 1]];
+    const show = (e: Editor) => e.line.map(n => (is2D(n) ? '?' : ({ '~': '⁻', '∗': '*' } as Record<string, string>)[n.s] ?? n.s));
+    this.wiz = { id: 'seq2', title: '', rows: [], fields: labels.map(([label, lx], i) => ({ label, lx, text: show(this.seqEds[i]) })), button: 'SEQUENCE FILL', focus: f, cur: 0 };
+  }
+  private seqKey(k: Key, second: boolean) {
+    const f = this.wiz!.focus;
+    if (!second && (k === 'enter' || k === 'down')) { if (f === 4 && k === 'enter') return this.seqRun(); return this.seqPage(Math.min(f + 1, 4)); }
+    if (!second && k === 'up') {
+      if (f > 0) return this.seqPage(f - 1);
+      // zurück zur Listenwahl
+      this.ed = this.wizEd!; this.wizEd = null;
+      this.wiz = { id: 'seq1', title: 'SEQUENCE FILL', rows: [{ label: 'FILL LIST:', lx: 1, opts: ['L1', 'L2', 'L3'], xs: [83, 107, 131], sel: this.seqTarget }], foot: '1≤dim(list)≤50', more: true, button: '', focus: 0, cur: this.seqTarget };
+      return;
+    }
+    if (f === 4) return;
+    if (!second && k === 'clear') { this.ed.clear(); return this.seqPage(f); }
+    if (['mode', 'math', 'data', 'table', 'toggle', 'sto', 'on'].includes(k) || (second && ['0', 'mul', 'rpar', 'xvar', 'sto', 'up', 'down', 'fact', '8', '9', 'pi', 'lpar'].includes(k))) return;
+    this.homeKey(k, second, null);
+    this.seqPage(f);
+  }
+  /** Folge berechnen und in die Zielliste schreiben (HB-Bild 50-231) */
+  private seqRun() {
+    const lines = this.seqEds.map(e => clone(e.line)), target = this.seqTarget, oldX = this.env.vars.x;
+    this.wizExit();
+    try {
+      this.env.base = this.mode.base;
+      this.env.cmode = this.mode.complex;
+      const val = (l: Line) => { const v = run(parse(toTokens(l)), this.env, this.numMode()).value; if (v.t === 'cx') throw new CalcError('DATA_TYPE'); return v; };
+      const start = val(lines[1]), end = val(lines[2]), step = val(lines[3]);
+      if (sign(step) === 0) throw new CalcError('DOMAIN');
+      const out: Real[] = [];
+      for (let x: Real = start; sign(step) > 0 ? cmp(x, end) <= 0 : cmp(x, end) >= 0; x = add(x, step)) {
+        if (out.length >= 50) throw new CalcError('INVALID_DIM');
+        this.env.vars.x = x;
+        out.push(val(lines[0]));
+      }
+      if (!out.length) throw new CalcError('INVALID_DIM');
+      this.lists[target] = out;
+      this.dataCur = { c: target, r: 0 };
+      this.dataTop = 0;
+    } catch (err) {
+      if (err instanceof CalcError) { this.error = { code: err.code }; this.screen = 'error'; } else throw err;
+    } finally { this.env.vars.x = oldX; }
   }
   private wizDone() {
     const w = this.wiz!;
