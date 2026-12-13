@@ -21,7 +21,7 @@ function dec(_k: string, v: any): unknown {
 
 export function save(c: Calc) {
   try {
-    const s = { v: VERSION, mode: c.mode, vars: c.env.vars, ans: c.env.ans, rng: c.env.rng, history: c.history, line: c.screen === 'data' ? [] : c.ed.line, op: c.op, lists: c.lists };
+    const s = { v: VERSION, mode: c.mode, vars: c.env.vars, ans: c.env.ans, rng: c.env.rng, history: c.history, line: c.screen === 'data' ? [] : c.ed.line, op: c.op, lists: c.lists, formulas: c.formulas };
     localStorage.setItem(KEY, JSON.stringify(s, enc));
   } catch { /* Speicher voll oder gesperrt: ohne Speichern weiterarbeiten */ }
 }
@@ -40,6 +40,7 @@ export function load(c: Calc): boolean {
     c.history = s.history;
     c.op = s.op ?? null;
     if (Array.isArray(s.lists) && s.lists.length === 3) c.lists = s.lists;
+    if (Array.isArray(s.formulas) && s.formulas.length === 3) c.formulas = s.formulas;
     c.ed.load(s.line ?? []);
     c.idle = c.ed.isEmpty() && c.history.length > 0;
     return true;

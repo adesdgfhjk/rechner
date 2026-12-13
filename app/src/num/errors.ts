@@ -11,6 +11,7 @@ export const ERR_TEXT = {
   DATA_TYPE: ['Invalid', 'data type'],
   INVALID_DIM: ['Invalid Dimension'],
   INVALID_FUNC: ['Invalid', 'function'],
+  LIST_DIM: ['List Dimension', '1≤dim(list)≤50'], // IMG_5200
   MEMORY: ['Memory limit', 'reached'],
   OP_UNDEFINED: ['[2nd] [set op]:', 'Operation', 'is not defined.'],
   OVERFLOW: ['Overflow'],

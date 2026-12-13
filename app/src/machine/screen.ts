@@ -97,16 +97,27 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
         if (r < L.length) drawText(fb, SMALL, classicText(c.cellText(L[r])), X[col] + 1, top);
         else for (let d = 0; d < 7; d++) fb.fill(X[col] + 1 + 8 * d, top + 4, 6, 2);
         // Markierung: Zelle mit Wert 61 px breit (HB-Bild 49-228), leere Endzelle 56 px (49-223)
-        if (col === c.dataCur.c && r === c.dataCur.r) fb.invert(X[col], top - 1, r < L.length ? 61 : 56, 12);
+        if (col === c.dataCur.c && r === c.dataCur.r && !c.dataFormula) fb.invert(X[col], top - 1, r < L.length ? 61 : 56, 12);
       }
+      // Formel bearbeiten: die ganze Spalte ist dunkel (HB-Bild 49-225)
+      if (c.dataFormula && col === c.dataCur.c) fb.invert(X[col], 0, 61, 48);
     }
     const cur = c.dataCur, L = c.lists[cur.c], name = `L${cur.c + 1}(${cur.r + 1})=`;
+    if (c.dataFormula) {
+      // Schloss, Listenname, Formel (HB-Bilder 49-225, 49-227)
+      drawText(fb, SMALL, '\ue015', 1, 53);
+      drawText(fb, SMALL, `L${c.dataCur.c + 1}=`, 12, 53);
+      const b = layoutLine(c.ed.line, 'small', { cur: c.ed.cur, blinkOff, insert: c.ed.insert });
+      b.draw(fb, 36, 53 + b.asc);
+      return { fb, status };
+    }
     // Zellname: L in voller Zeichenbreite, die folgenden Zeichen im 7er-Raster (HB-Bilder 49-223, 50-236)
     let x = 9;
     drawText(fb, SMALL, 'L', 1, 53);
     // die Klammern des Zellnamens sind kräftiger als die der kleinen Schrift
     for (const ch of name.slice(1)) { drawText(fb, SMALL, ch === '(' ? '\ue013' : ch === ')' ? '\ue014' : ch, x, 53); x += 7; }
     x += 1;
+    if (c.formulas[cur.c] && c.ed.isEmpty()) fb.invert(0, 52, 44, 12); // Liste mit Formel: Zellname invertiert, solange nichts getippt ist (HB-Bilder 49-228, 51-241)
     if (!c.ed.isEmpty()) {
       const b = layoutLine(c.ed.line, 'small', { cur: c.ed.cur, blinkOff, insert: c.ed.insert });
       b.draw(fb, x, 53 + b.asc);

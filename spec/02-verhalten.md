@@ -187,6 +187,17 @@ Ein- und Ausgabe stehen in einer Zeile, es gibt keine Vorlagen mit Feldern. Jede
 - Darstellung: gewählte Option invertiert, Option unter dem Cursor blinkt als voller Block, Schaltfläche nur invertiert, wenn der Cursor darauf steht (01, 1.15).
 - Vorbelegung: Quelle L1, Ziel L2, unabhängig von der markierten Liste (IMG_5195, IMG_5198). Titel `SORT LARGE-SMALL` und Zeichen `G` nach IMG_5198; Pfeil `→` vom Foto abgelesen.
 - `clear` tut im Assistenten nichts (Philipp 13.12.); in einem Eingabefeld leert es das Feld. `2nd quit` schließt den Assistenten **[offen: führt am Gerät zum Listen- oder zum Hauptbildschirm?]**.
-- Menü OPS → 3 `Sequence...`: Seite 1 `SEQUENCE FILL` mit `FILL LIST: L1 L2 L3` und dem Hinweis `1≤dim(list)≤50`; `enter` oder ▼ führt zu Seite 2 mit den Feldern `EXPR IN x:`, `START x:`, `END x:`, `STEP SIZE:` und der Schaltfläche `SEQUENCE FILL` (Bilder 49-229, 50-230). Die Felder sind klassische Eingabezeilen. Das Ergebnis ersetzt die Zielliste, x behält seinen alten Wert; mehr als 50 Werte → Invalid Dimension, Schrittweite 0 → Domain **[offen: Fehlerarten am Gerät nicht geprüft]**.
-- Noch nicht eingebaut: das Menü FORMULA (Listenformeln).
+- Menü OPS → 3 `Sequence...`: Seite 1 `SEQUENCE FILL` mit `FILL LIST: L1 L2 L3` und dem Hinweis `1≤dim(list)≤50`; `enter` oder ▼ führt zu Seite 2 mit den Feldern `EXPR IN x:`, `START x:`, `END x:`, `STEP SIZE:` und der Schaltfläche `SEQUENCE FILL` (Bilder 49-229, 50-230). Die Felder sind klassische Eingabezeilen. Das Ergebnis ersetzt die Zielliste, x behält seinen alten Wert; Schrittweite 0 → Domain **[offen: am Gerät nicht geprüft]**.
+- Felder des Folgen-Assistenten sind vorbelegt: Start 0, Ende 1, Schrittweite 1; die erste getippte Taste ersetzt den Wert (IMG_5199). Mehr als 50 Werte: Fehler `List Dimension / 1≤dim(list)≤50` (IMG_5200).
+
+## 2.18 Listenformeln (HB S. 48–51, Bilder 49-225 … 51-241)
+
+- Menü FORMULA → 1 `Add/Edit Frmla` oder `sto` auf einer markierten Zelle öffnet die Formel der markierten Liste: die Spalte wird dunkel, unten steht Schloss-Zeichen, `L2=` und die Formel als klassische Zeile.
+- `data` in der Formel öffnet `NAMES` (1:L1 2:L2 3:L3) und fügt den Listennamen ein. `enter` übernimmt die Formel, `clear` leert die Zeile, eine leere Formel löscht sie.
+- Die Formel wird Zeile für Zeile über die Länge der verwendeten Listen gerechnet; `▶f↔d` am Ende wandelt Brüche in Dezimalzahlen. Ändert sich eine verwendete Liste, rechnen die Formel-Listen nach.
+- Liste mit Formel: der Zellname unten ist invertiert, solange nichts getippt ist. `enter` auf einer Zelle mit Wert holt den Wert in die Bearbeitungszeile; mit `sto` und einer Variablen wird er gespeichert (Bild 51-241). Die Zellen einer Formel-Liste lassen sich nicht von Hand überschreiben oder löschen **[offen: am Gerät nicht geprüft]**.
+- FORMULA → 2–4 löscht die Formel einer Liste, 5 alle; die Werte bleiben stehen.
+- Verweis auf die eigene Liste: Fehler **[offen: Fehlerart, eingesetzt Argument]**. Verschieden lange Listen in einer Formel: Dimension mismatch **[offen]**.
+- Klassische Zeile in kleiner Schrift: Malzeichen 10 px breit, Geteiltstrich 2 px stark, Variablen als gerade Buchstaben, Cursor-Block einen Pixel weiter links (Bilder 51-238, 51-241).
+- **[offen]** `2nd recall` aus dem Listen-Bildschirm (HB-Bild 51-242) ist noch gesperrt; ◀▶≈ auf einer Zelle fehlt noch.
 

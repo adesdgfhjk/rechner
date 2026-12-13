@@ -207,8 +207,25 @@ describe('Tastenfolgen', () => {
     keys(c, 'data left 3 enter xvar sq enter 1 enter 9 enter 2 enter enter');   // x² für x = 1, 3, 5, 7, 9 nach L1
     expect(c.lists[0].map(v => c.cellText(v))).toEqual(['1', '9', '25', '49', '81']);
     keys(c, 'data left 3 enter xvar enter 1 enter 99 enter 1 enter enter');     // mehr als 50 Werte
-    expect(c.error?.code).toBe('INVALID_DIM'); keys(c, 'clear'); expect(c.screen).toBe('data');
+    expect(c.error?.code).toBe('LIST_DIM'); keys(c, 'clear'); expect(c.screen).toBe('data');   // IMG_5200
+    keys(c, 'data left 3 enter'); expect(c.wiz!.fields!.map(f => f.text.join(''))).toEqual(['', '0', '1', '1']); // Vorbelegung (IMG_5199)
+    keys(c, 'xvar add 1 enter enter enter enter enter');                         // x+1 für x = 0, 1 mit den vorbelegten Werten
+    expect(c.lists[0].map(v => c.cellText(v))).toEqual(['1', '2']);
     keys(c, '7 enter'); expect(c.cellText(c.lists[0][0])).toBe('7');             // Bearbeitungszeile arbeitet danach wieder normal
+  });
+  test('Dateneditor: Listenformeln (HB S. 48–51, Bilder 49-225 … 51-241)', () => {
+    const c = calc('data data 4 data right 5 8 down neg 1 down 4 down right data right 1 9 div 5 mul data 1 add 32 enter');
+    expect(c.lists[1].map(v => c.cellText(v))).toEqual(['46.4', '30.2', '39.2']);      // L2 = 9/5∗L1+32
+    keys(c, 'left down down down 21 enter');                                           // neuer Wert in L1 → L2 rechnet nach
+    expect(c.lists[1].map(v => c.cellText(v))).toEqual(['46.4', '30.2', '39.2', '69.8']);
+    keys(c, 'up right enter 2nd right sto xvar xvar xvar enter');                      // 69.8 → z
+    expect(c.lists[1].length).toBe(4);                                                 // die Formel-Liste bleibt unverändert
+    keys(c, '5'); expect(c.ed.isEmpty()).toBe(true);                                   // Zellen einer Formel-Liste lassen sich nicht überschreiben
+    keys(c, 'data right 1 data 2 enter'); expect(c.error?.code).toBe('ARGUMENT');      // L2 = L2: Zirkelverweis
+    keys(c, 'clear clear 2nd mode'); expect(c.screen).toBe('home');
+    keys(c, 'xvar xvar xvar enter'); expect(last(c)).toBe('69.8');
+    keys(c, 'data data right 3 right 7 enter'); expect(c.formulas[1]).toBe(null);      // Clear L2 Frmla: Werte bleiben, Zelle wieder frei
+    expect(c.cellText(c.lists[1][0])).toBe('7');
   });
   test('Überschreiben ist Standard, 2nd delete fügt ein', () => {
     const c = calc('1 2 3 left left 9 enter');

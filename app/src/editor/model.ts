@@ -275,7 +275,7 @@ export function toTokens(l: Line): Tok[] {
       case 'ans': out.push({ k: 'ans' }); break;
       case 'nPr': case 'nCr': out.push({ k: 'inf', name: s }); break;
       default:
-        if (/^[a-dtxyz]$/.test(s) || s === 'rand') out.push({ k: 'var', name: s });
+        if (/^[a-dtxyz]$/.test(s) || s === 'rand' || /^L[123]$/.test(s)) out.push({ k: 'var', name: s }); // L1–L3: Listenname in einer Listenformel
         else out.push({ k: 'op', v: '+' }); // unbekannt → Syntaxfehler über Parser provozieren
     }
   }

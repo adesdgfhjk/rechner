@@ -65,6 +65,13 @@ export const STYLE = { classic: false };
 const tx = (s: string, ctx: Ctx): Box => text(ctx === 'big' && !STYLE.classic ? s.replace(/\(/g, '\ue010').replace(/\)/g, '\ue011') : s, ctx);
 
 function charBox(s: string, ctx: Ctx): Box {
+  if (ctx === 'small' && STYLE.classic) {
+    // klassische Zeile in kleiner Schrift (Bearbeitungszeile des Listen-Bildschirms, HB-Bilder 51-238, 51-241):
+    // Malzeichen 10 px breit, Geteiltstrich 2 px stark, Variablen als gerade Buchstaben
+    if (s === '∗') return text('\ue017', 'small');
+    if (s === '/') return text('\ue018', 'small');
+    if (/^[a-dtxyz]$/.test(s)) return text(s, 'small');
+  }
   if (s === '⦅' || s === '⦆') return tallParen(s === '⦅');
   if (/^#[hbod]$/.test(s)) return text(s[1], ctx); // Kennbuchstabe des Zahlensystems
   if (s === '▶a+bi') return row([text('▶a+b', ctx), variable('i', ctx)]); // i kursiv (HB-Bild 73-351)
@@ -76,6 +83,7 @@ function charBox(s: string, ctx: Ctx): Box {
   const m = INVFN.exec(s);
   if (m) return row([text(m[1], ctx), fnSup(text('⁻1', 'small')), tx('(', ctx)]);
   if (s === '²') return sup(text('2', 'small'), ctx === 'big' ? 10 : 6);
+  if (s === '▶f↔d' && ctx === 'small') return text('\ue016', 'small'); // eigene Buchstabenformen in der Bearbeitungszeile (HB-Bild 49-227)
   if (s === SQ_FLAT) return text('²', 'big'); // CLASSIC: kleine 2 in der Zeile, ohne die Zeile zu erhöhen (HB-Bild 16-067)
   if (s === INV_FLAT) return sup(text('⁻1', 'small'), 4);
   if (s === '⁻¹') return sup(text('⁻1', 'small'), ctx === 'big' ? 10 : 6);
@@ -122,6 +130,8 @@ function cursorBox(ctx: Ctx, cv: NonNullable<CursorView>): Box {
     const h = ctx === 'big' ? 14 : 10, w = ctx === 'big' ? 10 : 6;
     return { w: c.w, asc: h, desc: 0, draw: (fb, x, b) => { if (!cv.blinkOff) fb.fill(x, b - 2, w, 2); } };
   }
+  // klassische Zeile in kleiner Schrift: der Block sitzt einen Pixel weiter links (HB-Bilder 49-227, 51-238, 51-241)
+  if (ctx === 'small' && STYLE.classic) return { ...c, draw: (fb, x, b) => c.draw(fb, x - 1, b) };
   return c;
 }
 /** Überschreib-Cursor über einem Zeichen: im Blink-An der Block, sonst das Zeichen; im Einfügemodus Unterstrich davor */

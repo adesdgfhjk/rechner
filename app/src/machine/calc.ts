@@ -52,6 +52,7 @@ const MENUS: Record<string, { tabs: string[]; items: string[][] }> = {
     ],
   },
   reset: { tabs: ['RESET'], items: [['No', 'Yes']] },
+  names: { tabs: ['NAMES'], items: [['L1', 'L2', 'L3']] }, // Listennamen für Formeln (HB-Bild 49-226)
   // Menü der Taste data im Dateneditor (HB S. 48, Bilder 49-224, 50-234, 50-235)
   data: { tabs: ['CLR', 'FORMULA', 'OPS'], items: [['Clear L1', 'Clear L2', 'Clear L3', 'Clear ALL'], ['Add/Edit Frmla', 'Clear L1 Frmla', 'Clear L2 Frmla', 'Clear L3 Frmla', 'Clear ALL'], ['Sort Sm-Lg...', 'Sort Lg-Sm...', 'Sequence...', 'Sum List...']] },
   clearvar: { tabs: ['CLEAR VAR'], items: [['Yes', 'No']] },
@@ -97,6 +98,9 @@ export class Calc {
   lists: Real[][] = [[], [], []];
   dataCur = { c: 0, r: 0 };
   dataTop = 0;
+  /** Listenformeln (HB S. 48) und der Zustand „Formel bearbeiten“ */
+  formulas: (Line | null)[] = [null, null, null];
+  dataFormula = false;
   /** Assistent des Dateneditors (Sortieren, Summe) */
   wiz: Wizard | null = null;
   /** Bildschirm, zu dem Menüs und Fehlermeldungen zurückkehren */
@@ -121,7 +125,7 @@ export class Calc {
     if (k === '2nd') { this.second = !second; return; }
     // Mehrfachtaste fortsetzen?
     const m = this.variants(k);
-    if (m && !second && this.multi?.key === k && this.screen === 'home') {
+    if (m && !second && this.multi?.key === k && ['home', 'data', 'wiz'].includes(this.screen)) {
       const prev = m[this.multi.idx];
       this.multi.idx = (this.multi.idx + 1) % m.length;
       const v = m[this.multi.idx];
@@ -137,6 +141,7 @@ export class Calc {
         e.cur = { path: pp, pos: ni };
         e.type(v.c);
       }
+      if (this.screen === 'wiz' && this.wiz?.id === 'seq2') this.seqPage(this.wiz.focus); // Feldanzeige des Assistenten nachführen
       return;
     }
     const wasMulti = this.multi;
@@ -413,14 +418,22 @@ export class Calc {
     switch (m.id) {
       case 'data':
         // CLR: Listen leeren. FORMULA und OPS folgen in Schritt 6b.
+        if (m.tab === 1) {
+          // FORMULA: Formel der markierten Liste bearbeiten oder Formeln löschen (die Werte bleiben stehen)
+          if (m.sel === 0) return this.startFormula();
+          for (const i of m.sel === 4 ? [0, 1, 2] : [m.sel - 1]) this.formulas[i] = null;
+          return;
+        }
         if (m.tab === 0) {
           for (const i of m.sel === 3 ? [0, 1, 2] : [m.sel]) this.lists[i] = [];
+          this.recalc();
           this.dataCur.r = Math.min(this.dataCur.r, this.lists[this.dataCur.c].length);
           this.dataScroll();
         }
         // OPS: Assistenten. Sequence folgt mit den Formeln.
         if (m.tab === 2) this.openWiz(m.sel === 3 ? 'sum' : m.sel === 2 ? 'seq' : m.sel === 0 ? 'sortUp' : 'sortDown');
         return;
+      case 'names': e.type(item); return;
       case 'reset':
         if (item === 'Yes') this.reset();
         return;
@@ -555,8 +568,10 @@ export class Calc {
       this.env.cmode = this.mode.complex;
       const v = run(parse(toTokens(e.line)), this.env, this.numMode()).value;
       if (v.t === 'cx') throw new CalcError('DATA_TYPE'); // komplexe Zahlen sind in Listen nicht zulässig (HB S. 72)
-      if (this.dataCur.r < L.length) L[this.dataCur.r] = v; else L.push(v);
+      // in einer Formel-Liste wirkt nur das Speichern in eine Variable (HB-Bild 51-241), die Zelle bleibt berechnet
+      if (!this.formulas[this.dataCur.c]) { if (this.dataCur.r < L.length) L[this.dataCur.r] = v; else L.push(v); }
       e.clear();
+      this.recalc();
       return true;
     } catch (err) {
       if (err instanceof CalcError) { this.error = { code: err.code }; this.screen = 'error'; return false; }
@@ -571,6 +586,16 @@ export class Calc {
   }
   private dataKey(k: Key, second: boolean, wasMulti: { key: Key; idx: number } | null) {
     const editing = !this.ed.isEmpty(), cur = this.dataCur, L = this.lists[cur.c];
+    if (this.dataFormula) {
+      // Formel bearbeiten: data fügt einen Listennamen ein, enter übernimmt die Formel (HB-Bilder 49-225 … 49-228)
+      if (second && k === 'mode') { this.dataFormula = false; this.ed.clear(); return this.closeData(); }
+      if (!second && k === 'data') return this.openMenu('names');
+      if (!second && k === 'enter') return this.commitFormula();
+      if (!second && k === 'clear') { this.ed.clear(); return; }
+      if (!second && ['mode', 'table', 'toggle', 'on', 'up', 'down'].includes(k)) return;
+      if (second && ['0', 'mul', 'rpar', 'xvar', 'sto', 'up', 'down'].includes(k)) return;
+      return this.homeKey(k, second, wasMulti);
+    }
     if (second) {
       if (k === 'mode') { this.ed.clear(); return this.closeData(); }
       if (!editing && k === 'up') { cur.r = 0; return this.dataScroll(); }
@@ -580,7 +605,9 @@ export class Calc {
       return this.homeKey(k, true, wasMulti);
     }
     if (k === 'data') return this.openMenu('data');
-    if (['mode', 'table', 'toggle', 'sto', 'on'].includes(k)) return; // ◀▶≈ und sto in Zellen folgen in Schritt 6b
+    if (['mode', 'table', 'toggle', 'on'].includes(k)) return;
+    // sto auf einer markierten Zelle öffnet die Formel der Liste; in der Bearbeitungszeile speichert es in eine Variable (HB S. 48)
+    if (k === 'sto' && !editing) return this.startFormula();
     if (editing) {
       if (k === 'enter' || k === 'down') { if (this.dataCommit()) this.dataMove(0, 1); return; }
       if (k === 'up') { if (this.dataCommit()) this.dataMove(0, -1); return; }
@@ -589,24 +616,34 @@ export class Calc {
     }
     switch (k) {
       case 'up': return this.dataMove(0, -1);
-      case 'down': case 'enter': return this.dataMove(0, 1);
+      case 'down': return this.dataMove(0, 1);
+      case 'enter':
+        // enter auf einer Zelle mit Wert holt den Wert in die Bearbeitungszeile (HB S. 50: ▲ ▶ enter … sto z)
+        if (cur.r < L.length) { this.ed.load(classicLine(this.cellFull(L[cur.r]))); this.ed.cur = { path: [], pos: this.ed.line.length }; }
+        return;
       case 'left': return this.dataMove(-1, 0);
       case 'right': return this.dataMove(1, 0);
-      case 'del': if (cur.r < L.length) L.splice(cur.r, 1); return; // Zelle löschen, die folgenden rücken auf (IMG_5192)
+      case 'del': if (cur.r < L.length && !this.formulas[cur.c]) { L.splice(cur.r, 1); this.recalc(); } return; // Zelle löschen, die folgenden rücken auf (IMG_5192)
       case 'clear': return;
-      default: return this.homeKey(k, false, wasMulti); // Eingabe beginnt in der Bearbeitungszeile
+      default:
+        if (this.formulas[cur.c]) return; // Zellen einer Formel-Liste werden nicht von Hand überschrieben [offen: am Gerät nicht geprüft]
+        return this.homeKey(k, false, wasMulti); // Eingabe beginnt in der Bearbeitungszeile
     }
   }
   // ---------- Assistenten des Dateneditors (HB S. 49–50, IMG_5195/5196) ----------
   /** Eingabefelder des Folgen-Assistenten und der Editor der Bearbeitungszeile, solange ein Feld bearbeitet wird */
   private seqEds: Editor[] = [];
+  /** Feld zeigt noch seinen alten Wert; die erste getippte Taste ersetzt ihn (HB S. 49: 1 enter 4 enter 1 enter) */
+  private seqFresh = false;
   private seqTarget = 0;
   private wizEd: Editor | null = null;
   private openWiz(id: 'sum' | 'sortUp' | 'sortDown' | 'seq') {
     // Optionen beginnen 13 Pixel hinter dem Doppelpunkt, Raster 24 (HB-Bilder 50-232: ab 78; 49-229: ab 83)
     const lists = (label: string, lx: number, sel: number, x0 = 78): WizRow => ({ label, lx, opts: ['L1', 'L2', 'L3'], xs: [x0, x0 + 24, x0 + 48], sel });
     const src = 0; // Vorbelegung immer L1, Ziel L2 – auch wenn L2 markiert ist (IMG_5195, IMG_5198)
-    if (id === 'seq') { this.seqEds = [0, 1, 2, 3].map(() => new Editor()); this.wiz = { id: 'seq1', title: 'SEQUENCE FILL', rows: [lists('FILL LIST:', 1, src, 83)], foot: '1≤dim(list)≤50', more: true, button: '', focus: 0, cur: src }; }
+    if (id === 'seq') {
+      // Vorbelegung der Felder: Start 0, Ende 1, Schrittweite 1 (IMG_5199)
+      this.seqEds = ['', '0', '1', '1'].map(t => { const e = new Editor(); if (t) e.type(t); return e; }); this.wiz = { id: 'seq1', title: 'SEQUENCE FILL', rows: [lists('FILL LIST:', 1, src, 83)], foot: '1≤dim(list)≤50', more: true, button: '', focus: 0, cur: src }; }
     else if (id === 'sum') this.wiz = { id, title: 'SUM LIST', rows: [lists('SUM LIST:', 1, src)], button: 'CALC', focus: 0, cur: src };
     else this.wiz = { id, title: id === 'sortUp' ? 'SORT SMALL-LARGE' : 'SORT LARGE-SMALL', rows: [lists('SORT LIST:', 1, src, 83), lists('→ LIST:', 23, 1, 83)], button: 'SORT', focus: 0, cur: src };
     this.screen = 'wiz';
@@ -645,7 +682,7 @@ export class Calc {
   /** Seite 2 der Folge zeigen, Cursor in Feld f (4 = Schaltfläche) */
   private seqPage(f: number) {
     if (!this.wizEd) this.wizEd = this.ed;
-    if (f < 4) this.ed = this.seqEds[f];
+    if (f < 4) { if (this.ed !== this.seqEds[f]) this.seqFresh = !this.seqEds[f].isEmpty(); this.ed = this.seqEds[f]; }
     const labels: [string, number][] = [['EXPR IN x:', 1], ['START x:', 15], ['END x:', 30], ['STEP SIZE:', 1]];
     const show = (e: Editor) => e.line.map(n => (is2D(n) ? '?' : ({ '~': '⁻', '∗': '*' } as Record<string, string>)[n.s] ?? n.s));
     this.wiz = { id: 'seq2', title: '', rows: [], fields: labels.map(([label, lx], i) => ({ label, lx, text: show(this.seqEds[i]) })), button: 'SEQUENCE FILL', focus: f, cur: 0 };
@@ -661,8 +698,10 @@ export class Calc {
       return;
     }
     if (f === 4) return;
-    if (!second && k === 'clear') { this.ed.clear(); return this.seqPage(f); }
+    if (!second && k === 'clear') { this.ed.clear(); this.seqFresh = false; return this.seqPage(f); }
     if (['mode', 'math', 'data', 'table', 'toggle', 'sto', 'on'].includes(k) || (second && ['0', 'mul', 'rpar', 'xvar', 'sto', 'up', 'down', 'fact', '8', '9', 'pi', 'lpar'].includes(k))) return;
+    if (this.seqFresh && !['left', 'right', 'del', '2nd'].includes(k)) this.ed.clear();
+    this.seqFresh = false;
     this.homeKey(k, second, null);
     this.seqPage(f);
   }
@@ -678,14 +717,15 @@ export class Calc {
       if (sign(step) === 0) throw new CalcError('DOMAIN');
       const out: Real[] = [];
       for (let x: Real = start; sign(step) > 0 ? cmp(x, end) <= 0 : cmp(x, end) >= 0; x = add(x, step)) {
-        if (out.length >= 50) throw new CalcError('INVALID_DIM');
+        if (out.length >= 50) throw new CalcError('LIST_DIM');
         this.env.vars.x = x;
         out.push(val(lines[0]));
       }
-      if (!out.length) throw new CalcError('INVALID_DIM');
+      if (!out.length) throw new CalcError('LIST_DIM');
       this.lists[target] = out;
       this.dataCur = { c: target, r: 0 };
       this.dataTop = 0;
+      this.recalc();
     } catch (err) {
       if (err instanceof CalcError) { this.error = { code: err.code }; this.screen = 'error'; } else throw err;
     } finally { this.env.vars.x = oldX; }
@@ -711,11 +751,63 @@ export class Calc {
       this.lists[to] = [...this.lists[from]].sort((a, b) => (up ? cmp(a, b) : cmp(b, a)));
       this.dataCur = { c: to, r: 0 }; // IMG_5196: Markierung auf dem ersten Wert der Zielliste
       this.dataTop = 0;
+      this.recalc();
     }
     this.wiz = null;
     this.screen = 'data';
   }
   private wizValue: Real | null = null;
+
+  // ---------- Listenformeln ----------
+  private startFormula() {
+    this.dataFormula = true;
+    this.ed.clear();
+    const f = this.formulas[this.dataCur.c];
+    if (f) { this.ed.load(clone(f)); this.ed.cur = { path: [], pos: f.length }; }
+  }
+  private commitFormula() {
+    const c = this.dataCur.c, line = clone(this.ed.line), before = this.formulas[c], old = this.lists[c];
+    const name = (n: Line[number]) => (!is2D(n) && /^L[123]$/.test(n.s) ? n.s : '');
+    try {
+      // eine Formel darf nicht auf ihre eigene Liste verweisen (HB S. 48) [offen: Fehlerart am Gerät nicht geprüft]
+      if (line.some(n => name(n) === `L${c + 1}`)) throw new CalcError('ARGUMENT');
+      this.formulas[c] = line.length ? line : null;
+      this.recalc(true);
+      this.dataFormula = false;
+      this.ed.clear();
+      this.dataCur.r = 0;
+      this.dataTop = 0;
+    } catch (err) {
+      this.formulas[c] = before; this.lists[c] = old;
+      if (err instanceof CalcError) { this.error = { code: err.code }; this.screen = 'error'; return; }
+      throw err;
+    }
+  }
+  /** Formel-Listen neu berechnen, elementweise über die Länge der verwendeten Listen; ohne strict bleiben Fehler stumm */
+  private recalc(strict = false) {
+    for (let pass = 0; pass < 2; pass++) for (let i = 0; i < 3; i++) {
+      const f = this.formulas[i];
+      if (!f) continue;
+      try {
+        const refs = [0, 1, 2].filter(j => f.some(n => !is2D(n) && n.s === `L${j + 1}`));
+        const lens = refs.map(j => this.lists[j].length);
+        if (lens.some(l => l !== lens[0])) throw new CalcError('DIM_MISMATCH');
+        const n = refs.length ? lens[0] : 1, out: Real[] = [], toDecimal = f.some(x => !is2D(x) && x.s === '▶f↔d');
+        this.env.base = this.mode.base;
+        this.env.cmode = this.mode.complex;
+        for (let r = 0; r < n; r++) {
+          for (const j of refs) this.env.vars[`L${j + 1}`] = this.lists[j][r];
+          let v = run(parse(toTokens(f)), this.env, this.numMode()).value;
+          if (v.t === 'cx') throw new CalcError('DATA_TYPE');
+          if (toDecimal && isExact(v)) v = R.dec(toDec(v)); // L1▶f↔d: Bruch als Dezimalzahl (HB-Bild 49-228)
+          out.push(v);
+        }
+        this.lists[i] = out;
+      } catch (err) {
+        if (strict || !(err instanceof CalcError)) throw err;
+      } finally { for (const j of [1, 2, 3]) delete this.env.vars[`L${j}`]; }
+    }
+  }
 
   /** Zellwert, wie ihn der Dateneditor zeigt: einzeilig, höchstens 60 Pixel breit (Ziffer 8, Punkt 4) – IMG_5193: 0.333333 */
   cellText(v: Real): string {
@@ -738,6 +830,8 @@ export class Calc {
     if (this.edHome) { this.ed = this.edHome; this.edHome = null; }
     this.ret = 'home';
     this.lists = [[], [], []];
+    this.formulas = [null, null, null];
+    this.dataFormula = false;
     this.dataCur = { c: 0, r: 0 };
     this.dataTop = 0;
     this.ed.clear();
