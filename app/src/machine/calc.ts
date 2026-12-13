@@ -601,10 +601,9 @@ export class Calc {
   private openWiz(id: 'sum' | 'sortUp' | 'sortDown') {
     // Optionen beginnen 13 Pixel hinter dem Doppelpunkt, Raster 24 (HB-Bilder 50-232: ab 78; 49-229: ab 83)
     const lists = (label: string, lx: number, sel: number, x0 = 78): WizRow => ({ label, lx, opts: ['L1', 'L2', 'L3'], xs: [x0, x0 + 24, x0 + 48], sel });
-    const src = this.dataCur.c;
+    const src = 0; // Vorbelegung immer L1, Ziel L2 – auch wenn L2 markiert ist (IMG_5195, IMG_5198)
     if (id === 'sum') this.wiz = { id, title: 'SUM LIST', rows: [lists('SUM LIST:', 1, src)], button: 'CALC', focus: 0, cur: src };
-    // Ziel der Sortierung ist zunächst die nächste Liste (IMG_5195: Quelle L1, Ziel L2) [offen: Regel aus einem Foto]
-    else this.wiz = { id, title: id === 'sortUp' ? 'SORT SMALL-LARGE' : 'SORT LARGE-SMALL', rows: [lists('SORT LIST:', 1, src, 83), lists('→ LIST:', 23, (src + 1) % 3, 83)], button: 'SORT', focus: 0, cur: src };
+    else this.wiz = { id, title: id === 'sortUp' ? 'SORT SMALL-LARGE' : 'SORT LARGE-SMALL', rows: [lists('SORT LIST:', 1, src, 83), lists('→ LIST:', 23, 1, 83)], button: 'SORT', focus: 0, cur: src };
     this.screen = 'wiz';
   }
   private wizKey(k: Key, second: boolean) {

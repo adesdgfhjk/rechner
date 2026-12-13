@@ -189,9 +189,10 @@ describe('Tastenfolgen', () => {
     expect(c.screen).toBe('data'); expect(c.dataCur).toEqual({ c: 1, r: 0 });   // IMG_5196
     expect(c.lists[0].map(v => c.cellText(v))).toEqual(['3', '1', '2']);
     expect(c.lists[1].map(v => c.cellText(v))).toEqual(['1', '2', '3']);
-    keys(c, 'data left 2 enter enter enter');                                    // Sort Lg-Sm: Quelle ist die markierte Liste L2, Ziel L3
+    keys(c, 'data left 2'); expect(c.wiz!.title).toBe('SORT LARGE-SMALL'); expect(c.wiz!.rows.map(r => r.sel)).toEqual([0, 1]); // IMG_5198: Vorbelegung L1 → L2, obwohl L2 markiert ist
+    keys(c, 'enter right enter enter');                                          // Ziel auf L3 stellen
     expect(c.lists[2].map(v => c.cellText(v))).toEqual(['3', '2', '1']);
-    keys(c, 'data left 4 left left enter enter');                                // Summe von L1 (Cursor stand auf L3)
+    keys(c, 'data left 4 enter enter');                                          // Summe von L1 (Vorbelegung)
     expect(c.wiz!.info).toBe('SUM OF LIST=6');
     keys(c, 'right right right enter enter');                                    // in z speichern
     expect(c.screen).toBe('data');

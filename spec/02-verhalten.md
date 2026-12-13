@@ -185,6 +185,7 @@ Ein- und Ausgabe stehen in einer Zeile, es gibt keine Vorlagen mit Feldern. Jede
 - Menü OPS → 4 `Sum List...`: Assistent `SUM LIST` mit `SUM LIST: L1 L2 L3` und `CALC`; danach `SUM OF LIST=…`, `STORE: No x y z t a b c d` und `DONE`. Die Summe wird in der gewählten Variablen gespeichert.
 - Bedienung: ◀ ▶ bewegen den Cursor in der Zeile, `enter` übernimmt die Option und geht zur nächsten Zeile, ▲ ▼ wechseln die Zeile, `enter` auf der Schaltfläche führt aus. `clear` oder `2nd quit` brechen ab.
 - Darstellung: gewählte Option invertiert, Option unter dem Cursor blinkt als voller Block, Schaltfläche nur invertiert, wenn der Cursor darauf steht (01, 1.15).
-- **[offen]** Vorbelegung: eingesetzt ist Quelle = markierte Liste, Ziel = die nächste Liste (IMG_5195 zeigt Quelle L1, Ziel L2). Titel `SORT LARGE-SMALL` ohne Beleg. Zeichen `G` der mittleren Schrift nachgebildet, Pfeil `→` vom Foto abgelesen.
+- Vorbelegung: Quelle L1, Ziel L2, unabhängig von der markierten Liste (IMG_5195, IMG_5198). Titel `SORT LARGE-SMALL` und Zeichen `G` nach IMG_5198; Pfeil `→` vom Foto abgelesen.
+- **[offen]** Ob `clear` den Assistenten schließt (eingesetzt: ja).
 - Noch nicht eingebaut: `Sequence...` und das Menü FORMULA (Teil 2).
 
