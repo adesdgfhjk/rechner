@@ -3,6 +3,7 @@ import { Node, Parsed, parse } from './parse';
 import { Tok, lex } from './tokens';
 import { convert } from './units';
 import { Base, baseOf, parseBase, formatBase, logic } from './basen';
+import { isCx, cx, re, im, cadd, csub, cmul, cdiv, cabs, conj, cpowInt } from './complex';
 import { CalcError } from '../num/errors';
 import { Dec } from '../num/dec';
 import * as T from '../num/transc';
@@ -13,8 +14,8 @@ import {
 import { formatReal, formatExact, formatMixed, formatDMS, NumMode, DEFAULT_MODE } from '../num/format';
 
 export type Angle = 'deg' | 'rad' | 'grad';
-export type Env = { angle: Angle; vars: Record<string, Real>; ans: Real; rng: { s1: bigint; s2: bigint }; base: Base };
-export const newEnv = (): Env => ({ angle: 'deg', vars: Object.fromEntries('xyztabcd'.split('').map(v => [v, ZERO])), ans: ZERO, rng: { s1: 12345n, s2: 67890n }, base: 'dec' });
+export type Env = { angle: Angle; vars: Record<string, Real>; ans: Real; rng: { s1: bigint; s2: bigint }; base: Base; cmode: 'real' | 'rect' | 'polar' };
+export const newEnv = (): Env => ({ angle: 'deg', vars: Object.fromEntries('xyztabcd'.split('').map(v => [v, ZERO])), ans: ZERO, rng: { s1: 12345n, s2: 67890n }, base: 'dec', cmode: 'real' });
 
 // ---------- Winkel ----------
 /** Winkel im aktuellen Modus als Bruchteil einer Umdrehung, falls exakt. */
@@ -117,9 +118,71 @@ export function seed(env: Env, v: Real) {
   env.rng = n === 0n ? { s1: 12345n, s2: 67890n } : { s1: n % M1, s2: 0n };
 }
 
+const val = (v: Real): Node => ({ k: 'val', v });
+const needReal = (v: Real): Real => { if (isCx(v)) throw new CalcError('DATA_TYPE'); return v; };
+
+/**
+ * Auswertung mit komplexen Zahlen. Jeder Teilausdruck wird genau einmal berechnet; sind alle Operanden reell,
+ * rechnet der reelle Auswerter (evalR) mit den fertigen Werten weiter. Funktionen ohne komplexe Variante
+ * melden bei komplexem Argument „Invalid data type“ (HB S. 76).
+ */
 export function evalNode(n: Node, env: Env): Real {
   const ev = (x: Node) => evalNode(x, env);
   switch (n.k) {
+    case 'val': return n.v as Real;
+    case 'const': if (n.name === 'i') return cx(ZERO, ONE); break;
+    case 'neg': { const a = ev(n.a); return isCx(a) ? neg(a) : evalR({ k: 'neg', a: val(a) }, env); }
+    case 'bin': {
+      if (!['+', '-', '*', '/', 'div'].includes(n.op)) break;
+      const a = ev(n.a), b = ev(n.b);
+      if (!isCx(a) && !isCx(b)) return evalR({ ...n, a: val(a), b: val(b) }, env);
+      return n.op === '+' ? cadd(a, b) : n.op === '-' ? csub(a, b) : n.op === '*' ? cmul(a, b) : cdiv(a, b);
+    }
+    case 'post': {
+      const a = ev(n.a);
+      if (!isCx(a)) return evalR({ ...n, a: val(a) }, env);
+      if (n.name === 'sq') return cmul(a, a);
+      if (n.name === 'inv') return cdiv(ONE, a);
+      throw new CalcError('DATA_TYPE');
+    }
+    case 'pow': {
+      const a = ev(n.a), b = ev(n.b);
+      if (!isCx(a) && !isCx(b)) return evalR({ k: 'pow', a: val(a), b: val(b) }, env);
+      const k = isCx(b) ? null : asInt(b);
+      if (k === null) throw new CalcError('DATA_TYPE');
+      return cpowInt(a, k);
+    }
+    case 'polar': {
+      // r∠θ im eingestellten Winkelmaß (HB-Bild 73-347: 5∠π/2 = 5i)
+      const r = needReal(ev(n.a)), t = needReal(ev(n.b));
+      return cx(mul(r, fn('cos', [t], env)), mul(r, fn('sin', [t], env)));
+    }
+    case 'fn': {
+      if (!['abs', 'sqrt', 'angle', 'conj', 'real', 'imag'].includes(n.name)) break;
+      if (n.args.length !== 1) throw new CalcError('ARGUMENT');
+      const a = ev(n.args[0]);
+      switch (n.name) {
+        case 'abs': return isCx(a) ? cabs(a) : evalR({ ...n, args: [val(a)] }, env);
+        case 'sqrt':
+          if (isCx(a)) throw new CalcError('DATA_TYPE');
+          // Wurzel aus negativer Zahl nur in den Modi a+bi und r∠θ (HB S. 18)
+          if (sign(a) < 0 && env.cmode !== 'real') return cx(ZERO, sqrt(neg(a)));
+          return evalR({ ...n, args: [val(a)] }, env);
+        case 'conj': return conj(a);
+        case 'real': return re(a);
+        case 'imag': return im(a);
+        case 'angle': return fn('RPt', [re(a), im(a)], env);
+      }
+    }
+  }
+  return evalR(n, env);
+}
+
+function evalR(n: Node, env: Env): Real {
+  const ev = (x: Node) => needReal(evalNode(x, env));
+  switch (n.k) {
+    case 'val': return n.v as Real;
+    case 'polar': throw new CalcError('DATA_TYPE');
     case 'bnum': {
       const b = n.suf ? baseOf(n.suf) : env.base;
       if (b === 'dec') { if (!/^\d+$/.test(n.s)) throw new CalcError('SYNTAX'); return R.int(BigInt(n.s)); }
@@ -127,7 +190,7 @@ export function evalNode(n: Node, env: Env): Real {
     }
     case 'logic': {
       const a = asInt(ev(n.a)), b = asInt(ev(n.b));
-      if (a === null || b === null) throw new CalcError('DATA_TYPE');
+      if (a === null || b === null) throw new CalcError('DOMAIN');
       return R.int(logic(n.op, a, b));
     }
     case 'num': {
@@ -144,7 +207,7 @@ export function evalNode(n: Node, env: Env): Real {
     case 'const':
       if (n.name === 'pi') return R.pi(q(1));
       if (n.name === 'e') return R.dec(E13);
-      throw new CalcError('DATA_TYPE'); // komplexe Zahlen folgen in Phase 5
+      throw new CalcError('DATA_TYPE');
     case 'var': return n.name === 'rand' ? rand(env) : env.vars[n.name] ?? ZERO;
     case 'ans': return env.ans;
     case 'neg': return neg(ev(n.a));
@@ -326,8 +389,8 @@ function fn(name: string, a: Real[], env: Env, base?: Real): Real {
       if (name === 'fPart') return R.dec(Dec.sub(v, v.trunc(), T.WP));
       return R.dec(v.floor());
     }
-    case 'not': { arity(1); const k = asInt(a[0]); if (k === null) throw new CalcError('DATA_TYPE'); return R.int(~k); }
-    case 'twos': { arity(1); const k = asInt(a[0]); if (k === null) throw new CalcError('DATA_TYPE'); return R.int(-k); }
+    case 'not': { arity(1); const k = asInt(a[0]); if (k === null) throw new CalcError('DOMAIN'); return R.int(~k); }
+    case 'twos': { arity(1); const k = asInt(a[0]); if (k === null) throw new CalcError('DOMAIN'); return R.int(-k); }
     case 'randint': {
       arity(2);
       const lo = asInt(a[0]), hi = asInt(a[1]);
@@ -427,15 +490,19 @@ export function primeFactors(n: bigint): [bigint, number][] {
 export function run(p: Parsed, env: Env, mode: NumMode = DEFAULT_MODE): Result {
   let value = evalNode(p.node, env);
   // Anzeige im eingestellten Zahlensystem; ▶Hex ▶Bin ▶Oct ▶Dec am Ende der Eingabe hat Vorrang
+  // Polarform r∠θ: Winkel im eingestellten Maß, dezimal (HB-Bild 73-350: 5∠0.927295218)
+  const polar = () => `${formatReal(cabs(value), mode)}∠${formatReal(R.dec(toDec(fn('RPt', [re(value), im(value)], env))), mode)}`;
   const inBase = (b: Base) => {
-    if (b === 'dec') return formatReal(value, mode);
+    if (b === 'dec') return isCx(value) && env.cmode === 'polar' ? polar() : formatReal(value, mode);
     const n = asInt(value);
-    if (n === null) throw new CalcError('DATA_TYPE');
+    if (n === null) throw new CalcError('DOMAIN');
     return formatBase(n, b);
   };
   let text = inBase(env.base);
   for (const c of p.conv) {
     if (c.startsWith('b:')) { text = inBase(c.slice(2) as Base); continue; }
+    if (c === 'c:polar') { text = polar(); continue; }
+    if (c === 'c:rect') { text = formatReal(value, mode); continue; }
     if (c === 'mixed') text = formatMixed(value);
     else if (c === 'dms') text = formatDMS(angleIn(value, env.angle, 'deg'));
     else if (c === 'pfactor') {

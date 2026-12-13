@@ -4,6 +4,8 @@ import { CalcError } from '../num/errors';
 
 export type Node =
   | { k: 'num'; s: string }
+  | { k: 'val'; v: unknown } // bereits berechneter Wert (nur vom Auswerter eingesetzt)
+  | { k: 'polar'; a: Node; b: Node } // r∠θ
   | { k: 'bnum'; s: string; suf: '' | 'h' | 'b' | 'o' | 'd' }
   | { k: 'logic'; op: 'and' | 'or' | 'xor' | 'xnor' | 'nand'; a: Node; b: Node }
   | { k: 'const'; name: 'pi' | 'e' | 'i' }
@@ -67,6 +69,7 @@ export function parse(toks: Tok[]): Parsed {
     for (;;) {
       const t = peek();
       if (t && t.k === 'op' && (t.v === '*' || t.v === '/')) { i++; a = { k: 'bin', op: t.v === '/' ? 'div' : '*', a, b: pPerm() }; continue; }
+      if (t && t.k === 'ang') { i++; a = { k: 'polar', a, b: pPerm() }; continue; } // Winkelindikator ∠ auf Ebene 8 (HB S. 9)
       if (startsOperand(t)) {
         const b = pPerm();
         // 12°31′45″ wird addiert (HB S. 23)

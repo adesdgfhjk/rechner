@@ -113,7 +113,24 @@ describe('Tastenfolgen', () => {
     expect(calc(BIN + '12 enter').error?.code).toBe('SYNTAX');               // 2 ist keine Binärziffer
     expect(last(calc(BIN + '10 2nd 9 right 3 enter'))).toBe('1010b');        // 10d im Modus BIN
     expect(last(calc('6 2nd 9 left 1 3 add 1 enter'))).toBe('4');            // and bindet schwächer als +
-    expect(calc('1 dot 5 2nd 9 left 1 3 enter').error?.code).toBe('DATA_TYPE');
+    expect(calc('1 dot 5 2nd 9 left 1 3 enter').error?.code).toBe('DOMAIN');                // IMG_5144
+  });
+  test('komplexe Zahlen (HB S. 71–73)', () => {
+    const I = 'pi pi pi ';
+    expect(last(calc(`lpar 1 add 2 ${I}rpar lpar 3 sub 4 ${I}rpar enter`))).toBe('11+2i');
+    expect(last(calc(`lpar 1 add ${I}rpar div lpar 1 sub ${I}rpar enter`))).toBe('i');
+    expect(last(calc(`${I}sq enter`))).toBe('-1');                       // reelles Ergebnis ohne i
+    expect(last(calc(`1 div ${I}enter`))).toBe('-i');
+    expect(last(calc(`lpar 1 add ${I}rpar pow 3 right enter`))).toBe('-2+2i');
+    expect(last(calc(`2nd pi 8 5 sub 6 ${I}rpar enter`))).toBe('-6');     // imag(
+    expect(calc(`sin ${I}rpar enter`).error?.code).toBe('DATA_TYPE');     // HB S. 76: sin(i)
+    expect(calc('2nd sq neg 4 right enter').error?.code).toBe('DOMAIN'); // Modus REAL
+    const RECT = 'mode down down down right enter clear ', POLAR = 'mode down down down right right enter clear ';
+    expect(last(calc(RECT + '2nd sq neg 4 right enter'))).toBe('2i');
+    expect(last(calc(POLAR + `3 add 4 ${I}enter`))).toBe('5∠53.13010235'); // Winkel im Modus DEG
+    expect(last(calc(POLAR + `3 add 4 ${I}2nd pi 5 enter`))).toBe('3+4i');  // ▶a+bi
+    const c = calc(`3 add 4 ${I}sto xvar enter clear xvar mul 2 enter`);
+    expect(last(c)).toBe('6+8i');
   });
   test('Überschreiben ist Standard, 2nd delete fügt ein', () => {
     const c = calc('1 2 3 left left 9 enter');

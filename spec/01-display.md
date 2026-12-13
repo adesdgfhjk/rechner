@@ -139,3 +139,8 @@ MEMORY CLEARED
 - **Gemischte Zahl in längerem Ausdruck:** bekommt bei enter hohe Klammern (23 Zeilen, 12 Spalten breit), HB S. 15.
 - **Zeichen EE:** kleines ᴇ, 8 breit, Vorschub 12; getrennt von der Hex-Ziffer E.
 - `2nd ◀▶≈` schreibt `▶f↔d`.
+
+## 1.13 Abgleich komplexe Zahlen (HB-Bilder 73-347 … 73-353)
+- Betragsstriche: je eine Zeichenstelle breit, Strich 2 px, so hoch wie der Inhalt (ersetzt das schmale Maß aus den Fotos).
+- Kleines π: 10 breit, Vorschub 12, 8 Zeilen. Zeichen ∠, j und kursives i aus den Bildern übernommen.
+- Im Ergebnis und in `▶a+bi` steht i kursiv.

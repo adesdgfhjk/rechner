@@ -120,7 +120,7 @@ Alle Texte wörtlich nach HB S. 74–78 (u. a. Argument, Bad Guess, Bounds, Brea
 - `2nd ×` (set op): Bildschirm `op=` mit Eingabezeile ab Spalte 37. Leer: Hinweis „Enter operation.“ / „Set op:[enter]“ in Zeile 3 und 4, Pfeil ↓ unten rechts. Operatoren stehen hier ohne `ans` davor. `clear` löscht die Operation, `2nd quit` verlässt den Bildschirm.
 - `enter` speichert und zeigt die Meldung „Operation set! / [2nd][op] pastes / to Home Screen.“ (Zeilen zentriert, Zeile 2 und 3 ab Pixelzeile 24). Beliebige Taste schließt sie.
 - `2nd )` (op): hängt die Operation an die Eingabe und rechnet sofort. Ohne Eingabe wird das letzte Ergebnis als Zahl eingesetzt. Vor dem Ergebnis steht `n=1` in kleiner Schrift, 11 px Abstand; folgt op direkt auf ein op-Ergebnis, zählt n weiter.
-- Ohne gespeicherte Operation: Meldung „[2nd] [set op]: / Operation / is not defined.“ **[offen: Zeilenlage am Gerät nicht geprüft]**
+- Ohne gespeicherte Operation: Meldung „[2nd] [set op]: / Operation / is not defined.“ **[offen: IMG_5141 zeigt den leeren Hauptbildschirm mit 2ND; nicht eindeutig, ob das Gerät gar keine Meldung bringt]**
 - Die Operation bleibt gespeichert (auch nach Schließen der App); Reset löscht sie.
 
 ## 2.13 Zahlensysteme und Logik (HB S. 64–66, Bilder 65-320 … 66-327)
@@ -129,5 +129,14 @@ Alle Texte wörtlich nach HB S. 74–78 (u. a. Argument, Bad Guess, Bounds, Brea
 - `2nd 9` CONVR: `▶Hex ▶Bin ▶Dec ▶Oct` am Ende der Eingabe, auf leerer Zeile mit `ans` davor.
 - `2nd 9` LOGIC: `and or xor xnor nand` als Operatoren mit Leerzeichen davor und danach, `not(` und `2's(` als Funktionen. Rang: and/nand unter + −, or/xor/xnor darunter.
 - Wortbreite 10 Stellen je System: BIN 10 Bit, OCT 30 Bit, HEX 40 Bit, negative Zahlen im Zweierkomplement (11111 xnor 10101 = 1111110101b; 2's(FF) = FFFFFFFF01h).
-- **[offen, am Gerät nicht geprüft]** Fehlerarten: Zahl außerhalb der Wortbreite → Overflow; ungültige Ziffer → Syntax; nicht ganzzahliger Wert bei Logik oder Anzeige im System → Invalid data type.
+- Fehlerarten: ungültige Ziffer → Syntax (IMG_5143); nicht ganzzahliger Wert bei Logik → Domain (IMG_5144). **[offen]** Zahl außerhalb der Wortbreite (512▶Bin): eingesetzt ist Overflow; IMG_5142 zeigt die Eingabe ohne Ergebnis und ohne Meldung und ist nicht eindeutig.
 - Eine Zeile mit genau 16 Zeichen wird ganz gezeigt, ohne Rollpfeil.
+
+## 2.14 Komplexe Zahlen (HB S. 71–73, Bilder 73-347 … 73-353)
+- `i` über die Taste π (dritter Druck). Rechnen: + − × ÷, Kehrwert, x², ganzzahlige Potenzen, Betrag, Winkel, Konjugation, Real- und Imaginärteil. Andere Funktionen melden bei komplexem Argument „Invalid data type“.
+- `2nd π` (complex): 1:∠ 2:polar angle → `angle(` 3:magnitude → Betragsvorlage `|□|` 4:`▶r∠θ` 5:`▶a+bi` 6:conjugate → `conj(` 7:real → `real(` 8:imaginary → `imag(`. **[offen: Titel und Schreibweise des Menüs am Gerät]**
+- `r∠θ` gibt eine Zahl in Polarform ein, θ im eingestellten Winkelmaß, Rang wie die Multiplikation.
+- Anzeige: Modus REAL und a+bi zeigen `a+bi`, Modus r∠θ zeigt `r∠θ` mit dezimalem Winkel. `▶r∠θ` / `▶a+bi` am Ende der Eingabe hat Vorrang. Verschwindet der Imaginärteil, ist das Ergebnis reell.
+- Wurzel aus einer negativen Zahl: im Modus REAL Fehler Domain, in a+bi und r∠θ das imaginäre Ergebnis (HB S. 18).
+- Komplexe Werte lassen sich in Variablen speichern.
+- **[offen]** Anzeige von Brüchen in komplexen Ergebnissen (z. B. (1+i)÷2) und des Winkels bei exakten Werten (π/2) am Gerät nicht geprüft.

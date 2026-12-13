@@ -60,6 +60,7 @@ const INVFN = /^(sin|cos|tan|sinh|cosh|tanh)⁻¹\($/;
 function charBox(s: string, ctx: Ctx): Box {
   if (s === '⦅' || s === '⦆') return tallParen(s === '⦅');
   if (/^#[hbod]$/.test(s)) return text(s[1], ctx); // Kennbuchstabe des Zahlensystems
+  if (s === '▶a+bi') return row([text('▶a+b', ctx), variable('i', ctx)]); // i kursiv (HB-Bild 73-351)
   const kc = constOf(s);
   if (kc) return text(kc.sym, ctx); // Konstante: Symbol wie im Menü (IMG_5134)
   // Hex-Ziffern A–F haben eine eigene, fette Form (IMG_5060)
@@ -147,8 +148,16 @@ function nodeBox(n: Node, ctx: Ctx, cv: CursorView, depth: number, prev?: Box): 
     case 'expE': return row([variable('e', ctx), sup(f(0, small), ctx === 'big' ? 10 : 6)]);
     case 'logb': return row([text('log', ctx), sub(f(0, small)), text('(', ctx), f(1), text(')', ctx)]);
     case 'abs': {
-      const a = f(0);
-      return { w: a.w + 6, asc: a.asc + 1, desc: a.desc + 1, draw: (fb, x, b) => { vline(fb, x + 1, b - a.asc - 1, b + a.desc); a.draw(fb, x + 3, b); vline(fb, x + a.w + 4, b - a.asc - 1, b + a.desc); } };
+      // Betragsstriche wie zwei Zeichenstellen: 2 px breit, so hoch wie der Inhalt (HB-Bild 73-349)
+      const a = f(0), cw = ctx === 'big' ? 12 : 8, off = ctx === 'big' ? 4 : 2;
+      return {
+        w: a.w + 2 * cw, asc: a.asc, desc: a.desc,
+        draw: (fb, x, b) => {
+          fb.fill(x + off, b - a.asc, 2, a.asc + a.desc);
+          a.draw(fb, x + cw, b);
+          fb.fill(x + cw + a.w + off, b - a.asc, 2, a.asc + a.desc);
+        },
+      };
     }
     case 'nderiv': {
       const d = frac(text('d', small), text('dx', small), ctx);
@@ -224,6 +233,20 @@ function numPart(s: string, ctx: Ctx): Box {
 }
 
 export function resultBox(s: string): Box {
+  // komplex in Polarform: r∠θ
+  if (s.includes('∠')) { const [r, t] = s.split('∠'); return row([resultBox(r), text('∠', 'big'), resultBox(t)]); }
+  // komplex kartesisch: a+bi, a-bi, bi, i (i kursiv wie in der Eingabe)
+  if (s.endsWith('i')) {
+    const body = s.slice(0, -1);
+    let k = -1;
+    for (let j = body.length - 1; j > 0; j--) if ((body[j] === '+' || body[j] === '-') && body[j - 1] !== 'E') { k = j; break; }
+    const parts: Box[] = [];
+    const imag = k < 0 ? body : body.slice(k + 1);
+    if (k >= 0) parts.push(resultBox(body.slice(0, k)), text(body[k] === '+' ? '+' : '-', 'big'));
+    if (imag === '-') parts.push(text('⁻', 'big')); else if (imag) parts.push(resultBox(imag));
+    parts.push(variable('i', 'big'));
+    return row(parts);
+  }
   if (/^[0-9Ａ-Ｆ]+[hbo]$/.test(s)) return text(s, 'big'); // Ergebnis im Zahlensystem, z. B. 7Ｆh
   // E-Schreibweise: Mantisse groß, kleines E, Exponent groß (IMG_4986)
   let m = /^(-?[\d.]+)E(-?\d+)$/.exec(s);

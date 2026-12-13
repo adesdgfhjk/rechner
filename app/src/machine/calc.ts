@@ -52,6 +52,8 @@ const MENUS: Record<string, { tabs: string[]; items: string[][] }> = {
   reset: { tabs: ['RESET'], items: [['No', 'Yes']] },
   clearvar: { tabs: ['CLEAR VAR'], items: [['Yes', 'No']] },
   basen: { tabs: ['CONVR', 'TYPE', 'LOGIC'], items: [['▶Hex', '▶Bin', '▶Dec', '▶Oct'], ['h', 'b', 'd', 'o'], ['and', 'or', 'xor', 'xnor', 'not(', "2's(", 'nand']] },
+  // Titel am Gerät nicht belegt [offen]; Einträge nach HB S. 72
+  complex: { tabs: ['COMPLEX'], items: [['∠', 'polar angle', 'magnitude', '▶r∠θ', '▶a+bi', 'conjugate', 'real', 'imaginary']] },
   random: { tabs: ['RANDOM'], items: [['rand', 'randint(']] },
   constants: { tabs: ['NAMES', 'UNITS'], items: [CONSTS.map(c => `${c.sym} ${c.name}`), CONSTS.map(c => `${c.sym} ${c.unit}`)] },
   convert: { tabs: ['CONVERSIONS'], items: [GROUPS.map(g => g.menu)] },
@@ -248,6 +250,7 @@ export class Calc {
       case 'fact': return this.openMenu('random');
       case '8': return this.openMenu('convert');
       case '9': return this.openMenu('basen');
+      case 'pi': return this.openMenu('complex');
       case 'lpar': return this.openMenu('constants');
       case 'mul': return this.openSetop();
       case 'rpar': return this.applyOp();
@@ -275,7 +278,7 @@ export class Calc {
   private toggleLast() {
     if (!this.ed.isEmpty() || !this.history.length) return;
     const h = this.history[this.history.length - 1];
-    if (!isExact(h.value) || /^-?\d+$/.test(h.text)) return;
+    if (h.value.t === 'cx' || !isExact(h.value) || /^-?\d+$/.test(h.text)) return;
     // Jeder Druck legt eine neue Zeile an: Eingabe = bisher angezeigtes Ergebnis + ↔, Ergebnis = andere Darstellung.
     // Die dezimale Eingabe steht in voller Länge (13 Stellen): 2.828427124746↔ (IMG_5109–5112, HB-Bild 07-028).
     const shown = h.approx ? fullDec(h.value) : h.text;
@@ -292,6 +295,7 @@ export class Calc {
     }
     try {
       this.env.base = this.mode.base;
+      this.env.cmode = this.mode.complex;
       const r = run(parse(toTokens(e.line)), this.env, this.numMode());
       this.history.push({ input: autoParens(clone(e.line)), value: r.value, text: r.text });
       if (this.history.length > 30) this.history.shift();
@@ -376,6 +380,17 @@ export class Calc {
         if (item === 'Yes') this.reset();
         return;
       case 'random': e.type(item); return;
+      case 'complex':
+        switch (m.sel) {
+          case 0: e.type('∠'); return;
+          case 1: e.type('angle('); return;
+          case 2: e.insert2D('abs'); return;
+          case 3: case 4: this.startEntry(); e.type(item); return;
+          case 5: e.type('conj('); return;
+          case 6: e.type('real('); return;
+          case 7: e.type('imag('); return;
+        }
+        return;
       case 'basen':
         if (m.tab === 0) { this.startEntry(); e.type(item); }
         else if (m.tab === 1) e.type('#' + item);

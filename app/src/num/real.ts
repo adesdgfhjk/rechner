@@ -9,7 +9,8 @@ export type Real =
   | { t: 'q'; q: Q }
   | { t: 'r'; terms: Term[] } // mindestens ein r > 1
   | { t: 'p'; c: Q } // c·π
-  | { t: 'd'; v: Dec };
+  | { t: 'd'; v: Dec }
+  | { t: 'cx'; re: Real; im: Real }; // komplexe Zahl, nur vom Auswerter erzeugt (eval/complex.ts); im ≠ 0
 
 // ---------- Grenzen des exakten Formats [offen: am Gerät ermitteln] ----------
 export const LIM = 10n ** 12n; // Zähler/Nenner intern
@@ -83,6 +84,7 @@ export function toDec(x: Real, p = P): Dec {
     case 'q': return qdec(x.q, p);
     case 'r': return radDec(x.terms, p);
     case 'p': return Dec.mul(qdec(x.c, T.WP), PI13, p);
+    case 'cx': throw new CalcError('DATA_TYPE');
   }
 }
 export const isExact = (x: Real) => x.t !== 'd';
@@ -110,6 +112,7 @@ export function neg(x: Real): Real {
     case 'r': return { t: 'r', terms: x.terms.map(t => ({ c: qneg(t.c), r: t.r })) };
     case 'p': return R.pi(qneg(x.c));
     case 'd': return R.dec(x.v.neg());
+    case 'cx': return { t: 'cx', re: neg(x.re), im: neg(x.im) };
   }
 }
 function decOp(a: Real, b: Real, f: (x: Dec, y: Dec) => Dec): Real {

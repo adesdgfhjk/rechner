@@ -86,7 +86,15 @@ function qstr(a: Q): string { return a.d === 1n ? `${a.n}` : `${a.n}/${a.d}`; }
 const lcm = (a: bigint, b: bigint) => (a / gcd(a, b)) * b;
 
 /** Textform eines Ergebnisses. */
+/** Komplexe Zahl in kartesischer Form a+bi (HB-Bilder 73-347, 73-352): Teile wie reelle Ergebnisse, ±1·i ohne 1 */
+export function formatRect(re: Real, im: Real, mode: NumMode = DEFAULT_MODE): string {
+  const a = formatReal(re, mode), b = formatReal(im, mode);
+  const bi = b === '1' ? 'i' : b === '-1' ? '-i' : b + 'i';
+  if (a === '0') return bi;
+  return a + (bi.startsWith('-') ? '' : '+') + bi;
+}
 export function formatReal(x: Real, mode: NumMode = DEFAULT_MODE): string {
+  if (x.t === 'cx') return formatRect(x.re, x.im, mode);
   if (tooBigForFraction(x)) return formatDec(toDec(x), mode);
   // Ganze Zahlen folgen SCI/ENG/FIX (196ᴇ3, 0ᴇ0: HB-Bilder 12-051, 12-053); Brüche bleiben Brüche (HB-Bild 17-076)
   if (x.t === 'q' && x.q.d === 1n && (mode.notation !== 'normal' || mode.fix !== null)) return formatDec(toDec(x), mode);
@@ -102,6 +110,7 @@ function tooBigForFraction(x: Real): boolean {
 /** Exakte Textform ohne Größenprüfung (auch als Vergleichsschlüssel). */
 export function formatExact(x: Real, mode: NumMode = DEFAULT_MODE): string {
   switch (x.t) {
+    case 'cx': return formatRect(x.re, x.im, mode);
     case 'q': return qstr(x.q);
     case 'd': return formatDec(x.v, mode);
     case 'p': {
