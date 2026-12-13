@@ -197,7 +197,7 @@ Ein- und Ausgabe stehen in einer Zeile, es gibt keine Vorlagen mit Feldern. Jede
 - Die Formel wird Zeile für Zeile über die Länge der verwendeten Listen gerechnet; `▶f↔d` am Ende wandelt Brüche in Dezimalzahlen. Ändert sich eine verwendete Liste, rechnen die Formel-Listen nach.
 - Liste mit Formel: der Zellname unten ist invertiert, solange nichts getippt ist. `enter` auf einer Zelle mit Wert holt den Wert in die Bearbeitungszeile; mit `sto` und einer Variablen wird er gespeichert (Bild 51-241). Die Zellen einer Formel-Liste lassen sich nicht von Hand überschreiben oder löschen **[offen: am Gerät nicht geprüft]**.
 - FORMULA → 2–4 löscht die Formel einer Liste, 5 alle; die Werte bleiben stehen.
-- Verweis auf die eigene Liste: Fehler **[offen: Fehlerart, eingesetzt Argument]**. Verschieden lange Listen in einer Formel: Dimension mismatch **[offen]**.
+- Verweis auf die eigene Liste: Fehler `Formula` (IMG_5201). Verschieden lange Listen in einer Formel: Dimension mismatch **[offen]**.
 - Klassische Zeile in kleiner Schrift: Malzeichen 10 px breit, Geteiltstrich 2 px stark, Variablen als gerade Buchstaben, Cursor-Block einen Pixel weiter links (Bilder 51-238, 51-241).
-- **[offen]** `2nd recall` aus dem Listen-Bildschirm (HB-Bild 51-242) ist noch gesperrt; ◀▶≈ auf einer Zelle fehlt noch.
+- `2nd recall` ist im Listen-Bildschirm erlaubt und fügt den Variablenwert in die Bearbeitungszeile ein (Bild 51-242). ◀▶≈ auf einer markierten Zelle wechselt zwischen Bruch und Dezimalzahl (HB S. 48) **[offen: Anzeige am Gerät nicht geprüft]**.
 

@@ -601,10 +601,21 @@ export class Calc {
       if (!editing && k === 'up') { cur.r = 0; return this.dataScroll(); }
       if (!editing && k === 'down') { cur.r = Math.min(L.length, 49); return this.dataScroll(); }
       // Menüs und Bildschirme, die den Editor verlassen würden, sind hier gesperrt
-      if (['0', 'mul', 'rpar', 'xvar', 'sto', 'up', 'down'].includes(k)) return;
+      // 2nd recall ist erlaubt und fügt den Variablenwert in die Bearbeitungszeile ein (HB-Bild 51-242)
+      if (['0', 'mul', 'rpar', 'xvar', 'up', 'down'].includes(k)) return;
       return this.homeKey(k, true, wasMulti);
     }
     if (k === 'data') return this.openMenu('data');
+    if (k === 'toggle' && !editing) {
+      // ◀▶≈ auf einer markierten Zelle wechselt zwischen Bruch und Dezimalzahl (HB S. 48)
+      const v = L[cur.r];
+      if (!v || this.formulas[cur.c]) return;
+      const back = this.cellExact.get(v);
+      if (back) L[cur.r] = back;
+      else if (isExact(v) && !/^-?\d+$/.test(formatReal(v, FLOAT))) { const d = R.dec(toDec(v)); this.cellExact.set(d, v); L[cur.r] = d; }
+      this.recalc();
+      return;
+    }
     if (['mode', 'table', 'toggle', 'on'].includes(k)) return;
     // sto auf einer markierten Zelle öffnet die Formel der Liste; in der Bearbeitungszeile speichert es in eine Variable (HB S. 48)
     if (k === 'sto' && !editing) return this.startFormula();
@@ -759,6 +770,8 @@ export class Calc {
   private wizValue: Real | null = null;
 
   // ---------- Listenformeln ----------
+  /** exakter Wert zu einer mit ◀▶≈ dezimal gezeigten Zelle */
+  private cellExact = new WeakMap<object, Real>();
   private startFormula() {
     this.dataFormula = true;
     this.ed.clear();
@@ -769,8 +782,8 @@ export class Calc {
     const c = this.dataCur.c, line = clone(this.ed.line), before = this.formulas[c], old = this.lists[c];
     const name = (n: Line[number]) => (!is2D(n) && /^L[123]$/.test(n.s) ? n.s : '');
     try {
-      // eine Formel darf nicht auf ihre eigene Liste verweisen (HB S. 48) [offen: Fehlerart am Gerät nicht geprüft]
-      if (line.some(n => name(n) === `L${c + 1}`)) throw new CalcError('ARGUMENT');
+      // eine Formel darf nicht auf ihre eigene Liste verweisen (HB S. 48): Fehler Formula (IMG_5201)
+      if (line.some(n => name(n) === `L${c + 1}`)) throw new CalcError('FORMULA');
       this.formulas[c] = line.length ? line : null;
       this.recalc(true);
       this.dataFormula = false;

@@ -45,6 +45,7 @@ const F: [string, string, number, string?][] = [
   ['51-239', 'data data 4 data right 5 8 down neg 1 down 4 down right data right 1 9 div 5 mul data 1 add 32 enter', 0],
   ['51-240', 'data data 4 data right 5 8 down neg 1 down 4 down right data right 1 9 div 5 mul data 1 add 32 enter left down down down 21 enter', 0],
   ['51-241', 'data data 4 data right 5 8 down neg 1 down 4 down right data right 1 9 div 5 mul data 1 add 32 enter left down down down 21 enter up right enter 2nd right sto xvar xvar xvar', 0, 'cursor'],
+  ['51-242', 'data data 4 data right 5 8 down neg 1 down 4 down right data right 1 9 div 5 mul data 1 add 32 enter left down down down 21 enter up right enter 2nd right sto xvar xvar xvar enter 2nd sto down down', 0],
   ['49-229', 'data data left 3 right right enter up', 0],
   ['50-230', 'data data left 3 right right enter pi xvar enter 1 enter 4 enter 1 enter', 0],
   ['50-232', 'data data 4 1 frac 4 down 2 frac 4 down 3 frac 4 down 4 frac 4 enter data left 4 enter', 0],

@@ -169,7 +169,7 @@ Für jedes Foto mit eindeutig lesbarem Display wird ein 192 × 64-Sollbild erste
 ## HB-Golden: Pixelvergleich mit Handbuch-Bildern
 - `app/test/hb.test.ts`: je Fall Bildschlüssel, Tastenfolge, erlaubte Abweichung. Stand 13.12.: 82 Fälle, 81 davon mit 0 Pixeln Abweichung.
 - Werkzeuge: `tools/hbview.py` (App, Handbuch, Unterschied nebeneinander), `tools/hbfont.py` (Zeichenformen aus den Bildern mit den Schrifttabellen vergleichen und übernehmen).
-- 44-207 seit 13.12. pixelgenau (Schriftklammer von der MathPrint-Klammer getrennt). Dazu 8 Bilder zum Modus CLASSIC, alle pixelgenau; Stand 13.12. abends: 109 Vergleiche, alle ohne Abweichung (dazu 19 Bilder des Listen-Bildschirms).
+- 44-207 seit 13.12. pixelgenau (Schriftklammer von der MathPrint-Klammer getrennt). Dazu 8 Bilder zum Modus CLASSIC, alle pixelgenau; Stand 13.12. abends: 110 Vergleiche, alle ohne Abweichung (dazu 20 Bilder des Listen-Bildschirms).
 
 ### Behoben 11.12.2026: Operator auf leerer Zeile
 - x², x^, !, +, −, ×, ÷, % und die Kehrwert-Vorlage setzen `ans` davor, auch wenn der Verlauf leer ist (ans = 0). Test in `tasten.test.ts`.

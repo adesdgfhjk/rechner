@@ -7,6 +7,7 @@ export const ERR_TEXT = {
   DIV0: ['Division', 'by 0'],
   DOMAIN: ['Domain'],
   TOO_LONG: ['Expression', 'is too long'],
+  FORMULA: ['Formula'], // Listenformel verweist auf die eigene Liste (IMG_5201)
   INPUT_REAL: ['Input', 'must be Real'],
   DATA_TYPE: ['Invalid', 'data type'],
   INVALID_DIM: ['Invalid Dimension'],

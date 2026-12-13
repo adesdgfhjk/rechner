@@ -221,10 +221,14 @@ describe('Tastenfolgen', () => {
     keys(c, 'up right enter 2nd right sto xvar xvar xvar enter');                      // 69.8 → z
     expect(c.lists[1].length).toBe(4);                                                 // die Formel-Liste bleibt unverändert
     keys(c, '5'); expect(c.ed.isEmpty()).toBe(true);                                   // Zellen einer Formel-Liste lassen sich nicht überschreiben
-    keys(c, 'data right 1 data 2 enter'); expect(c.error?.code).toBe('ARGUMENT');      // L2 = L2: Zirkelverweis
+    keys(c, 'data right 1 data 2 enter'); expect(c.error?.code).toBe('FORMULA');       // L2 = L2: Zirkelverweis (IMG_5201)
     keys(c, 'clear clear 2nd mode'); expect(c.screen).toBe('home');
     keys(c, 'xvar xvar xvar enter'); expect(last(c)).toBe('69.8');
-    keys(c, 'data data right 3 right 7 enter'); expect(c.formulas[1]).toBe(null);      // Clear L2 Frmla: Werte bleiben, Zelle wieder frei
+    keys(c, 'data'); expect(c.screen).toBe('data');
+    keys(c, 'right right 2nd sto 3 enter'); expect(c.cellText(c.lists[2][0])).toBe('69.8'); // recall z in die Bearbeitungszeile, dann in L3
+    keys(c, '1 frac 4 enter up toggle'); expect(c.cellText(c.lists[2][1])).toBe('0.25');    // ◀▶≈ auf der Zelle
+    keys(c, 'toggle'); expect(c.cellText(c.lists[2][1])).toBe('1/4');
+    keys(c, 'data right 3 left 2nd up 7 enter'); expect(c.formulas[1]).toBe(null);      // Clear L2 Frmla: Werte bleiben, Zelle wieder frei
     expect(c.cellText(c.lists[1][0])).toBe('7');
   });
   test('Überschreiben ist Standard, 2nd delete fügt ein', () => {
