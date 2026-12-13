@@ -175,5 +175,7 @@ Ein- und Ausgabe stehen in einer Zeile, es gibt keine Vorlagen mit Feldern. Jede
 - Höchstens 50 Werte je Liste; komplexe Werte sind nicht zulässig (Invalid data type). Fehler zeigen den Fehlerbildschirm und führen in den Editor zurück.
 - `data` im Editor öffnet CLR · FORMULA · OPS. CLR ist eingebaut (Clear L1/L2/L3/ALL). FORMULA und OPS werden angezeigt, ihre Einträge wirken erst mit Schritt 6b.
 - Listen werden gespeichert; Reset leert sie.
-- **[offen]** Rundung langer Dezimalzahlen auf die Zellbreite (eingesetzt: höchstens 7 Zeichen); Markierung beim Öffnen des Editors mit vorhandenen Daten; ◀▶≈ und `sto` auf einer Zelle (6b); Editor nur im Modus DEC.
+- Lange Dezimalzahlen werden in der Zelle auf 60 Pixel Breite gerundet (Ziffer 8, Punkt 4 Pixel): 1÷3 steht als `0.333333`. Die Bearbeitungszeile zeigt den Wert der markierten Zelle in voller Länge: `L1(1)=0.3333333333333` (IMG_5193).
+- Beim erneuten Öffnen ist wieder L1(1) markiert, die Daten bleiben (IMG_5194).
+- **[offen]** ◀▶≈ und `sto` auf einer Zelle (6b); Editor nur im Modus DEC; Assistenten für Sort Sm-Lg und Sort Lg-Sm (kein Handbuch-Bild).
 

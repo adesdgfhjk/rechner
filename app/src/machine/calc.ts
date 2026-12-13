@@ -591,14 +591,16 @@ export class Calc {
       default: return this.homeKey(k, false, wasMulti); // Eingabe beginnt in der Bearbeitungszeile
     }
   }
-  /** Zellwert, wie ihn der Dateneditor zeigt: einzeilig, höchstens 7 Zeichen */
+  /** Zellwert, wie ihn der Dateneditor zeigt: einzeilig, höchstens 60 Pixel breit (Ziffer 8, Punkt 4) – IMG_5193: 0.333333 */
   cellText(v: Real): string {
     const t = formatReal(v, this.numMode());
-    if (t.length <= 7 || !/^-?\d*\.\d+$/.test(t)) return t;
-    // [offen: Rundung langer Dezimalzahlen in der Zelle am Gerät nicht geprüft]
-    for (let p = 7; p >= 1; p--) { const u = String(Number(Number(t).toPrecision(p))); if (u.length <= 7) return u; }
+    const width = (u: string) => [...u].reduce((w, ch) => w + (ch === '.' ? 4 : 8), 0);
+    if (width(t) <= 60 || !/^-?\d*\.\d+$/.test(t)) return t;
+    for (let p = 10; p >= 1; p--) { const u = String(Number(Number(t).toPrecision(p))); if (width(u) <= 60) return u; }
     return t;
   }
+  /** Wert der markierten Zelle in der Bearbeitungszeile: exakt wie gespeichert, Dezimalzahlen in voller Länge (IMG_5193) */
+  cellFull(v: Real): string { return isExact(v) ? formatReal(v, this.numMode()) : fullDec(v); }
 
   /** Rechnet die anstehende Eingabe lange (Integral, Ableitung, Summe, Produkt)? Dann zeigt das Gerät die Sanduhr (IMG_5177, IMG_5181). */
   isSlow(k: Key): boolean {

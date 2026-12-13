@@ -173,7 +173,7 @@ describe('Tastenfolgen', () => {
     keys(c, 'del'); expect(c.lists[0].map(v => c.cellText(v))).toEqual(['1', '3']); expect(c.dataCur.r).toBe(1); // IMG_5192
     keys(c, '7 enter'); expect(c.lists[0].map(v => c.cellText(v))).toEqual(['1', '7']);                 // überschreibt die markierte Zelle
     keys(c, 'right 1 frac 4 down 2 sq enter'); expect(c.lists[1].map(v => c.cellText(v))).toEqual(['1/4', '4']);
-    keys(c, 'right 1 div 3 enter'); expect(c.cellText(c.lists[2][0])).toBe('0.33333'); // auf Zellbreite gekürzt [offen]
+    keys(c, 'right 1 div 3 enter'); expect(c.cellText(c.lists[2][0])).toBe('0.333333'); expect(c.cellFull(c.lists[2][0])).toBe('0.3333333333333'); // IMG_5193
     keys(c, '2nd up'); expect(c.dataCur.r).toBe(0); keys(c, '2nd down'); expect(c.dataCur.r).toBe(1);
     keys(c, '1 div 0 enter'); expect(c.error?.code).toBe('DIV0'); keys(c, 'clear'); expect(c.screen).toBe('data');
     keys(c, 'clear data 2'); expect(c.lists.map(l => l.length)).toEqual([2, 0, 1]);                     // Clear L2

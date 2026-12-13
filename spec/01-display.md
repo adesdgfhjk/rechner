@@ -156,7 +156,7 @@ MEMORY CLEARED
 
 - Drei Spalten mit Anfang x = 0, 65, 130 (Markierung ab Spaltenanfang, Text und Striche ab Anfang + 1); senkrechte Trennlinien in Spalte 63 und 128 von Zeile 0 bis 49; waagrechte Linie in Zeile 50 über die ganze Breite.
 - Zellen in **kleiner Schrift** (8 × 10), Text ab x = Spaltenanfang + 1; vier Zellen sichtbar, Oberkanten in Zeile 1, 13, 25, 37 (Raster 12).
-- Markierte Zelle: invertierter Balken, 56 px breit, Zeilen −1 bis +10 der Zelle; leere Endzelle zeigt sieben Striche `-------`.
+- Markierte Zelle: invertierter Balken, bei einer Zelle mit Wert 61 px breit (Bild 49-228), bei der leeren Endzelle 56 px breit (Bild 49-223), Zeilen −1 bis +10 der Zelle; leere Endzelle zeigt sieben Striche `-------`.
 - Bearbeitungszeile: kleine Schrift, Oberkante Zeile 53, Text `L1(5)=`: L bei x = 1, die weiteren Zeichen im 7er-Raster ab x = 9, Klammern kräftiger als in der kleinen Schrift; bei markierter Zelle mit Wert ist der Zellname invertiert (Bild 49-228). Formelzustand: Schloss-Zeichen vor `L2=` (Bild 49-225).
 - Brüche stehen in Zellen einzeilig mit dickem Strich (`1⁄2`), π und Wurzeln bleiben exakt (Bild 50-231).
 - Spaltenköpfe L1 L2 L3 liegen in der Statuszeile über den Spalten, alle drei als dunkles Feld mit heller Schrift (IMG_5189–5192).

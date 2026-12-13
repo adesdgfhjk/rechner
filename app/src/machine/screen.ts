@@ -95,7 +95,8 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
         if (r > L.length || r > 49) break;
         if (r < L.length) drawText(fb, SMALL, classicText(c.cellText(L[r])), X[col] + 1, top);
         else for (let d = 0; d < 7; d++) fb.fill(X[col] + 1 + 8 * d, top + 4, 6, 2);
-        if (col === c.dataCur.c && r === c.dataCur.r) fb.invert(X[col], top - 1, 56, 12);
+        // Markierung: Zelle mit Wert 61 px breit (HB-Bild 49-228), leere Endzelle 56 px (49-223)
+        if (col === c.dataCur.c && r === c.dataCur.r) fb.invert(X[col], top - 1, r < L.length ? 61 : 56, 12);
       }
     }
     const cur = c.dataCur, L = c.lists[cur.c], name = `L${cur.c + 1}(${cur.r + 1})=`;
@@ -108,7 +109,7 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
     if (!c.ed.isEmpty()) {
       const b = layoutLine(c.ed.line, 'small', { cur: c.ed.cur, blinkOff, insert: c.ed.insert });
       b.draw(fb, x, 53 + b.asc);
-    } else if (cur.r < L.length) drawText(fb, SMALL, classicText(c.cellText(L[cur.r])), x, 53);
+    } else if (cur.r < L.length) drawText(fb, SMALL, classicText(c.cellFull(L[cur.r])), x, 53);
     return { fb, status };
   }
   if (c.screen === 'splash') {
