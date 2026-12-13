@@ -7,7 +7,7 @@ Belege: Fotos in `Referenzfotos/` und IMG_4985–4993, HB S. 1–2.
 | Bereich | Spezifikation |
 |---|---|
 | Punktmatrix | **192 × 64 Pixel**, monochrom (Punkt an/aus). Entspricht 4 Zeilen à 16 Zeichen in großer Schrift (16 × 12 px Zelle, 4 × 16 px Zeile). HB S. 1 |
-| Statuszeile | Über der Matrix, **keine Pixelmatrix**, sondern feste Segmentsymbole: `2ND`, `FIX`, `SCI`, `ENG`, `DEG`/`RAD`/`GRAD`, `L1 L2 L3`, `H B O`, Busy-Symbol (Sanduhr rechts neben DEG, sichtbar bei lang dauernden Rechnungen; Philipp 13.12., **[offen: Form ohne Foto, noch nicht eingebaut]**), Verlauf-Pfeile ▲▼, Mehrfachtasten-Symbol. HB S. 2, IMG_4985, IMG_4993 |
+| Statuszeile | Über der Matrix, **keine Pixelmatrix**, sondern feste Segmentsymbole: `2ND`, `FIX`, `SCI`, `ENG`, `DEG`/`RAD`/`GRAD`, `L1 L2 L3`, `H B O`, Busy-Symbol (Sanduhr zwischen DEG und ▲▼, Form nach IMG_5181, Lage nach IMG_5177; sichtbar, solange das Gerät rechnet. In der App nur bei Integral, Ableitung, Summe und Produkt, und nur so lange, wie die App tatsächlich rechnet), Verlauf-Pfeile ▲▼, Mehrfachtasten-Symbol. HB S. 2, IMG_4985, IMG_4993 |
 | Lage der Statussymbole | Von links (Anteil der Displaybreite, ca.): `2ND` 0,05 · `FIX` 0,19 · `H/B/O` 0,27 · `SCI/ENG` 0,47 · `DEG/RAD/GRAD` 0,57 · ▲▼ 0,95, rechts daneben ▸ = Mehrfachtaste aktiv (IMG_5012). Jedes Symbol hat eine feste Stelle, inaktive Symbole sind unsichtbar (IMG_4993, IMG_5017–5022). Feinvermessung in Phase 3. |
 | Farben | LCD-Grund hell grünlich-grau, Pixel fast schwarz, inaktive Pixel als sehr schwacher „Geisterraster“. Kalibrierung gegen Foto unter Tageslicht. |
 | Darstellung | Ganzzahlige Skalierung (jeder LCD-Pixel = n × n Bildschirmpixel), kein Weichzeichnen. Kleine Lücke zwischen den Punkten wie beim echten LCD. |

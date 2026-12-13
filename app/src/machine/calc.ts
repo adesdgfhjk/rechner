@@ -487,6 +487,12 @@ export class Calc {
     }
   }
 
+  /** Rechnet die anstehende Eingabe lange (Integral, Ableitung, Summe, Produkt)? Dann zeigt das Gerät die Sanduhr (IMG_5177, IMG_5181). */
+  isSlow(k: Key): boolean {
+    if (k !== 'enter' || this.second || this.screen !== 'home') return false;
+    const slow = (l: Line): boolean => l.some(n => is2D(n) && (['nderiv', 'fnint', 'sum', 'prod'].includes(n.t) || n.k.some(slow)));
+    return slow(this.ed.line);
+  }
   reset() {
     this.ed.clear();
     this.op = null;

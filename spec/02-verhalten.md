@@ -114,7 +114,7 @@ Alle Texte wörtlich nach HB S. 74–78 (u. a. Argument, Bad Guess, Bounds, Brea
 
 - `2nd 0` → RESET: Yes stellt Werkseinstellungen her, löscht Variablen, Verlauf, Statistik, gespeicherte Operation, ans; zeigt Startbildschirm 1.7.
 - Startbildschirm nur nach Reset (01, 1.7).
-- `on` + `clear` gleichzeitig setzt das Gerät sofort zurück, ohne Rückfrage; ausgelöst wird beim Loslassen der Tasten (Philipp 13.12.). **[offen: noch nicht eingebaut; Anzeige danach nicht belegt]**
+- `on` + `clear` gleichzeitig setzt das Gerät sofort zurück, ohne Rückfrage; ausgelöst wird erst, wenn beide Tasten losgelassen sind. Danach erscheint derselbe Startbildschirm wie nach `2nd 0` (Philipp 13.12., IMG_5176). In der App: beide Tasten gleichzeitig berühren.
 - Die App speichert den gesamten Zustand lokal auf dem iPhone und stellt ihn beim nächsten Start wieder her (entspricht „Ausschalten behält alles“).
 
 ## 2.12 Gespeicherte Operation (HB S. 46–47, Bilder 46-212 … 47-222)

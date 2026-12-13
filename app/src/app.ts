@@ -34,7 +34,37 @@ function restartBlink() {
 }
 
 let saveTimer = 0;
+// Sanduhr: bei lang dauernden Rechnungen erst das Symbol zeichnen, dann rechnen (IMG_5177, IMG_5181)
+let pending: Key | null = null;
+function flush() {
+  if (pending === null) return;
+  const k = pending; pending = null;
+  st('sbusy').style.visibility = 'hidden';
+  run(k);
+}
 function press(k: Key) {
+  flush();
+  if (!calc.isSlow(k)) return run(k);
+  pending = k;
+  st('sbusy').style.visibility = 'visible';
+  requestAnimationFrame(() => requestAnimationFrame(flush));
+}
+// on + clear gleichzeitig: Reset ohne Rückfrage, ausgelöst beim Loslassen (Philipp 13.12., IMG_5176)
+const held = new Map<number, string>();
+let combo = false;
+function release(id: number) {
+  if (!held.delete(id) || !combo) return;
+  const ids = [...held.values()];
+  if (ids.includes('on') || ids.includes('clear')) return;
+  combo = false;
+  calc.reset();
+  restartBlink();
+  draw();
+  save(calc);
+}
+addEventListener('pointerup', e => release(e.pointerId));
+addEventListener('pointercancel', e => release(e.pointerId));
+function run(k: Key) {
   calc.press(k);
   restartBlink();
   draw();
@@ -91,6 +121,9 @@ grid.addEventListener('pointerdown', ev => {
   if (!b) return;
   ev.preventDefault();
   down(b);
+  held.set(ev.pointerId, b.dataset.k!);
+  const ids = [...held.values()];
+  if (ids.includes('on') && ids.includes('clear')) combo = true;
   press(b.dataset.k as Key);
 });
 // Doppeltipp-Zoom und Textauswahl verhindern
