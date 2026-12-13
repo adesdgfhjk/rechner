@@ -3,7 +3,7 @@ import { FB, W, H } from '../lcd/fb';
 import { BIG, SMALL, textWidth, drawText } from '../lcd/font';
 import { Box, row, text, variable } from '../layout/box';
 import { layoutLine, resultBox, classicText, STYLE } from '../layout/expr';
-import { drawMenu, drawMode, drawGrid } from '../layout/screens';
+import { drawMenu, drawMode, drawGrid, drawWizard } from '../layout/screens';
 import { GROUPS, gridShow } from '../eval/units';
 import { Calc, MODE_ROWS } from './calc';
 import { ERR_TEXT } from '../num/errors';
@@ -82,6 +82,7 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
     angle: ({ deg: 'DEG', rad: 'RAD', grad: 'GRAD' } as const)[m.angle],
     up: false, down: false, multi: c.multiActive, lists: c.screen === 'data',
   };
+  if (c.screen === 'wiz' && c.wiz) { drawWizard(fb, c.wiz, blinkOff); return { fb, status }; }
   if (c.screen === 'data') {
     // Dateneditor (01, 1.15; HB-Bilder 49-223 … 51-241, IMG_5189–5192)
     STYLE.classic = true;

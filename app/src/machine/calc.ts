@@ -7,7 +7,8 @@ import { CONSTS, constNode } from '../eval/consts';
 import { run, newEnv, Env, Angle } from '../eval/evaluate';
 import { CalcError, ErrCode } from '../num/errors';
 import { NumMode } from '../num/format';
-import { Real, toDec, R, isExact } from '../num/real';
+import { Real, toDec, R, isExact, cmp, add } from '../num/real';
+import type { Wizard, WizRow } from '../layout/screens';
 import { formatReal, DEFAULT_MODE as FLOAT } from '../num/format';
 
 export type Key =
@@ -25,7 +26,7 @@ export const DEFAULT_MODE: Mode = { angle: 'deg', notation: 'normal', fix: null,
 
 export type Entry = { input: Line; value: Real; text: string; approx?: boolean; toggled?: boolean; n?: number }; // n: Zähler der gespeicherten Operation
 export type Menu = { id: string; tabs: string[]; items: string[][]; tab: number; sel: number; top: number };
-export type Screen = 'home' | 'mode' | 'menu' | 'grid' | 'setop' | 'msg' | 'error' | 'splash' | 'data';
+export type Screen = 'home' | 'mode' | 'menu' | 'grid' | 'setop' | 'msg' | 'error' | 'splash' | 'data' | 'wiz';
 
 // Mehrfachtasten (HB S. 5)
 type Variant = { c?: string; d2?: Kind2D };
@@ -96,6 +97,8 @@ export class Calc {
   lists: Real[][] = [[], [], []];
   dataCur = { c: 0, r: 0 };
   dataTop = 0;
+  /** Assistent des Dateneditors (Sortieren, Summe) */
+  wiz: Wizard | null = null;
   /** Bildschirm, zu dem Menüs und Fehlermeldungen zurückkehren */
   private ret: Screen = 'home';
   /** Meldung über den ganzen Bildschirm (4 Zeilen), beliebige Taste schließt sie */
@@ -148,6 +151,7 @@ export class Calc {
       case 'msg': this.msg = null; this.screen = 'home'; return;
       case 'setop': return this.setopKey(k, second, wasMulti);
       case 'data': return this.dataKey(k, second, wasMulti);
+      case 'wiz': return this.wizKey(k, second);
       default: return this.homeKey(k, second, wasMulti);
     }
   }
@@ -414,6 +418,8 @@ export class Calc {
           this.dataCur.r = Math.min(this.dataCur.r, this.lists[this.dataCur.c].length);
           this.dataScroll();
         }
+        // OPS: Assistenten. Sequence folgt mit den Formeln.
+        if (m.tab === 2 && m.sel !== 2) this.openWiz(m.sel === 3 ? 'sum' : m.sel === 0 ? 'sortUp' : 'sortDown');
         return;
       case 'reset':
         if (item === 'Yes') this.reset();
@@ -591,6 +597,60 @@ export class Calc {
       default: return this.homeKey(k, false, wasMulti); // Eingabe beginnt in der Bearbeitungszeile
     }
   }
+  // ---------- Assistenten des Dateneditors (HB S. 49–50, IMG_5195/5196) ----------
+  private openWiz(id: 'sum' | 'sortUp' | 'sortDown') {
+    // Optionen beginnen 13 Pixel hinter dem Doppelpunkt, Raster 24 (HB-Bilder 50-232: ab 78; 49-229: ab 83)
+    const lists = (label: string, lx: number, sel: number, x0 = 78): WizRow => ({ label, lx, opts: ['L1', 'L2', 'L3'], xs: [x0, x0 + 24, x0 + 48], sel });
+    const src = this.dataCur.c;
+    if (id === 'sum') this.wiz = { id, title: 'SUM LIST', rows: [lists('SUM LIST:', 1, src)], button: 'CALC', focus: 0, cur: src };
+    // Ziel der Sortierung ist zunächst die nächste Liste (IMG_5195: Quelle L1, Ziel L2) [offen: Regel aus einem Foto]
+    else this.wiz = { id, title: id === 'sortUp' ? 'SORT SMALL-LARGE' : 'SORT LARGE-SMALL', rows: [lists('SORT LIST:', 1, src, 83), lists('→ LIST:', 23, (src + 1) % 3, 83)], button: 'SORT', focus: 0, cur: src };
+    this.screen = 'wiz';
+  }
+  private wizKey(k: Key, second: boolean) {
+    const w = this.wiz!;
+    if (k === 'clear' || (second && k === 'mode')) { this.wiz = null; this.screen = 'data'; return; }
+    if (second) return;
+    const n = w.rows.length, row = w.rows[w.focus];
+    const focus = (f: number) => { w.focus = f; w.cur = f < n ? w.rows[f].sel : 0; };
+    switch (k) {
+      case 'up': return focus((w.focus + n) % (n + 1));
+      case 'down': return focus((w.focus + 1) % (n + 1));
+      case 'left': if (row) w.cur = (w.cur + row.opts.length - 1) % row.opts.length; return;
+      case 'right': if (row) w.cur = (w.cur + 1) % row.opts.length; return;
+      case 'enter':
+        if (row) { row.sel = w.cur; return focus(w.focus + 1); } // Auswahl übernehmen, weiter zur nächsten Zeile
+        return this.wizDone();
+      default: return;
+    }
+  }
+  private wizDone() {
+    const w = this.wiz!;
+    if (w.id === 'sum') {
+      // Summe anzeigen und zum Speichern in einer Variablen anbieten (HB-Bild 50-233)
+      const sum = this.lists[w.rows[0].sel].reduce((a, v) => add(a, v), R.int(0));
+      this.wizValue = sum;
+      this.wiz = {
+        id: 'sumDone', title: 'SUM LIST', info: 'SUM OF LIST=' + formatReal(sum, this.numMode()).replace('/', '⁄').replace('-', '⁻'),
+        rows: [{ label: 'STORE:', lx: 1, opts: ['No', 'x', 'y', 'z', 't', 'a', 'b', 'c', 'd'], xs: [53, 77, 93, 107, 121, 135, 151, 165, 179], sel: 0 }],
+        button: 'DONE', focus: 0, cur: 0,
+      };
+      return;
+    }
+    if (w.id === 'sumDone') {
+      const v = w.rows[0].opts[w.rows[0].sel];
+      if (v !== 'No' && this.wizValue) this.env.vars[v] = this.wizValue;
+    } else {
+      const from = w.rows[0].sel, to = w.rows[1].sel, up = w.id === 'sortUp';
+      this.lists[to] = [...this.lists[from]].sort((a, b) => (up ? cmp(a, b) : cmp(b, a)));
+      this.dataCur = { c: to, r: 0 }; // IMG_5196: Markierung auf dem ersten Wert der Zielliste
+      this.dataTop = 0;
+    }
+    this.wiz = null;
+    this.screen = 'data';
+  }
+  private wizValue: Real | null = null;
+
   /** Zellwert, wie ihn der Dateneditor zeigt: einzeilig, höchstens 60 Pixel breit (Ziffer 8, Punkt 4) – IMG_5193: 0.333333 */
   cellText(v: Real): string {
     const t = formatReal(v, this.numMode());

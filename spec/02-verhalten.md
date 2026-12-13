@@ -179,3 +179,12 @@ Ein- und Ausgabe stehen in einer Zeile, es gibt keine Vorlagen mit Feldern. Jede
 - Beim erneuten Öffnen ist wieder L1(1) markiert, die Daten bleiben (IMG_5194).
 - **[offen]** ◀▶≈ und `sto` auf einer Zelle (6b); Editor nur im Modus DEC; Assistenten für Sort Sm-Lg und Sort Lg-Sm (kein Handbuch-Bild).
 
+## 2.17 Dateneditor, Schritt 6b Teil 1: Assistenten Sortieren und Summe (HB S. 49–50, Bilder 50-232, 50-233; IMG_5195, IMG_5196)
+
+- Menü OPS → 1 `Sort Sm-Lg...` / 2 `Sort Lg-Sm...`: Assistent `SORT SMALL-LARGE` bzw. `SORT LARGE-SMALL` mit den Zeilen `SORT LIST: L1 L2 L3` (Quelle), `→ LIST: L1 L2 L3` (Ziel) und der Schaltfläche `SORT`. Die Quelle bleibt unverändert, das Ziel erhält die sortierte Kopie; danach ist die erste Zelle der Zielliste markiert (IMG_5196).
+- Menü OPS → 4 `Sum List...`: Assistent `SUM LIST` mit `SUM LIST: L1 L2 L3` und `CALC`; danach `SUM OF LIST=…`, `STORE: No x y z t a b c d` und `DONE`. Die Summe wird in der gewählten Variablen gespeichert.
+- Bedienung: ◀ ▶ bewegen den Cursor in der Zeile, `enter` übernimmt die Option und geht zur nächsten Zeile, ▲ ▼ wechseln die Zeile, `enter` auf der Schaltfläche führt aus. `clear` oder `2nd quit` brechen ab.
+- Darstellung: gewählte Option invertiert, Option unter dem Cursor blinkt als voller Block, Schaltfläche nur invertiert, wenn der Cursor darauf steht (01, 1.15).
+- **[offen]** Vorbelegung: eingesetzt ist Quelle = markierte Liste, Ziel = die nächste Liste (IMG_5195 zeigt Quelle L1, Ziel L2). Titel `SORT LARGE-SMALL` ohne Beleg. Zeichen `G` der mittleren Schrift nachgebildet, Pfeil `→` vom Foto abgelesen.
+- Noch nicht eingebaut: `Sequence...` und das Menü FORMULA (Teil 2).
+

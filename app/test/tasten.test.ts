@@ -181,6 +181,23 @@ describe('Tastenfolgen', () => {
     keys(c, '5 2nd mode'); expect(c.screen).toBe('home'); expect(c.ed.isEmpty()).toBe(true);
     keys(c, '2 add 3 enter'); expect(last(c)).toBe('5');
   });
+  test('Dateneditor: Sortieren und Summe (HB S. 49–50, IMG_5195/5196)', () => {
+    const c = calc('data data 4 3 enter 1 enter 2 enter data left 1');
+    expect(c.screen).toBe('wiz'); expect(c.wiz!.title).toBe('SORT SMALL-LARGE');
+    expect(c.wiz!.rows.map(r => r.sel)).toEqual([0, 1]);                         // Quelle L1, Ziel L2 (IMG_5195)
+    keys(c, 'enter enter enter');
+    expect(c.screen).toBe('data'); expect(c.dataCur).toEqual({ c: 1, r: 0 });   // IMG_5196
+    expect(c.lists[0].map(v => c.cellText(v))).toEqual(['3', '1', '2']);
+    expect(c.lists[1].map(v => c.cellText(v))).toEqual(['1', '2', '3']);
+    keys(c, 'data left 2 enter enter enter');                                    // Sort Lg-Sm: Quelle ist die markierte Liste L2, Ziel L3
+    expect(c.lists[2].map(v => c.cellText(v))).toEqual(['3', '2', '1']);
+    keys(c, 'data left 4 left left enter enter');                                // Summe von L1 (Cursor stand auf L3)
+    expect(c.wiz!.info).toBe('SUM OF LIST=6');
+    keys(c, 'right right right enter enter');                                    // in z speichern
+    expect(c.screen).toBe('data');
+    keys(c, '2nd mode xvar xvar xvar enter'); expect(last(c)).toBe('6');
+    const d = calc('data 1 enter data left 1 clear'); expect(d.screen).toBe('data'); // clear bricht den Assistenten ab
+  });
   test('Überschreiben ist Standard, 2nd delete fügt ein', () => {
     const c = calc('1 2 3 left left 9 enter');
     expect(last(c)).toBe('193');

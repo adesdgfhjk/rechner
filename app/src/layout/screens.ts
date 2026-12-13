@@ -77,3 +77,39 @@ export function drawGrid(fb: FB, title: string, items: string[], sel: number) {
   up.forEach((row, y) => { for (let i = 0; i < 6; i++) if (row[i] === '#') fb.set(185 + i, 1 + y); });
   if (rows > page * 4 + 4) up.forEach((row, y) => { for (let i = 0; i < 6; i++) if (row[i] === '#') fb.set(185 + i, 58 - y); });
 }
+
+/** Text in mittlerer Schrift; ohne Bildpuffer nur die Breite */
+export function drawWords(fb: FB | null, s: string, x: number, top: number): number {
+  return fb ? drawText(fb, MEDIUM, s, x, top) : textWidth(MEDIUM, s);
+}
+
+export type WizRow = { label: string; lx: number; opts: string[]; xs: number[]; sel: number };
+export type Wizard = { id: string; title: string; rows: WizRow[]; info?: string; button: string; focus: number; cur: number };
+
+/**
+ * Assistent des Dateneditors: Titel invertiert, Auswahlzeilen, Schaltfläche rechts unten.
+ * Gewählte Option: Feld von x−1 bis hinter den Text, Zeilen oben−1 bis oben+10, invertiert.
+ * Die Option unter dem Cursor blinkt als voller Block. Schaltfläche invertiert, wenn der Cursor darauf steht
+ * (HB-Bilder 50-232, 50-233; IMG_5195).
+ */
+export function drawWizard(fb: FB, w: Wizard, blinkOff: boolean) {
+  const tw = drawWords(fb, w.title, 1, 1);
+  fb.invert(0, 0, tw, 12); // Textbreite enthält schon den Abstand nach dem letzten Zeichen
+  const up = ['..##..', '.####.', '######', '######', '..##..', '..##..', '..##..', '..##..', '..##..', '..##..'];
+  up.forEach((row, y) => { for (let i = 0; i < 6; i++) if (row[i] === '#') fb.set(185 + i, 1 + y); });
+  let top = 14;
+  if (w.info) { drawWords(fb, w.info, 1, top); top += 13; }
+  w.rows.forEach((r, ri) => {
+    drawWords(fb, r.label, r.lx, top);
+    r.opts.forEach((o, oi) => {
+      const ow = drawWords(fb, o, r.xs[oi], top);
+      if (oi === r.sel) fb.invert(r.xs[oi] - 1, top - 1, ow, 12);
+      if (ri === w.focus && oi === w.cur && !blinkOff) fb.fill(r.xs[oi] - 1, top - 1, ow, 12);
+    });
+    top += 13;
+  });
+  const bw = drawWords(null, w.button, 0, 0), bx = 193 - bw;
+  drawWords(fb, w.button, bx, 53);
+  if (w.focus === w.rows.length) fb.invert(bx - 1, 52, bw, 12);
+}
+
