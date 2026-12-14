@@ -73,3 +73,17 @@ test/
 | 8 | Feinschliff, Gerätevergleich Seite an Seite. CLASSIC-Modus am 13.12. vorgezogen (Hauptbildschirm fertig), weil Phase 6 klassische Eingabezeilen braucht | Abnahme durch Philipp |
 
 Jede Phase: Spezifikation verfeinern → Tests schreiben → programmieren → Testlink.
+
+## Phase 7 – Plan (14.12.2026)
+
+Handbuch-Bilder: Matrizen 12 (55-256 … 56-268), Vektoren 17 (S. 58–59), Gleichungslöser 34 (S. 60–64).
+
+| Schritt | Inhalt | Quelle |
+|---|---|---|
+| 7a | Matrizen: Wertetyp Matrix im Auswerter (neben den Zahlen), Menü NAMES/MATH/EDIT, Dimensionsseite, Matrix-Bildschirm zum Eingeben und für Ergebnisse, det, Transponierte, Inverse, ref, rref, + − × und Skalar | HB S. 54–56 |
+| 7b | Vektoren: Menü, Eingabe, DotProduct, CrossProduct, norm, Matrix × Vektor | HB S. 56–59 |
+| 7c | Numerischer Gleichungslöser (num-solv) | HB S. 60–61 |
+| 7d | Polynom-Löser (poly-solv), Grad 2 und 3 | HB S. 61–63 |
+| 7e | Lineare Gleichungssysteme (sys-solv), 2×2 und 3×3 | HB S. 63–64 |
+
+Offen vor 7a (Fotos angefragt): Menü NAMES mit Dimensionsanzeige, Anzeige einer Matrix als Ergebnis, Fehlerbilder bei falscher Dimension und singulärer Matrix, Dimensionsseite einer noch nicht definierten Matrix.
