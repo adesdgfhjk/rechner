@@ -1,5 +1,5 @@
 // Zustandsautomat: Taste → neuer Zustand (Spezifikation 02). Ohne Oberfläche, vollständig testbar.
-import { Editor, Line, Kind2D, ch, clone, toTokens, is2D, lineAt } from '../editor/model';
+import { Editor, Line, Node, Kind2D, ch, clone, toTokens, is2D, lineAt } from '../editor/model';
 import { SQ_FLAT, INV_FLAT } from '../editor/classic';
 import { parse } from '../eval/parse';
 import { GROUPS, gridItems } from '../eval/units';
@@ -8,7 +8,7 @@ import { oneVar, twoVar, regression, REGS, binomPdf, binomCdf, poissonPdf, poiss
 import { run, newEnv, Env, Angle } from '../eval/evaluate';
 import { CalcError, ErrCode } from '../num/errors';
 import { NumMode } from '../num/format';
-import { Real, toDec, R, isExact, cmp, add, sign, asInt } from '../num/real';
+import { Real, toDec, R, isExact, cmp, add, mul, sign, asInt } from '../num/real';
 import type { Wizard, WizRow } from '../layout/screens';
 import { drawWords } from '../layout/screens';
 import { formatReal, DEFAULT_MODE as FLOAT } from '../num/format';
@@ -28,7 +28,7 @@ export const DEFAULT_MODE: Mode = { angle: 'deg', notation: 'normal', fix: null,
 
 export type Entry = { input: Line; value: Real; text: string; approx?: boolean; toggled?: boolean; n?: number }; // n: Zähler der gespeicherten Operation
 export type Menu = { id: string; tabs: string[]; items: string[][]; tab: number; sel: number; top: number };
-export type Screen = 'home' | 'mode' | 'menu' | 'grid' | 'setop' | 'msg' | 'error' | 'splash' | 'data' | 'wiz';
+export type Screen = 'home' | 'mode' | 'menu' | 'grid' | 'setop' | 'msg' | 'error' | 'splash' | 'data' | 'wiz' | 'func' | 'table';
 
 // Mehrfachtasten (HB S. 5)
 type Variant = { c?: string; d2?: Kind2D };
@@ -53,6 +53,8 @@ const MENUS: Record<string, { tabs: string[]; items: string[][] }> = {
       ['P▶Rx(', 'P▶Ry(', 'R▶Pr(', 'R▶Pθ('],
     ],
   },
+  // Taste table (HB S. 51, Bild 53-250)
+  ftable: { tabs: ['FUNCTION TABLE'], items: [['Add/Edit Func', 'f(', 'g(']] },
   reset: { tabs: ['RESET'], items: [['No', 'Yes']] },
   names: { tabs: ['NAMES'], items: [['L1', 'L2', 'L3']] },
   // 2nd data: Statistik, Regressionen und Verteilungen (HB S. 31–34, Bild 37-154)
@@ -87,7 +89,8 @@ export const MODE_ROWS = [
 export class Calc {
   ed = new Editor();
   mode: Mode = { ...DEFAULT_MODE };
-  env: Env = newEnv();
+  env: Env = this.mkEnv();
+  private mkEnv(): Env { const e = newEnv(); e.callFn = (n, x) => this.callFn(n, x); return e; }
   history: Entry[] = [];
   screen: Screen = 'home';
   second = false;
@@ -135,7 +138,7 @@ export class Calc {
     if (k === '2nd') { this.second = !second; return; }
     // Mehrfachtaste fortsetzen?
     const m = this.variants(k);
-    if (m && !second && this.multi?.key === k && ['home', 'data', 'wiz'].includes(this.screen)) {
+    if (m && !second && this.multi?.key === k && ['home', 'data', 'wiz', 'func', 'table'].includes(this.screen)) {
       const prev = m[this.multi.idx];
       this.multi.idx = (this.multi.idx + 1) % m.length;
       const v = m[this.multi.idx];
@@ -167,6 +170,8 @@ export class Calc {
       case 'setop': return this.setopKey(k, second, wasMulti);
       case 'data': return this.dataKey(k, second, wasMulti);
       case 'wiz': return this.wizKey(k, second);
+      case 'func': return this.funcKey(k, second);
+      case 'table': return this.tableKey(k, second, wasMulti);
       default: return this.homeKey(k, second, wasMulti);
     }
   }
@@ -256,6 +261,7 @@ export class Calc {
       case 'mode': this.screen = 'mode'; this.modeCur = { r: 0, c: 0 }; return;
       case 'math': return this.openMenu('math');
       case 'data': return this.openData();
+      case 'table': return this.openMenu('ftable');
       case 'toggle': return this.toggleLast();
       case 'on': return;
       default: return; // weitere Tasten folgen in späteren Phasen
@@ -458,6 +464,9 @@ export class Calc {
         // Verteilungen: bisher Binomialpdf und Binomialcdf mit LIST und ALL (HB S. 42–43); die übrigen folgen nach Fotos
         if (m.tab === 1) return this.openDist(item);
         return;
+      case 'ftable':
+        if (m.sel === 0) return this.openFunc(0);
+        e.type(item); return; // f( oder g( in die Rechenzeile (HB-Bild 53-251)
       case 'statvars': e.type(this.stat!.items[m.sel][0]); return; // Variablenzeichen in die Rechenzeile (HB-Bild 37-157)
       case 'reset':
         if (item === 'Yes') this.reset();
@@ -686,8 +695,6 @@ export class Calc {
     this.screen = 'menu';
   }
   private regKind: RegKind = 'lin';
-  /** in f(x) oder g(x) gespeicherte Regressionsgleichung, für die Funktionstabelle (Schritt 6e) */
-  regEq: { f?: { kind: RegKind; co: Real[] }; g?: { kind: RegKind; co: Real[] } } = {};
   private openWiz(id: 'sum' | 'sortUp' | 'sortDown' | 'seq' | 'var1' | 'var2' | 'reg') {
     this.wizBack = this.ret;
     if (id === 'reg') {
@@ -733,8 +740,9 @@ export class Calc {
   private wizKey(k: Key, second: boolean) {
     const w = this.wiz!;
     // clear schließt den Assistenten nicht (Philipp 13.12.); 2nd quit führt zum Listen-Bildschirm [offen: Ziel von quit]
-    if (second && k === 'mode') return this.wizExit();
+    if (second && k === 'mode') return w.id === 'tset' ? this.tableExit() : this.wizExit();
     if (w.id === 'seq2') return this.seqKey(k, second);
+    if (w.id === 'tset') return this.tsetKey(k, second);
     if (w.id === 'dist2') return this.distKey(k, second);
     if (second || k === 'clear') return;
     if (w.id === 'distR') return this.distResultKey(k);
@@ -796,6 +804,149 @@ export class Calc {
     this.homeKey(k, second, null);
     this.seqPage(f);
   }
+  // ---------- Funktionstabelle (HB S. 51–53, Bilder 42-192 … 42-194, 52-243 … 54-255) ----------
+  /** Funktionen f und g; bleiben bis zum Reset erhalten */
+  funcEds: Editor[] = [new Editor(), new Editor()];
+  /** 0 = Seite f(x), 1 = Seite g(x) */
+  funcIdx = 0;
+  /** Einstellungen der Tabelle: Start, Schrittweite, Art (false = Auto, true = x = ?) */
+  tblEds: Editor[] = [edOf('0'), edOf('1')];
+  tblAsk = false;
+  /** Tabellenansicht: Startwert und Schrittweite als Zahl, oberste Zeile (Auto) bzw. eingegebene x-Werte (x = ?), markierte Zeile */
+  tbl: { start: Real; step: Real; top: number; xs: (Real | null)[]; cur: number } = { start: R.int(0), step: R.int(1), top: 0, xs: [null, null, null], cur: 0 };
+  private tblEdit = new Editor();
+  /** Wert von f oder g an der Stelle x; die Variable x bleibt unverändert */
+  private callFn(name: 'f' | 'g', x: Real): Real {
+    const line = this.funcEds[name === 'f' ? 0 : 1].line;
+    if (!line.length) throw new CalcError('INVALID_FUNC'); // [offen: Fehlertext bei nicht definierter Funktion]
+    const old = this.env.vars.x;
+    try {
+      this.env.vars.x = x;
+      const v = run(parse(toTokens(clone(line))), this.env, this.numMode()).value;
+      if (v.t === 'cx') throw new CalcError('DATA_TYPE');
+      return v;
+    } finally { this.env.vars.x = old; }
+  }
+  private openFunc(i: number) {
+    if (!this.wizEd) this.wizEd = this.ed;
+    this.funcIdx = i;
+    this.ed = this.funcEds[i];
+    this.ed.home(); // Cursor am Anfang: die Zeile zeigt ihren Beginn (HB-Bild 42-192)
+    this.menu = null;
+    this.screen = 'func';
+  }
+  private funcKey(k: Key, second: boolean) {
+    if (second && k === 'mode') return this.tableExit();
+    if (!second && (k === 'enter' || k === 'down')) return this.funcIdx === 0 ? this.openFunc(1) : this.openTset(0);
+    if (!second && k === 'up') { if (this.funcIdx === 1) this.openFunc(0); return; }
+    if (!second && k === 'clear') { this.ed.clear(); return; }
+    if (['mode', 'math', 'data', 'table', 'toggle', 'sto', 'on'].includes(k) || (second && ['0', 'mul', 'rpar', 'xvar', 'sto', 'up', 'down', 'fact', '8', '9', 'pi', 'lpar'].includes(k))) return;
+    this.homeKey(k, second, null);
+  }
+  private tableExit() {
+    if (this.wizEd) { this.ed = this.wizEd; this.wizEd = null; }
+    this.wiz = null;
+    this.ret = 'home';
+    this.screen = 'home';
+  }
+  /** Assistent TABLE SETUP (HB-Bild 52-244): Felder Start und Step, Zeile Auto / x = ?, Schaltfläche CALC */
+  private openTset(f: number) {
+    if (!this.wizEd) this.wizEd = this.ed;
+    this.wizBack = 'home';
+    if (f < 2) { if (this.ed !== this.tblEds[f]) this.seqFresh = !this.tblEds[f].isEmpty(); this.ed = this.tblEds[f]; }
+    const show = (e: Editor) => e.line.map(n => (is2D(n) ? '?' : ({ '~': '⁻', '∗': '*' } as Record<string, string>)[n.s] ?? n.s));
+    const sel = this.tblAsk ? 1 : 0, old = this.wiz?.id === 'tset' ? this.wiz : null;
+    this.wiz = {
+      id: 'tset', title: 'TABLE  SETUP', inline: true, curStart: this.seqFresh,
+      fields: [{ label: 'Start=', lx: 1, text: show(this.tblEds[0]) }, { label: 'Step=', lx: 1, text: show(this.tblEds[1]) }],
+      rows: [{ label: '', lx: 1, opts: ['Auto', 'x = ?'], xs: [1, 66], sel }], button: 'CALC', focus: f, cur: f === 2 && old && old.focus === 2 ? old.cur : sel,
+    };
+    this.screen = 'wiz';
+  }
+  private tsetKey(k: Key, second: boolean) {
+    const w = this.wiz!, f = w.focus;
+    if (second && k === 'mode') return this.tableExit();
+    if (f >= 2) {
+      if (second) return;
+      const row = w.rows[0];
+      if (f === 2) {
+        if (k === 'left' || k === 'right') { w.cur = 1 - w.cur; return; }
+        if (k === 'enter') { row.sel = w.cur; this.tblAsk = row.sel === 1; return this.openTset(3); }
+        if (k === 'down') return this.openTset(3);
+        if (k === 'up') return this.openTset(1);
+        return;
+      }
+      if (k === 'up') return this.openTset(2);
+      if (k === 'enter') return this.tableRun();
+      return;
+    }
+    if (!second && (k === 'enter' || k === 'down')) return this.openTset(f + 1);
+    if (!second && k === 'up') { if (f > 0) this.openTset(f - 1); return; }
+    if (!second && k === 'clear') { this.ed.clear(); this.seqFresh = false; return this.openTset(f); }
+    if (['mode', 'math', 'data', 'table', 'toggle', 'sto', 'on'].includes(k) || (second && ['0', 'mul', 'rpar', 'xvar', 'sto', 'up', 'down', 'fact', '8', '9', 'pi', 'lpar'].includes(k))) return;
+    if (this.seqFresh && !['left', 'right', 'del', '2nd'].includes(k)) this.ed.clear();
+    this.seqFresh = false;
+    this.homeKey(k, second, null);
+    this.openTset(f);
+  }
+  /** Tabelle anzeigen (HB-Bilder 53-246, 53-249) */
+  private tableRun() {
+    try {
+      this.env.base = this.mode.base;
+      this.env.cmode = this.mode.complex;
+      const val = (e: Editor) => { const v = run(parse(toTokens(clone(e.line))), this.env, this.numMode()).value; if (v.t === 'cx') throw new CalcError('INPUT_REAL'); return v; };
+      const start = val(this.tblEds[0]), step = val(this.tblEds[1]);
+      this.tbl = { start, step, top: 0, xs: [null, null, null], cur: 0 };
+      this.wiz = null;
+      this.tblEdit = new Editor();
+      this.ed = this.tblEdit;
+      this.screen = 'table';
+    } catch (err) {
+      this.tableExit();
+      if (err instanceof CalcError) { this.error = { code: err.code }; this.screen = 'error'; } else throw err;
+    }
+  }
+  /** x-Wert der Zeile i (0–2) der Ansicht; null = noch nicht eingegeben */
+  tableX(i: number): Real | null {
+    return this.tblAsk ? this.tbl.xs[i] : add(this.tbl.start, mul(R.int(this.tbl.top + i), this.tbl.step));
+  }
+  /** Spalten der Ansicht: definierte Funktionen in der Reihenfolge f, g */
+  tableCols(): ('f' | 'g')[] { return (['f', 'g'] as const).filter((_, i) => !this.funcEds[i].isEmpty()); }
+  /** Zellentext einer Funktion in Zeile i; Fehler bei der Auswertung erscheinen als Text [offen: Anzeige am Gerät] */
+  tableCell(name: 'f' | 'g', i: number): string {
+    const x = this.tableX(i);
+    if (x === null) return '';
+    try { return this.cellText(R.dec(toDec(this.callFn(name, x)))); } catch (err) { if (err instanceof CalcError) return 'Error'; throw err; }
+  }
+  private tableKey(k: Key, second: boolean, wasMulti: { key: Key; idx: number } | null) {
+    const t = this.tbl;
+    if (second && k === 'mode') return this.tableExit();
+    if (second) return;
+    // clear führt zurück zum Assistenten (HB S. 52, Hinweis); eine begonnene Eingabe wird zuerst gelöscht
+    if (k === 'clear') { if (!this.ed.isEmpty()) { this.ed.clear(); return; } return this.openTset(0); }
+    if (this.tblAsk) {
+      if (k === 'enter') {
+        if (this.ed.isEmpty()) return;
+        try {
+          const v = run(parse(toTokens(clone(this.ed.line))), this.env, this.numMode()).value;
+          if (v.t === 'cx') throw new CalcError('INPUT_REAL');
+          t.xs[t.cur] = v;
+          this.ed.clear();
+          if (t.cur < 2) t.cur++;
+        } catch (err) {
+          if (err instanceof CalcError) { this.ret = 'table'; this.error = { code: err.code }; this.screen = 'error'; } else throw err;
+        }
+        return;
+      }
+      if (k === 'up' || k === 'down') { this.ed.clear(); t.cur = Math.max(0, Math.min(2, t.cur + (k === 'down' ? 1 : -1))); return; }
+      if (['mode', 'math', 'data', 'table', 'toggle', 'sto', 'on', 'left', 'right'].includes(k) && this.ed.isEmpty()) return;
+      if (['mode', 'math', 'data', 'table', 'toggle', 'sto', 'on'].includes(k)) return;
+      return this.homeKey(k, false, wasMulti);
+    }
+    if (k === 'down') { if (t.cur < 2) t.cur++; else t.top++; return; }
+    if (k === 'up') { if (t.cur > 0) t.cur--; else t.top--; return; }
+  }
+
   // ---------- Verteilungen (HB S. 33–34, 42–43; IMG_5231–5245) ----------
   private distName = 'Binomialpdf';
   /** 0 = SINGLE, 1 = LIST, 2 = ALL */
@@ -1039,7 +1190,7 @@ export class Calc {
         this.stat = { title: `${reg.title}:L${d + 1},L${e + 1},${f === 0 ? '1' : 'L' + f}`, items: [...res, ...rest], head: res.length };
         for (const k of STAT_NAMES) delete this.env.vars[k];
         for (const [k, v] of this.stat.items) if (v) this.env.vars[k] = v;
-        if (eq) this.regEq[eq === 1 ? 'f' : 'g'] = { kind: reg.kind, co: res.filter(([k]) => k.startsWith('§')).map(([, v]) => v) };
+        if (eq) this.funcEds[eq - 1].load(regLine(reg.kind, res.filter(([k]) => k.startsWith('§')).map(([, v]) => coefText(v))));
         this.openStatVars(res.length);
       } catch (err) {
         if (err instanceof CalcError) { this.error = { code: err.code }; this.screen = 'error'; } else throw err;
@@ -1177,6 +1328,9 @@ export class Calc {
     this.ret = 'home';
     this.lists = [[], [], []];
     this.distVals = {};
+    this.funcEds = [new Editor(), new Editor()];
+    this.tblEds = [edOf('0'), edOf('1')];
+    this.tblAsk = false;
     this.formulas = [null, null, null];
     this.dataFormula = false;
     this.dataCur = { c: 0, r: 0 };
@@ -1184,7 +1338,7 @@ export class Calc {
     this.ed.clear();
     this.op = null;
     this.mode = { ...DEFAULT_MODE };
-    this.env = newEnv();
+    this.env = this.mkEnv();
     this.history = [];
     this.histSel = null;
     this.screen = 'splash';
@@ -1266,4 +1420,28 @@ export function coefText(v: Real): string {
   if (full.length <= 12) return full;
   for (let p = 13; p >= 1; p--) { const u = String(Number(Number(full).toPrecision(p))); if (u.length <= 12) return u; }
   return t;
+}
+
+/** Editor mit vorbelegtem Text */
+function edOf(t: string): Editor { const e = new Editor(); for (const c of t) e.type(c); return e; }
+/**
+ * Regressionsgleichung als Rechenzeile für f(x) oder g(x) (HB S. 40–41, Bild 42-192: f(x)=9.8752598…).
+ * [offen: genaue Schreibweise am Gerät, im Handbuch ist nur der Anfang zu sehen]
+ */
+export function regLine(kind: RegKind, co: string[]): Line {
+  const num = (t: string): Line => [...t].map(c => ch(c === '-' ? '~' : c));
+  const pow = (e: string): Node => ({ t: 'pow', k: [num(e)] });
+  const [a, b, c, d] = co.map(num);
+  const X = ch('x'), P = ch('+'), M = ch('∗');
+  switch (kind) {
+    case 'lin': return [...a, X, P, ...b];
+    case 'prop': return [...a, X];
+    case 'recip': return [{ t: 'frac', k: [a, [X]] }, P, ...b];
+    case 'quad': return [...a, X, pow('2'), P, ...b, X, P, ...c];
+    case 'cubic': return [...a, X, pow('3'), P, ...b, X, pow('2'), P, ...c, X, P, ...d];
+    case 'ln': return [...a, P, ...b, ch('ln('), X, ch(')')];
+    case 'pwr': return [...a, M, X, { t: 'pow', k: [b] }];
+    case 'exp': return [...a, M, ...b, { t: 'pow', k: [[X]] }];
+    default: return [...a, M, { t: 'expE', k: [[...b, X]] }];
+  }
 }

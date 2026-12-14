@@ -259,3 +259,18 @@ Quellen: Handbuch S. 33–34 (Beschreibung), S. 42–43 (Beispiel, Bilder 42-196
 - Listenseite bei ALL (IMG_5249): Leerzeile, `SAVE FOR 0≤x≤n`, darunter `SAVE TO: L1 L2 L3` mit L1 vorgewählt, CALC.
 - Ergebnisseite, am Gerät geprüft (Philipp 14.12., IMG_5248): `▼` von STORE nach unten, `▶` wechselt zwischen SOLVE AGAIN und QUIT, SOLVE AGAIN führt zur ersten Seite der Verteilung.
 - **[offen]** Grenze, ab der VALUE mit Exponent erscheint; ob x von Binomial und Poisson dasselbe Feld ist und ob mu/sigma zwischen den Normal-Funktionen geteilt werden; Fehlertexte bei p außerhalb 0…1, mu ≤ 0, leerer x-Liste; Zeilenumbruch der Fehlertexte; genaue Pixel der Feldseiten ohne Handbuch-Bild.
+
+## 2.21 Funktionstabelle (Schritt 6e, 14.12.2026)
+
+Quelle: Handbuch S. 51–53, Bilder 52-243 … 54-255 und 42-192 … 42-194 (alle 16 pixelgenau).
+
+- Taste `table`: Menü `FUNCTION TABLE` mit `1:Add/Edit Func`, `2:f(`, `3:g(` (Bild 53-250).
+- `f(` und `g(` fügen den Funktionsaufruf in die Rechenzeile ein; `f(8)` liefert den Wert, die Variable x bleibt unverändert (Bild 53-251). Nicht definierte Funktion → `Invalid function` **[offen]**.
+- Add/Edit Func: Seite `f(x)=`, dann Seite `g(x)=`, jeweils Rechenzeile in großer Schrift (MathPrint), Pfeile ▲▼ in der rechten Spalte. Die Klammern von `f(x)` sind die geraden der Textschrift. `enter`/`▼` weiter, `▲` zurück, `clear` leert die Funktion, `2nd quit` zum Hauptbildschirm. Beim Öffnen steht der Cursor am Zeilenanfang.
+- Zu lange Funktion (Bild 42-192): Ausschnitt bis Spalte 175, dahinter ein Dreieck (12 Zeilen, ab Spalte 175, zwei Zeilen über den Ziffern beginnend); um das Dreieck ist ein Bereich freigestellt.
+- TABLE SETUP (Bild 52-244): Titel `TABLE  SETUP` (zwei Leerstellen), Felder `Start=` und `Step=`, Zeile `Auto` (x = 1) und `x = ?` (x = 66), Schaltfläche CALC. `enter`/`▼` weiter; in der Auswahlzeile `◀▶` wählen, `enter` übernimmt und springt auf CALC. Werte bleiben bis zum Reset erhalten (Vorbelegung 0, 1, Auto).
+- Tabelle (Bilder 53-246, 54-255): Trennlinien in Spalte 63 und 128, Kopfzeile (kursives x ab 25; `f(x)` mit f ab 81, Klammern ab 87/103, x ab 94; `g(x)` mit hohem g ab 141, Klammern ab 148/164, x ab 155), drei Zeilen ab 13/25/37, Markierung 60 breit auf dem x-Wert, unten `x=` und der markierte Wert.
+- Auto: x = Start + Zeile · Step, `▲▼` rollen unbegrenzt. x = ?: drei Zeilen; Wert tippen, `enter` trägt ein und geht eine Zeile weiter, in der dritten Zeile bleibt die Markierung stehen (Bild 53-249); Werte lassen sich überschreiben.
+- `clear` in der Tabelle führt zurück zu TABLE SETUP (Handbuch S. 52), `2nd quit` zum Hauptbildschirm.
+- Regression mit RegEQ→f(x)/g(x): die Gleichung wird mit den angezeigten Koeffizienten als Rechenzeile gespeichert (Bild 42-192 zeigt den Anfang `9.8752598…`).
+- **[offen]** Schreibweise der gespeicherten Regressionsgleichung hinter dem sichtbaren Anfang; ob die Markierung in die Spalten f(x)/g(x) wandern kann und was dann unten steht; `◀▶≈` auf einem Tabellenwert; leere Tabelle bei x = ?; Anzeige bei Rechenfehler in einer Zeile (jetzt `Error`); Spalten, wenn nur g definiert ist; Zeichen ▸ in der Statusleiste von Bild 53-247; `▲` im Feld Start.

@@ -112,10 +112,21 @@ export function drawWizard(fb: FB, w: Wizard, blinkOff: boolean) {
     arrow.forEach((row, y) => { for (let i = 0; i < 6; i++) if (row[i] === '#') fb.set(185 + i, 1 + y); });
     if (w.more) arrow.forEach((row, y) => { for (let i = 0; i < 6; i++) if (row[i] === '#') fb.set(185 + i, 62 - y); });
     if (w.hint) fb.invert(0, 52, drawWords(fb, w.hint, 1, 53), 12);
+    // Auswahlzeilen unter den Feldern (TABLE SETUP, HB-Bild 52-244); der Fokus zählt nach den Feldern weiter
+    const nf = w.fields.length;
+    w.rows.forEach((r, ri) => {
+      const top = (w.title ? 14 : 1) + 13 * (nf + ri);
+      drawWords(fb, r.label, r.lx, top);
+      r.opts.forEach((o, oi) => {
+        const ow = drawWords(fb, o, r.xs[oi], top);
+        if (oi === r.sel) fb.invert(r.xs[oi] - 1, top - 1, ow, 12);
+        if (nf + ri === w.focus && oi === w.cur && !blinkOff) fb.fill(r.xs[oi] - 1, top - 1, ow, 12);
+      });
+    });
     if (!w.button) return;
     const bw0 = drawWords(null, w.button, 0, 0), bx0 = 193 - bw0;
     drawWords(fb, w.button, bx0, 53);
-    if (w.focus === w.fields.length) fb.invert(bx0 - 1, 52, bw0, 12);
+    if (w.focus === w.fields.length + w.rows.length) fb.invert(bx0 - 1, 52, bw0, 12);
     return;
   }
   const tw = drawWords(fb, w.title, 1, 1);

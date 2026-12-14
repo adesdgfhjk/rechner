@@ -1,3 +1,4 @@
+import type { Line } from '../editor/model';
 // Speichern/Laden des Zustands (Spezifikation 02, 2.8): Beim Öffnen erscheint der letzte Stand.
 import { Calc } from './calc';
 import { Dec } from '../num/dec';
@@ -21,7 +22,7 @@ function dec(_k: string, v: any): unknown {
 
 export function save(c: Calc) {
   try {
-    const s = { v: VERSION, mode: c.mode, vars: c.env.vars, ans: c.env.ans, rng: c.env.rng, history: c.history, line: c.screen === 'data' ? [] : c.ed.line, op: c.op, lists: c.lists, formulas: c.formulas };
+    const s = { v: VERSION, mode: c.mode, vars: c.env.vars, ans: c.env.ans, rng: c.env.rng, history: c.history, line: c.screen === 'data' ? [] : c.ed.line, op: c.op, lists: c.lists, formulas: c.formulas, funcs: c.funcEds.map(e => e.line), tbl: c.tblEds.map(e => e.line), tblAsk: c.tblAsk };
     localStorage.setItem(KEY, JSON.stringify(s, enc));
   } catch { /* Speicher voll oder gesperrt: ohne Speichern weiterarbeiten */ }
 }
@@ -41,6 +42,9 @@ export function load(c: Calc): boolean {
     c.op = s.op ?? null;
     if (Array.isArray(s.lists) && s.lists.length === 3) c.lists = s.lists;
     if (Array.isArray(s.formulas) && s.formulas.length === 3) c.formulas = s.formulas;
+    if (Array.isArray(s.funcs) && s.funcs.length === 2) s.funcs.forEach((l: Line, i: number) => c.funcEds[i].load(l));
+    if (Array.isArray(s.tbl) && s.tbl.length === 2) s.tbl.forEach((l: Line, i: number) => c.tblEds[i].load(l));
+    c.tblAsk = !!s.tblAsk;
     c.ed.load(s.line ?? []);
     c.idle = c.ed.isEmpty() && c.history.length > 0;
     return true;

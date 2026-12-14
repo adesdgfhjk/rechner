@@ -5,7 +5,7 @@ import { Box, row, text, variable } from '../layout/box';
 import { layoutLine, resultBox, classicText, STYLE } from '../layout/expr';
 import { drawMenu, drawMode, drawGrid, drawWizard } from '../layout/screens';
 import { GROUPS, gridShow } from '../eval/units';
-import { Calc, MODE_ROWS } from './calc';
+import { Calc, MODE_ROWS, textToLine } from './calc';
 import { ERR_TEXT } from '../num/errors';
 
 export type Status = {
@@ -127,6 +127,61 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
       if (textWidth(SMALL, t.join('')) > W - x) { while (t.length && textWidth(SMALL, t.join('')) + 7 > W - x) t = t.slice(0, -1); t.push('…'); }
       drawText(fb, SMALL, t.join(''), x, 53);
     }
+    return { fb, status };
+  }
+  if (c.screen === 'func') {
+    // Funktion eingeben (HB-Bilder 52-243, 54-253): „f(x)=“ und die Rechenzeile in großer Schrift, Pfeile rechts
+    // die Klammern von „f(x)“ sind die geraden der Textschrift, nicht die schiefen der Rechenzeile
+    const keep = STYLE.classic; STYLE.classic = true;
+    const pre = layoutLine(textToLine(c.funcIdx === 0 ? 'f(x)=' : 'g(x)='), 'big');
+    STYLE.classic = keep;
+    const b = layoutLine(c.ed.line, 'big', { cur: c.ed.cur, blinkOff, insert: c.ed.insert });
+    const asc = Math.max(pre.asc, b.asc), base = 1 + asc, x0 = 1 + pre.w;
+    pre.draw(fb, 1, base);
+    const view = 176 - x0; // rechts bleiben der Marker ▶ und die Pfeilspalte frei (HB-Bild 42-192)
+    if (x0 + b.w - 1 <= 184) b.draw(fb, x0, base);
+    else {
+      const h = asc + Math.max(pre.desc, b.desc) + 2, off = new FB(b.w + 24, h);
+      b.draw(off, 0, 1 + asc);
+      const sx = Math.max(0, Math.min(b.w - view, cursorX(c) - view + 14));
+      fb.blit(off, sx, 0, view, h, x0, 0);
+      // Marker: Dreieck, 12 Zeilen, beginnt zwei Zeilen über den Ziffern
+      if (sx + view < b.w) {
+        for (let y = base - 17; y <= base - 4; y++) for (let x = 173; x < 182; x++) fb.set(x, y, 0); // freigestellter Bereich reicht zwei Zeilen unter das Dreieck
+        [1, 2, 3, 4, 5, 6, 6, 5, 4, 3, 2, 1].forEach((n, i) => fb.fill(175, base - 16 + i, n, 1));
+      }
+    }
+    const arrow = ['..##..', '.####.', '######', '######', '..##..', '..##..', '..##..', '..##..', '..##..', '..##..'];
+    arrow.forEach((row, y) => { for (let i = 0; i < 6; i++) if (row[i] === '#') { fb.set(185 + i, 1 + y); fb.set(185 + i, 62 - y); } });
+    return { fb, status };
+  }
+  if (c.screen === 'table') {
+    // Wertetabelle (HB-Bilder 53-246, 54-255): Kopfzeile, drei Zeilen, unten der markierte x-Wert
+    STYLE.classic = true;
+    for (let y = 0; y < 50; y++) { fb.set(63, y); fb.set(128, y); }
+    fb.fill(0, 50, W, 1);
+    drawText(fb, SMALL, '', 25, 1);
+    const cols = c.tableCols();
+    // Kopf der zweiten und dritten Spalte: Buchstabe, kräftige Klammern, kursives x (Positionen aus 54-255)
+    const HEAD = { f: ['f', 81, 87, 94, 103], g: ['', 141, 148, 155, 164] } as const;
+    cols.forEach((name, ci) => {
+      const h = HEAD[ci === 0 ? 'f' : 'g'], dx = ci === 0 ? 0 : 0;
+      drawText(fb, SMALL, name === 'f' ? 'f' : '', (h[1] as number) + dx, 1);
+      drawText(fb, SMALL, '', h[2] as number, 1); drawText(fb, SMALL, '', h[3] as number, 1); drawText(fb, SMALL, '', h[4] as number, 1);
+    });
+    for (let i = 0; i < 3; i++) {
+      const top = 13 + 12 * i, x = c.tableX(i);
+      if (x !== null) drawText(fb, SMALL, classicText(c.cellText(x)), 1, top);
+      cols.forEach((name, ci) => drawText(fb, SMALL, classicText(c.tableCell(name, i)), (ci === 0 ? 65 : 130) + 1, top));
+      if (i === c.tbl.cur) fb.invert(0, top - 1, 60, 12);
+    }
+    drawText(fb, SMALL, '', 1, 53);
+    drawText(fb, SMALL, '=', 11, 53);
+    const cx = c.tableX(c.tbl.cur);
+    if (!c.ed.isEmpty() || (c.tblAsk && cx === null)) {
+      const b = layoutLine(c.ed.line, 'small', { cur: c.ed.cur, blinkOff, insert: c.ed.insert });
+      b.draw(fb, 19, 53 + b.asc);
+    } else if (cx !== null) drawText(fb, SMALL, classicText(c.cellFull(cx)), 19, 53);
     return { fb, status };
   }
   if (c.screen === 'splash') {

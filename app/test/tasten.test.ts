@@ -251,6 +251,35 @@ describe('Tastenfolgen', () => {
     keys(c, '2nd data 1 up up up up up up enter 8 rpar enter'); expect(last(c)).toBe('3.956521739'); // x'(8)
     keys(c, '2nd data 1 down down down down down down down down down down down down enter mul 14 enter'); expect(last(c)).toBe('23'); // a∗14: a ist intern genau 23/14
   });
+  test('Funktionstabelle (HB S. 51–53)', () => {
+    // f(x) = 3600 − 450x; f(8) auf dem Hauptbildschirm (Bild 53-251)
+    const c = calc('table 1 clear 3600 sub 450 xvar 2nd mode table 2 8 rpar enter');
+    expect(last(c)).toBe('0');
+    keys(c, '5 sto xvar enter table 2 2 rpar enter'); expect(last(c)).toBe('2700');
+    keys(c, 'xvar enter'); expect(last(c)).toBe('5'); // die Variable x bleibt unverändert
+    // g nicht definiert: Fehler
+    expect(calc('table 3 1 rpar enter').error!.code).toBe('INVALID_FUNC');
+    // Auto: Start 15, Schritt 3; ▼ und ▲ rollen die Tabelle
+    const t = calc('table 1 clear xvar lpar 36 sub xvar rpar enter clear enter 15 down 3 down down enter');
+    expect(t.screen).toBe('table');
+    const rows = () => [0, 1, 2].map(i => `${t.cellText(t.tableX(i)!)}|${t.tableCell('f', i)}`);
+    expect(rows()).toEqual(['15|315', '18|324', '21|315']);
+    keys(t, 'down down down'); expect(rows()).toEqual(['18|324', '21|315', '24|288']); expect(t.tbl.cur).toBe(2);
+    keys(t, 'up up up up up'); expect(rows()).toEqual(['9|243', '12|288', '15|315']);
+    // clear führt zum Assistenten; die Werte stehen noch da
+    keys(t, 'clear'); expect(t.wiz!.id).toBe('tset'); expect(t.wiz!.fields!.map(f => f.label + f.text.join(''))).toEqual(['Start=15', 'Step=3']);
+    // x = ? wählen: Werte von Hand
+    keys(t, 'down down right enter enter'); expect(t.screen).toBe('table'); expect(t.tableX(0)).toBe(null);
+    keys(t, '2 enter 7 enter 8 enter'); expect(rows()).toEqual(['2|68', '7|203', '8|224']); expect(t.tbl.cur).toBe(2);
+    keys(t, '10 enter'); expect(rows()[2]).toBe('10|260'); // dritte Zeile überschreiben
+    keys(t, '2nd mode'); expect(t.screen).toBe('home');
+    // Division durch null in einer Zeile
+    const e = calc('table 1 clear 1 div xvar enter clear enter enter enter enter enter');
+    expect(e.screen).toBe('table'); expect(e.tableCell('f', 0)).toBe('Error'); expect(e.tableCell('f', 1)).toBe('1');
+    // Regression in f(x) speichern, f auswerten
+    const r = calc('data data 4 1 enter 2 enter 4 enter right 3 enter 5 enter 8 enter 2nd mode 2nd data 4 down down down right enter enter 2nd mode table 2 14 rpar enter');
+    expect(last(r)).toBe('24.5'); // 1.6428571429∗14 + 1.5 (gespeichert sind die angezeigten Koeffizienten)
+  });
   test('Verteilungen (HB S. 33–34, 42–43; IMG_5231–5245)', () => {
     const D = 'data data 4 3 enter 6 enter 9 enter 2nd mode 2nd data right ';
     const c = calc(D + '4 right enter 20 enter 0 dot 6 enter down down enter');

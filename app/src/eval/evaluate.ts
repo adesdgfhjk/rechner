@@ -14,7 +14,7 @@ import {
 import { formatReal, formatExact, formatMixed, formatDMS, NumMode, DEFAULT_MODE } from '../num/format';
 
 export type Angle = 'deg' | 'rad' | 'grad';
-export type Env = { angle: Angle; vars: Record<string, Real>; ans: Real; rng: { s1: bigint; s2: bigint }; base: Base; cmode: 'real' | 'rect' | 'polar' };
+export type Env = { angle: Angle; vars: Record<string, Real>; ans: Real; rng: { s1: bigint; s2: bigint }; base: Base; cmode: 'real' | 'rect' | 'polar'; /** Wert der gespeicherten Funktion f oder g an der Stelle x (Funktionstabelle) */ callFn?: (name: 'f' | 'g', x: Real) => Real };
 export const newEnv = (): Env => ({ angle: 'deg', vars: Object.fromEntries('xyztabcd'.split('').map(v => [v, ZERO])), ans: ZERO, rng: { s1: 12345n, s2: 67890n }, base: 'dec', cmode: 'real' });
 
 // ---------- Winkel ----------
@@ -363,6 +363,12 @@ function fn(name: string, a: Real[], env: Env, base?: Real): Real {
       return sign(a[0]) < 0 ? sub(a[0], a[1]) : add(a[0], a[1]);
     }
     case 'abs': arity(1); return sign(a[0]) < 0 ? neg(a[0]) : a[0];
+    // gespeicherte Funktionen der Funktionstabelle (HB S. 51, Bild 53-251)
+    case 'ffn': case 'gfn': {
+      arity(1);
+      if (!env.callFn) throw new CalcError('INVALID_FUNC');
+      return env.callFn(name === 'ffn' ? 'f' : 'g', a[0]);
+    }
     // Vorhersage aus der letzten Regressionsgeraden y = ax + b (HB S. 35)
     case 'xprime': case 'yprime': {
       arity(1);
