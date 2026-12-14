@@ -130,7 +130,7 @@ describe('Tastenfolgen', () => {
     expect(last(calc(POLAR + `3 add 4 ${I}enter`))).toBe('5∠53.13010235'); // Winkel im Modus DEG
     expect(last(calc(POLAR + `3 add 4 ${I}2nd pi 5 enter`))).toBe('3+4i');  // ▶a+bi
     expect(last(calc(`lpar 1 add ${I}rpar div 2 enter`))).toBe('0.5+0.5i');   // IMG_5175: dezimal, kein Bruch
-    expect(last(calc(RECT + '2nd sq neg 2 right enter'))).toBe('1.414213562i');
+    expect(last(calc(RECT + '2nd sq neg 2 right enter'))).toBe('√2i'); // Wurzeln bleiben stehen (Regel aus HB-Bild 67-336) [offen: am Gerät prüfen]
     expect(calc('512 2nd 9 2 enter').error?.code).toBe('OVERFLOW');          // IMG_5171
     const m = calc('2nd pi');                                                 // IMG_5172–5174
     expect(m.menu!.tabs).toEqual(['COMPLEX']);
@@ -250,6 +250,27 @@ describe('Tastenfolgen', () => {
     keys(c, 'up up up up up enter 4 rpar enter'); expect(last(c)).toBe('8.071428571');   // y'(4) = a∗4+b
     keys(c, '2nd data 1 up up up up up up enter 8 rpar enter'); expect(last(c)).toBe('3.956521739'); // x'(8)
     keys(c, '2nd data 1 down down down down down down down down down down down down enter mul 14 enter'); expect(last(c)).toBe('23'); // a∗14: a ist intern genau 23/14
+  });
+  test('Ausdruck auswerten: 2nd table (HB S. 66–67)', () => {
+    // 2x+z mit x = 1/4 und z = √27 (Bild 67-332); die Variablen behalten die Werte
+    const c = calc('2nd table clear 2 xvar add xvar xvar xvar enter clear 1 frac 4 enter clear 2nd sq 27 enter');
+    expect(c.screen).toBe('home'); expect(last(c)).toBe('(1+6√3)/2');
+    keys(c, 'xvar enter'); expect(last(c)).toBe('1/4');
+    // erneuter Aufruf: Ausdruck steht noch da, die Abfragen zeigen die gespeicherten Werte; enter übernimmt sie
+    keys(c, '2nd table'); expect(c.screen).toBe('expr'); expect(c.exprStep).toBe(-1);
+    keys(c, 'enter'); expect(c.exprVars).toEqual(['x', 'z']); expect(c.ed.line.length).toBe(1); // Bruch 1/4
+    keys(c, 'enter up'); expect(c.exprStep).toBe(0); // ▲ zurück zur ersten Variablen
+    keys(c, 'enter enter'); expect(last(c)).toBe('(1+6√3)/2');
+    // Term der Rechenzeile wird übernommen; ohne Variablen sofort das Ergebnis
+    const d = calc('3 mul 4 2nd table'); expect(d.screen).toBe('expr'); expect(d.exprEd.line.length).toBe(3);
+    keys(d, 'enter'); expect(d.screen).toBe('home'); expect(last(d)).toBe('12');
+    // im Protokoll markierter Ausdruck wird übernommen
+    const h = calc('5 add 1 enter 7 enter up up up up 2nd table'); expect(h.exprEd.line.map(n => (n as { s: string }).s).join('')).toBe('5+1');
+    // leerer Ausdruck: enter bleibt auf der Seite; quit führt zum Hauptbildschirm
+    const q = calc('2nd table enter'); expect(q.screen).toBe('expr');
+    keys(q, '2nd mode'); expect(q.screen).toBe('home');
+    // Fehler bei der Eingabe eines Werts
+    expect(calc('2nd table xvar enter clear 1 div 0 enter').error!.code).toBe('DIV_ZERO');
   });
   test('Funktionstabelle (HB S. 51–53)', () => {
     // f(x) = 3600 − 450x; f(8) auf dem Hauptbildschirm (Bild 53-251)

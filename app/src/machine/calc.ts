@@ -28,7 +28,7 @@ export const DEFAULT_MODE: Mode = { angle: 'deg', notation: 'normal', fix: null,
 
 export type Entry = { input: Line; value: Real; text: string; approx?: boolean; toggled?: boolean; n?: number }; // n: Zähler der gespeicherten Operation
 export type Menu = { id: string; tabs: string[]; items: string[][]; tab: number; sel: number; top: number };
-export type Screen = 'home' | 'mode' | 'menu' | 'grid' | 'setop' | 'msg' | 'error' | 'splash' | 'data' | 'wiz' | 'func' | 'table';
+export type Screen = 'home' | 'mode' | 'menu' | 'grid' | 'setop' | 'msg' | 'error' | 'splash' | 'data' | 'wiz' | 'func' | 'table' | 'expr';
 
 // Mehrfachtasten (HB S. 5)
 type Variant = { c?: string; d2?: Kind2D };
@@ -138,7 +138,7 @@ export class Calc {
     if (k === '2nd') { this.second = !second; return; }
     // Mehrfachtaste fortsetzen?
     const m = this.variants(k);
-    if (m && !second && this.multi?.key === k && ['home', 'data', 'wiz', 'func', 'table'].includes(this.screen)) {
+    if (m && !second && this.multi?.key === k && ['home', 'data', 'wiz', 'func', 'table', 'expr'].includes(this.screen)) {
       const prev = m[this.multi.idx];
       this.multi.idx = (this.multi.idx + 1) % m.length;
       const v = m[this.multi.idx];
@@ -170,6 +170,7 @@ export class Calc {
       case 'setop': return this.setopKey(k, second, wasMulti);
       case 'data': return this.dataKey(k, second, wasMulti);
       case 'wiz': return this.wizKey(k, second);
+      case 'expr': return this.exprKey(k, second);
       case 'func': return this.funcKey(k, second);
       case 'table': return this.tableKey(k, second, wasMulti);
       default: return this.homeKey(k, second, wasMulti);
@@ -274,6 +275,7 @@ export class Calc {
       case 'mode': this.ed.clear(); this.histSel = null; return; // quit
       case 'del': e.insert = !e.insert; return; // insert
       case 'data': return this.openMenu('statreg');
+      case 'table': return this.openExpr();
       case 'left': e.home(); return;
       case 'right': e.end(); return;
       case 'up': if (this.history.length) this.histSel = this.selectables().length - 1; return;
@@ -804,6 +806,77 @@ export class Calc {
     this.homeKey(k, second, null);
     this.seqPage(f);
   }
+  // ---------- Ausdruck auswerten: 2nd table (HB S. 66–67, Bilder 67-328 … 67-336) ----------
+  /** gespeicherter Ausdruck; bleibt bis zum Reset erhalten (Bild 67-333) */
+  exprEd = new Editor();
+  /** −1 = Seite „Expr=“, sonst Index der abgefragten Variablen */
+  exprStep = -1;
+  exprVars: string[] = [];
+  private exprVarEds: Editor[] = [];
+  private openExpr() {
+    // Term der Rechenzeile oder der im Protokoll markierte Ausdruck wird übernommen (HB S. 66)
+    if (this.histSel !== null) {
+      const [i, side] = this.selectables()[this.histSel], h = this.history[i];
+      this.exprEd.load(side === 0 ? h.input : this.toLine(isExact(h.value) ? h.text : fullDec(h.value)));
+      this.histSel = null;
+    } else if (!this.ed.isEmpty()) { this.exprEd.load(this.ed.line); this.ed.clear(); }
+    this.wizEd = this.ed;
+    this.exprShow(-1);
+    this.exprEd.home(); // Cursor am Anfang [offen: Bild 67-333 zeigt keinen Cursor]
+    if (this.exprEd.isEmpty()) this.exprEd.end();
+    this.screen = 'expr';
+  }
+  private exprShow(step: number) {
+    this.exprStep = step;
+    this.ed = step < 0 ? this.exprEd : this.exprVarEds[step];
+    if (step >= 0) this.ed.end();
+  }
+  private exprExit() {
+    if (this.wizEd) { this.ed = this.wizEd; this.wizEd = null; }
+    this.screen = 'home';
+  }
+  private exprKey(k: Key, second: boolean) {
+    if (second && k === 'mode') return this.exprExit();
+    if (!second && (k === 'enter' || k === 'down')) {
+      if (this.exprStep < 0) {
+        if (this.exprEd.isEmpty()) return;
+        // verwendete Variablen in der Reihenfolge x, y, z, t, a, b, c, d [offen: Reihenfolge am Gerät]
+        const used = new Set<string>();
+        const walk = (l: Line) => l.forEach(n => { if (is2D(n)) n.k.forEach(walk); else if ('xyztabcd'.includes(n.s) && n.s.length === 1) used.add(n.s); });
+        walk(this.exprEd.line);
+        this.exprVars = [...'xyztabcd'].filter(v => used.has(v));
+        this.exprVarEds = this.exprVars.map(v => { const e = new Editor(), val = this.env.vars[v]; e.load(this.toLine(isExact(val) ? formatReal(val, this.numMode()) : fullDec(val))); return e; });
+        return this.exprVars.length ? this.exprShow(0) : this.exprRun();
+      }
+      return this.exprStore(k === 'enter');
+    }
+    if (!second && k === 'up') { if (this.exprStep >= 0) this.exprShow(this.exprStep - 1); return; }
+    if (!second && k === 'clear') { this.ed.clear(); return; }
+    if (['mode', 'math', 'data', 'table', 'toggle', 'sto', 'on'].includes(k) || (second && ['0', 'mul', 'rpar', 'sto', 'up', 'down', 'fact', '8', '9', 'lpar'].includes(k))) return;
+    this.homeKey(k, second, null);
+  }
+  /** Wert der abgefragten Variablen speichern, dann die nächste Variable oder das Ergebnis */
+  private exprStore(run_: boolean) {
+    const name = this.exprVars[this.exprStep];
+    try {
+      this.env.base = this.mode.base;
+      this.env.cmode = this.mode.complex;
+      this.env.vars[name] = run(parse(toTokens(clone(this.ed.line))), this.env, this.numMode()).value;
+    } catch (err) {
+      if (err instanceof CalcError) { this.exprExit(); this.error = { code: err.code }; this.screen = 'error'; return; }
+      throw err;
+    }
+    if (this.exprStep < this.exprVars.length - 1) return this.exprShow(this.exprStep + 1);
+    if (run_) this.exprRun();
+  }
+  /** Ausdruck auswerten: Eintrag im Protokoll des Hauptbildschirms (Bild 67-332) */
+  private exprRun() {
+    const line = clone(this.exprEd.line);
+    this.exprExit();
+    this.ed.load(line);
+    this.enter();
+  }
+
   // ---------- Funktionstabelle (HB S. 51–53, Bilder 42-192 … 42-194, 52-243 … 54-255) ----------
   /** Funktionen f und g; bleiben bis zum Reset erhalten */
   funcEds: Editor[] = [new Editor(), new Editor()];
@@ -1333,6 +1406,7 @@ export class Calc {
     this.ret = 'home';
     this.lists = [[], [], []];
     this.distVals = {};
+    this.exprEd = new Editor();
     this.funcEds = [new Editor(), new Editor()];
     this.tblEds = [edOf('0'), edOf('1')];
     this.tblAsk = false;

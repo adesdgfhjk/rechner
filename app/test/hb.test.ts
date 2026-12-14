@@ -73,6 +73,17 @@ const F: [string, string, number, string?][] = [
   ['42-192', 'data data 4 0 down 1 down 2 down 3 down 4 down right 10 down 14 down 23 down 35 down 48 enter 2nd mode 2nd data up up enter down down down right enter enter 2nd mode table 1', 0],
   ['42-193', 'data data 4 0 down 1 down 2 down 3 down 4 down right 10 down 14 down 23 down 35 down 48 enter 2nd mode 2nd data up up enter down down down right enter enter 2nd mode table 1 enter enter', 0],
   ['42-194', 'data data 4 0 down 1 down 2 down 3 down 4 down right 10 down 14 down 23 down 35 down 48 enter 2nd mode 2nd data up up enter down down down right enter enter 2nd mode table 1 enter enter down down down enter', 0],
+  // Ausdruck auswerten (HB S. 66–67)
+  ['67-328', '2nd table clear', 0, 'cursor'],
+  ['67-329', '2nd table clear 2 xvar add xvar xvar xvar', 0, 'cursor'],
+  ['67-330', '2nd table clear 2 xvar add xvar xvar xvar enter clear 1 frac 4 right', 0, 'cursor'],
+  ['67-331', '2nd table clear 2 xvar add xvar xvar xvar enter clear 1 frac 4 enter clear 2nd sq 27', 0, 'cursor'],
+  ['67-332', '2nd table clear 2 xvar add xvar xvar xvar enter clear 1 frac 4 enter clear 2nd sq 27 enter', 0],
+  ['67-333', '2nd table clear 2 xvar add xvar xvar xvar enter clear 1 frac 4 enter clear 2nd sq 27 enter 2nd table', 0],
+  ['67-334', '2nd table clear 2 xvar add xvar xvar xvar enter clear 1 frac 4 enter clear 2nd sq 27 enter 2nd table enter clear 2nd sq 40', 0, 'cursor'],
+  ['67-335', '2nd table clear 2 xvar add xvar xvar xvar enter clear 1 frac 4 enter clear 2nd sq 27 enter 2nd table enter clear 2nd sq 40 enter clear 2nd sq 45 right pi pi pi', 0, 'cursor'],
+  // Zwischen 67-332 und 67-336 liegen im Handbuch ein geleertes Protokoll und der Modus a+bi (sonst wäre √45·i nicht darstellbar)
+  ['67-336', '2nd table clear 2 xvar add xvar xvar xvar enter clear 1 frac 4 enter clear 2nd sq 27 enter clear mode down down down right enter 2nd mode 2nd table enter clear 2nd sq 40 enter clear 2nd sq 45 right pi pi pi enter', 0],
   ['49-224', 'data data right', 0],
   ['50-234', 'data data up', 0],
   ['50-235', 'data data right up', 0],

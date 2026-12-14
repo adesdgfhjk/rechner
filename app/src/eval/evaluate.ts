@@ -502,9 +502,11 @@ export function primeFactors(n: bigint): [bigint, number][] {
 
 export function run(p: Parsed, env: Env, mode: NumMode = DEFAULT_MODE): Result {
   let value = evalNode(p.node, env);
-  // Komplexe Ergebnisse zeigt das Gerät dezimal, nicht als Bruch: (1+i)/2 = 0.5+0.5i (IMG_5175)
+  // Komplexe Ergebnisse zeigt das Gerät dezimal, nicht als Bruch: (1+i)/2 = 0.5+0.5i (IMG_5175).
+  // Wurzeln ohne Bruch bleiben stehen: 2√40+√45·i = 4√10+3√5i (HB-Bild 67-336) [offen: Wurzeln mit Nenner, Vielfache von π]
   if (isCx(value)) {
-    const d = (x: Real): Real => (asInt(x) !== null ? x : R.dec(toDec(x)));
+    const whole = (x: Real) => x.t === 'r' && x.terms.every(t => t.c.d === 1n);
+    const d = (x: Real): Real => (asInt(x) !== null || whole(x) ? x : R.dec(toDec(x)));
     value = cx(d(re(value)), d(im(value)));
   }
   // Anzeige im eingestellten Zahlensystem; ▶Hex ▶Bin ▶Oct ▶Dec am Ende der Eingabe hat Vorrang

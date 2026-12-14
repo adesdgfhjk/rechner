@@ -17,26 +17,23 @@ const vline = (fb: FB, x: number, y0: number, y1: number) => { for (let y = y0; 
  */
 export function sqrtBox(a: Box, ctx: Ctx, index?: Box): Box {
   const big = ctx === 'big';
-  const L = big ? 9 : 6, bar = big ? 2 : 1, gap = 1, vx = big ? 3 : 2, vw = big ? 2 : 1;
+  const L = 9, bar = 2, gap = 1, vx = 3, vw = 2;
   const ix = index ? Math.max(0, index.w - 2) : 0;
   const inner = Math.max(a.asc, big ? 14 : 10);
   const asc = inner + gap + bar;
   return {
-    w: ix + L + a.w + (big ? 3 : 0), asc: index ? Math.max(asc, index.asc + (big ? 11 : 4)) : asc, desc: Math.max(a.desc, 1),
+    w: ix + L + a.w + 3, asc: index ? Math.max(asc, index.asc + (big ? 11 : 4)) : asc, desc: Math.max(a.desc, 1),
     draw: (fb, x, b) => {
-      const X = x + ix + (big ? 1 : 0), top = b - asc; // groß: 1 px Rand links (HB-Bild 09-036)
+      const X = x + ix + 1, top = b - asc; // groß: 1 px Rand links (HB-Bild 09-036)
       fb.fill(X + vx, top, L - vx + a.w, bar);            // Überstrich
       fb.fill(X + vx, top, vw, b - top + 1);              // senkrechter Strich bis unter die Grundlinie
-      if (big) {                                          // Haken (IMG_5062, pixelgenau nach HB-Bild 09-036)
-        fb.set(X - 1, b - 6);
-        fb.fill(X - 1, b - 5, 2, 1);
-        fb.fill(X - 1, b - 4, 3, 1);
-        fb.fill(X, b - 3, 3, 1);
-        fb.fill(X + 1, b - 2, 2, 1);
-        fb.set(X + 2, b - 1);
-      } else {
-        fb.set(X, b - 3); fb.fill(X, b - 2, 2, 1); fb.fill(X + 1, b - 1, 2, 1);
-      }
+      // Haken (IMG_5062, pixelgenau nach HB-Bild 09-036); in kleiner Schrift dieselbe kräftige Form (HB-Bild 67-332)
+      fb.set(X - 1, b - 6);
+      fb.fill(X - 1, b - 5, 2, 1);
+      fb.fill(X - 1, b - 4, 3, 1);
+      fb.fill(X, b - 3, 3, 1);
+      fb.fill(X + 1, b - 2, 2, 1);
+      fb.set(X + 2, b - 1);
       if (index) index.draw(fb, x, b - (big ? 11 : 4)); // Wurzelexponent: Unterkante 12 Zeilen über der Grundlinie (HB-Bild 18-083)
       a.draw(fb, X + L, b);
     },
@@ -112,7 +109,8 @@ export function layoutLine(l: Line, ctx: Ctx, cv: CursorView = null, depth = 0):
 /** MathPrint-Cursor am Ende eines Feldes: Block mit 2 px Rahmen links/oben/unten und hellem Pfeil ▶ (IMG_5061) */
 function mpCursor(ctx: Ctx, blinkOff: boolean): Box {
   const w = ctx === 'big' ? 10 : 8, h = ctx === 'big' ? 14 : 10;
-  const tri = ctx === 'big' ? [2, 3, 4, 5, 6, 6, 5, 4, 3, 2] : [2, 3, 4, 4, 3, 2];
+  // große Schrift: Pfeil nach den Handbuch-Bildern 67-331 und 67-334 (pixelgenau), eine Spalte schmaler als vom Foto abgelesen
+  const tri = ctx === 'big' ? [1, 2, 3, 4, 5, 5, 4, 3, 2, 1] : [2, 3, 4, 4, 3, 2];
   return {
     w: w + 2, asc: h, desc: 0,
     draw: (fb, x, b) => {
@@ -254,7 +252,7 @@ function numPart(s: string, ctx: Ctx): Box {
 /** Ergebnistext in klassischer Schreibweise: 7/3 → 7⁄3, 4 1/2 → 4␣1⁄2, √2 → √(2) */
 export const classicText = (s: string) => s.replace(/√(\d+)/g, '√($1)').replace(/\//g, '⁄').replace(/ /g, '␣').replace(/-/g, '⁻');
 
-export function resultBox(s: string, classic = false): Box {
+export function resultBox(s: string, classic = false, noPad = false): Box {
   // komplex in Polarform: r∠θ
   if (s.includes('∠')) { const [r, t] = s.split('∠'); return row([resultBox(r), text('∠', 'big'), resultBox(t)]); }
   // komplex kartesisch: a+bi, a-bi, bi, i (i kursiv wie in der Eingabe)
@@ -264,10 +262,11 @@ export function resultBox(s: string, classic = false): Box {
     for (let j = body.length - 1; j > 0; j--) if ((body[j] === '+' || body[j] === '-') && body[j - 1] !== 'E') { k = j; break; }
     const parts: Box[] = [];
     const imag = k < 0 ? body : body.slice(k + 1);
-    if (k >= 0) parts.push(resultBox(body.slice(0, k)), text(body[k] === '+' ? '+' : '-', 'big'));
-    if (imag === '-') parts.push(text('⁻', 'big')); else if (imag) parts.push(resultBox(imag));
+    // Der Randabstand einer Wurzel am Ende gehört ans Zeilenende, nicht zwischen die Teile (HB-Bild 67-336)
+    if (k >= 0) parts.push(resultBox(body.slice(0, k), false, true), text(body[k] === '+' ? '+' : '-', 'big'));
+    if (imag === '-') parts.push(text('⁻', 'big')); else if (imag) parts.push(resultBox(imag, false, true));
     parts.push(variable('i', 'big'));
-    return row(parts);
+    return /√\d+$/.test(imag) ? pad2(row(parts)) : row(parts);
   }
   if (/^[0-9Ａ-Ｆ]+[hbo]$/.test(s)) return text(s, 'big'); // Ergebnis im Zahlensystem, z. B. 7Ｆh
   // CLASSIC: alles in einer Zeile – Bruch mit dickem Strich, gemischte Zahl mit ␣ (HB-Bilder 04-013, 04-017, 16-065)
@@ -291,7 +290,7 @@ export function resultBox(s: string, classic = false): Box {
     return pad2(neg ? row([text('⁻', 'big'), fr]) : fr);
   }
   const nb = numPart(s, 'big');
-  return /√\d+$/.test(s) ? pad2(nb) : nb;
+  return /√\d+$/.test(s) && !noPad ? pad2(nb) : nb;
 }
 
 export { MID, FONT };

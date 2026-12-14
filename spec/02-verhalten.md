@@ -277,3 +277,17 @@ Quelle: Handbuch S. 51–53, Bilder 52-243 … 54-255 und 42-192 … 42-194 (all
 - `▶` setzt die Markierung auf den Funktionswert derselben Zeile, nicht weiter als bis zur letzten belegten Spalte; unten steht dann `f(x)=Wert` (IMG_5266). `◀` zurück. In den Funktionsspalten ist keine Eingabe möglich.
 - Die Regressionsgleichung wird mit voller Stellenzahl gespeichert (IMG_5267: Zeilenende `…00000001`). Ist die Zeile nach links verschoben, steht direkt hinter `f(x)=` ein nach links zeigendes Dreieck.
 - **[offen]** Genaue Pixel der Zeile `f(x)=Wert` und des linken Dreiecks; Schreibweise der Regressionsgleichung außer LinReg; die letzten Stellen der Koeffizienten weichen vom Gerät ab (Gerät 1.5000000000001, App 1.5); `◀▶≈` auf einem Tabellenwert; Zeichen ▸ in der Statusleiste von Bild 53-247; `▲` im Feld Start.
+
+## 2.22 Ausdruck auswerten: `2nd` `table` (Schritt 6f, 14.12.2026)
+
+Quelle: Handbuch S. 66–67, Bilder 67-328 … 67-336 (alle 9 pixelgenau).
+
+- `2nd` `table` öffnet die Seite `Expr=` (große Schrift, gerades x im Wort). Ist der Ausdruck leer, steht in der dritten Zeile `Enter Expression`. Rechts unten Pfeil ▼, kein Pfeil ▲.
+- Übernahme (Handbuch S. 66): Steht in der Rechenzeile ein Term, wird er nach `Expr=` übernommen; ist im Protokoll ein Eintrag markiert, dieser. Sonst bleibt der zuletzt eingegebene Ausdruck stehen (Bild 67-333), bis zum Reset.
+- `enter`/`▼`: Für jede im Ausdruck verwendete Variable folgt eine Seite `x=…` mit dem gespeicherten Wert (Pfeile ▲▼). `clear` leert, `enter` speichert den Wert in der Variablen und geht weiter; `▲` zurück. Nach der letzten Variablen wird der Ausdruck berechnet und erscheint mit Ergebnis im Protokoll des Hauptbildschirms (Bild 67-332). Ohne Variablen sofort.
+- `2nd quit` führt zum Hauptbildschirm.
+- Cursor am Ende eines Feldes in großer Schrift (Block mit hellem Pfeil): Pfeil mit den Zeilenbreiten 1,2,3,4,5,5,4,3,2,1 (Bilder 67-331, 67-334), eine Spalte schmaler als bisher vom Foto abgelesen.
+- Wurzel in kleiner Schrift (Zähler eines Ergebnisbruchs, Bild 67-332): dieselbe kräftige Form wie in großer Schrift (Striche 2 Pixel).
+- Komplexe Ergebnisse: Brüche werden dezimal gezeigt (IMG_5175), ganzzahlige Wurzelvielfache bleiben stehen: `4√10+3√5i` (Bild 67-336). Der Randabstand einer Wurzel am Ende steht hinter dem i.
+- Das Zeichen ▸ in der Statusleiste (Bilder 67-329, 67-335, 53-247) zeigt die laufende Mehrfachbelegung einer Taste an (x→y→z, π→e→i).
+- **[offen]** Reihenfolge der Variablenabfrage (jetzt x, y, z, t, a, b, c, d); Cursor beim Öffnen eines vorhandenen Ausdrucks; ob `▼` in der letzten Variablen rechnet (jetzt nur `enter`); √(−2) im Modus a+bi (jetzt `√2i`); Wurzeln mit Nenner und Vielfache von π in komplexen Ergebnissen (jetzt dezimal).

@@ -129,12 +129,16 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
     }
     return { fb, status };
   }
-  if (c.screen === 'func') {
+  if (c.screen === 'func' || c.screen === 'expr') {
+    const ex = c.screen === 'expr';
     // Funktion eingeben (HB-Bilder 52-243, 54-253): „f(x)=“ und die Rechenzeile in großer Schrift, Pfeile rechts
     // die Klammern von „f(x)“ sind die geraden der Textschrift, nicht die schiefen der Rechenzeile
-    const keep = STYLE.classic; STYLE.classic = true;
-    const pre = layoutLine(textToLine(c.funcIdx === 0 ? 'f(x)=' : 'g(x)='), 'big');
+    // Ausdruck auswerten (HB-Bilder 67-328 … 67-335): „Expr=“ bzw. „x=“ davor, gleiche Zeile und Pfeile
+    const keep = STYLE.classic; if (!ex) STYLE.classic = true;
+    // „Expr=“ ist reiner Text (gerades x), die Variablennamen stehen wie in der Rechenzeile
+    const pre = ex && c.exprStep < 0 ? text('Expr=', 'big') : layoutLine(textToLine(ex ? c.exprVars[c.exprStep] + '=' : c.funcIdx === 0 ? 'f(x)=' : 'g(x)='), 'big');
     STYLE.classic = keep;
+    if (ex && c.exprStep < 0 && c.ed.isEmpty()) drawText(fb, BIG, 'Enter Expression', 1, 33);
     const b = layoutLine(c.ed.line, 'big', { cur: c.ed.cur, blinkOff, insert: c.ed.insert });
     const asc = Math.max(pre.asc, b.asc), base = 1 + asc, x0 = 1 + pre.w;
     pre.draw(fb, 1, base);
@@ -157,7 +161,8 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
       }
     }
     const arrow = ['..##..', '.####.', '######', '######', '..##..', '..##..', '..##..', '..##..', '..##..', '..##..'];
-    arrow.forEach((row, y) => { for (let i = 0; i < 6; i++) if (row[i] === '#') { fb.set(185 + i, 1 + y); fb.set(185 + i, 62 - y); } });
+    const upArrow = !(ex && c.exprStep < 0); // die Seite „Expr=“ hat nur den Pfeil nach unten
+    arrow.forEach((row, y) => { for (let i = 0; i < 6; i++) if (row[i] === '#') { if (upArrow) fb.set(185 + i, 1 + y); fb.set(185 + i, 62 - y); } });
     return { fb, status };
   }
   if (c.screen === 'table') {
