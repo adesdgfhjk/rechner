@@ -4,7 +4,7 @@ import { SQ_FLAT, INV_FLAT } from '../editor/classic';
 import { parse } from '../eval/parse';
 import { GROUPS, gridItems } from '../eval/units';
 import { CONSTS, constNode } from '../eval/consts';
-import { oneVar, twoVar, STAT_NAMES } from '../eval/stats';
+import { oneVar, twoVar, regression, REGS, RegKind, STAT_NAMES } from '../eval/stats';
 import { run, newEnv, Env, Angle } from '../eval/evaluate';
 import { CalcError, ErrCode } from '../num/errors';
 import { NumMode } from '../num/format';
@@ -58,7 +58,7 @@ const MENUS: Record<string, { tabs: string[]; items: string[][] }> = {
   statreg: {
     tabs: ['STAT-REG', 'DISTR'],
     items: [
-      ['StatVars', '1-VAR STATS', '2-VAR STATS', 'LinReg ax+b', 'PropReg ax', 'RecipReg a/x+b', 'QuadraticReg', 'CubicReg', 'LnReg a+blnx', 'PwrReg ax^b', 'ExpReg ab^x', 'expReg ae^(bx)'],
+      ['StatVars', '1-VAR STATS', '2-VAR STATS', ...REGS.map(r => r.menu)],
       ['Normalpdf', 'Normalcdf', 'invNormal', 'Binomialpdf', 'Binomialcdf', 'Poissonpdf', 'Poissoncdf'],
     ],
   }, // Listennamen für Formeln (HB-Bild 49-226)
@@ -453,6 +453,7 @@ export class Calc {
         }
         if (m.tab === 0 && m.sel === 1) return this.openWiz('var1');
         if (m.tab === 0 && m.sel === 2) return this.openWiz('var2');
+        if (m.tab === 0 && m.sel >= 3) { this.regKind = REGS[m.sel - 3].kind; return this.openWiz('reg'); }
         return;
       case 'statvars': e.type(this.stat!.items[m.sel][0]); return; // Variablenzeichen in die Rechenzeile (HB-Bild 37-157)
       case 'reset':
@@ -672,15 +673,31 @@ export class Calc {
   /** letzte Statistik: Titel und Ergebnisse in der Reihenfolge der Ergebnisliste */
   /** Hinweis ohne Kopfzeile, alle Zeilen in der Bildmitte (IMG_5209) */
   msgMid = false;
-  stat: { title: string; items: [string, Real | null][] } | null = null;
+  stat: { title: string; items: [string, Real | null][]; head?: number } | null = null;
   private wizBack: Screen = 'data';
-  private openStatVars() {
-    const st = this.stat!;
-    this.menu = { id: 'statvars', tabs: [st.title], items: [st.items.map(([k, v]) => (v === null ? k : `${k.replace('§', '')}=${k.startsWith('§') ? coefText(v) : formatReal(v, this.numMode())}`))], tab: 0, sel: 0, top: 0 };
+  /** Ergebnisliste; direkt nach einer Regression nur deren Werte (IMG_5221: a, b, r², r) */
+  private openStatVars(only?: number) {
+    const st = this.stat!, max = ['§a', '§b', '§c', '§d', 'r²', 'r', 'R²'];
+    const items = (only ? st.items.slice(0, only) : st.items).map(([k, v]) => (v === null ? k : `${k.replace('§', '')}=${max.includes(k) ? coefText(v) : formatReal(v, this.numMode())}`));
+    this.menu = { id: 'statvars', tabs: [st.title], items: [items], tab: 0, sel: 0, top: 0 };
     this.screen = 'menu';
   }
-  private openWiz(id: 'sum' | 'sortUp' | 'sortDown' | 'seq' | 'var1' | 'var2') {
+  private regKind: RegKind = 'lin';
+  /** in f(x) oder g(x) gespeicherte Regressionsgleichung, für die Funktionstabelle (Schritt 6e) */
+  regEq: { f?: { kind: RegKind; co: Real[] }; g?: { kind: RegKind; co: Real[] } } = {};
+  private openWiz(id: 'sum' | 'sortUp' | 'sortDown' | 'seq' | 'var1' | 'var2' | 'reg') {
     this.wizBack = this.ret;
+    if (id === 'reg') {
+      // Regression: ohne Titel, vier Auswahlzeilen, unten links die Modellgleichung (HB-Bilder 41-184, 41-189; IMG_5220)
+      const L = (label: string, lx: number, sel: number): WizRow => ({ label, lx, opts: ['L1', 'L2', 'L3'], xs: [73, 97, 121], sel });
+      this.wiz = {
+        id, title: '', button: 'CALC', focus: 0, cur: 0, foot: REGS.find(r => r.kind === this.regKind)!.foot,
+        rows: [L('xDATA:', 10, 0), L('yDATA:', 12, 1), { label: 'FREQ:', lx: 20, opts: ['ONE', 'L1', 'L2', 'L3'], xs: [64, 97, 121, 145], sel: 0 },
+          { label: 'RegEQ→:', lx: 2, opts: ['NO', 'f(x)', 'g(x)'], xs: [72, 97, 134], sel: 0 }],
+      };
+      this.screen = 'wiz';
+      return;
+    }
     if (id === 'var2') {
       // HB-Bild 37-162
       const L = (label: string, lx: number, sel: number): WizRow => ({ label, lx, opts: ['L1', 'L2', 'L3'], xs: [73, 97, 121], sel });
@@ -794,6 +811,24 @@ export class Calc {
   }
   private wizDone() {
     const w = this.wiz!;
+    if (w.id === 'reg') {
+      const d = w.rows[0].sel, e = w.rows[1].sel, f = w.rows[2].sel, eq = w.rows[3].sel, reg = REGS.find(r => r.kind === this.regKind)!;
+      this.wizExit();
+      try {
+        const fr = f === 0 ? null : this.lists[f - 1];
+        const res = regression(reg.kind, this.lists[d], this.lists[e], fr);
+        // StatVars zeigt danach die Regressionswerte und dahinter die Kennwerte der beiden Listen (HB S. 41) [offen: Reihenfolge am Gerät nicht geprüft]
+        const rest = twoVar(this.lists[d], this.lists[e], fr).filter(([k]) => !['§a', '§b', 'r²', 'r', "x'(", "y'("].includes(k));
+        this.stat = { title: `${reg.title}:L${d + 1},L${e + 1},${f === 0 ? '1' : 'L' + f}`, items: [...res, ...rest], head: res.length };
+        for (const k of STAT_NAMES) delete this.env.vars[k];
+        for (const [k, v] of this.stat.items) if (v) this.env.vars[k] = v;
+        if (eq) this.regEq[eq === 1 ? 'f' : 'g'] = { kind: reg.kind, co: res.filter(([k]) => k.startsWith('§')).map(([, v]) => v) };
+        this.openStatVars(res.length);
+      } catch (err) {
+        if (err instanceof CalcError) { this.error = { code: err.code }; this.screen = 'error'; } else throw err;
+      }
+      return;
+    }
     if (w.id === 'var1' || w.id === 'var2') {
       const two = w.id === 'var2', d = w.rows[0].sel, e = two ? w.rows[1].sel : 0, f = w.rows[two ? 2 : 1].sel;
       this.wizExit();

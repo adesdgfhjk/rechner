@@ -80,7 +80,10 @@ export function drawGrid(fb: FB, title: string, items: string[], sel: number) {
 
 /** Text in mittlerer Schrift; ohne Bildpuffer nur die Breite */
 export function drawWords(fb: FB | null, s: string, x: number, top: number): number {
-  return fb ? drawText(fb, MEDIUM, s, x, top) : textWidth(MEDIUM, s);
+  // Zeichen, die der mittleren Schrift fehlen, kommen aus der kleinen [offen]
+  let cx = x;
+  for (const ch of s) { const f = glyphIn(MEDIUM, ch) ? MEDIUM : SMALL; cx += fb ? drawText(fb, f, ch, cx, top) : textWidth(f, ch); }
+  return cx - x;
 }
 
 export type WizRow = { label: string; lx: number; opts: string[]; xs: number[]; sel: number };
@@ -113,11 +116,11 @@ export function drawWizard(fb: FB, w: Wizard, blinkOff: boolean) {
   }
   const tw = drawWords(fb, w.title, 1, 1);
   fb.invert(0, 0, tw, 12);
-  if (w.foot) drawWords(fb, w.foot, 1, 53);
+  if (w.foot) drawWords(fb, w.foot, w.title ? 1 : 2, 53); // Formelzeile der Regression beginnt bei x = 2 (HB-Bild 41-184)
   if (w.more) arrow.forEach((row, y) => { for (let i = 0; i < 6; i++) if (row[i] === '#') fb.set(185 + i, 62 - y); }); // Textbreite enthält schon den Abstand nach dem letzten Zeichen
   const up = ['..##..', '.####.', '######', '######', '..##..', '..##..', '..##..', '..##..', '..##..', '..##..'];
   up.forEach((row, y) => { for (let i = 0; i < 6; i++) if (row[i] === '#') fb.set(185 + i, 1 + y); });
-  let top = 14;
+  let top = w.title ? 14 : 1; // ohne Titel beginnen die Zeilen ganz oben (Regression, HB-Bild 41-184)
   if (w.info) { drawWords(fb, w.info, 1, top); top += 13; }
   w.rows.forEach((r, ri) => {
     drawWords(fb, r.label, r.lx, top);

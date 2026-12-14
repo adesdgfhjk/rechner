@@ -10,9 +10,10 @@ SRC=[('50-233',14,0,125,0,'SUMOFLIST=5⁄2'),('50-233',27,0,105,0,'STORE:Noxy'),
      ('50-233',1,1,62,1,'SUMLIST'),('50-233',53,160,191,1,'DONE'),
      ('50-232',14,0,76,0,'SUMLIST:'),('50-232',14,96,192,0,'L2L3'),('50-232',53,160,191,1,'CALC'),
      ('49-229',1,1,104,1,'SEQUENCEFILL'),('49-229',14,0,128,0,'FILLLIST:L1L2'),('49-229',53,0,110,0,'1≤dim(list)≤50'),
+     ('41-184',40,0,60,0,'RegEQ→:'),('41-184',40,72,87,1,'NO'),('41-184',40,96,126,0,'f(x)'),('41-184',40,133,163,0,'g(x)'),('41-184',53,0,60,0,'y=ax+b'),('41-189',53,0,60,0,'y=ab^x'),
      ('50-230',1,0,100,0,'EXPRINx:πx'),('50-230',14,0,100,0,'STARTx:1'),('50-230',27,0,100,0,'ENDx:4'),('50-230',40,0,100,0,'STEPSIZE:1')]
 new={}; bad=0
-OVERRIDE=['U']  # bisher vom Foto abgelesen, das Handbuch-Bild ist genauer
+OVERRIDE=['U','→']  # U und → bisher vom Foto abgelesen, das Handbuch-Bild ist genauer  # bisher vom Foto abgelesen, das Handbuch-Bild ist genauer
 for key,top,x0,x1,inv,txt in SRC:
     R=[r[x0:x1] for r in rows(key)[top:top+10]]
     if inv: R=[''.join('1' if c=='0' else '0' for c in r) for r in R]
