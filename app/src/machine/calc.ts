@@ -4,12 +4,13 @@ import { SQ_FLAT, INV_FLAT } from '../editor/classic';
 import { parse } from '../eval/parse';
 import { GROUPS, gridItems } from '../eval/units';
 import { CONSTS, constNode } from '../eval/consts';
-import { oneVar, twoVar, regression, REGS, RegKind, STAT_NAMES } from '../eval/stats';
+import { oneVar, twoVar, regression, REGS, binomPdf, binomCdf, realOf, numOf, RegKind, STAT_NAMES } from '../eval/stats';
 import { run, newEnv, Env, Angle } from '../eval/evaluate';
 import { CalcError, ErrCode } from '../num/errors';
 import { NumMode } from '../num/format';
-import { Real, toDec, R, isExact, cmp, add, sign } from '../num/real';
+import { Real, toDec, R, isExact, cmp, add, sign, asInt } from '../num/real';
 import type { Wizard, WizRow } from '../layout/screens';
+import { drawWords } from '../layout/screens';
 import { formatReal, DEFAULT_MODE as FLOAT } from '../num/format';
 
 export type Key =
@@ -454,6 +455,8 @@ export class Calc {
         if (m.tab === 0 && m.sel === 1) return this.openWiz('var1');
         if (m.tab === 0 && m.sel === 2) return this.openWiz('var2');
         if (m.tab === 0 && m.sel >= 3) { this.regKind = REGS[m.sel - 3].kind; return this.openWiz('reg'); }
+        // Verteilungen: bisher Binomialpdf und Binomialcdf mit LIST und ALL (HB S. 42–43); die übrigen folgen nach Fotos
+        if (m.tab === 1 && (m.sel === 3 || m.sel === 4)) return this.openDist(m.sel === 3 ? 'Binomialpdf' : 'Binomialcdf');
         return;
       case 'statvars': e.type(this.stat!.items[m.sel][0]); return; // Variablenzeichen in die Rechenzeile (HB-Bild 37-157)
       case 'reset':
@@ -732,8 +735,19 @@ export class Calc {
     // clear schließt den Assistenten nicht (Philipp 13.12.); 2nd quit führt zum Listen-Bildschirm [offen: Ziel von quit]
     if (second && k === 'mode') return this.wizExit();
     if (w.id === 'seq2') return this.seqKey(k, second);
+    if (w.id === 'dist2') return this.distKey(k, second);
     if (second || k === 'clear') return;
     const n = w.rows.length, row = w.rows[w.focus];
+    if (w.id === 'dist1') {
+      // Seite 1 der Verteilung: Art der x-Eingabe wählen (HB-Bild 43-198)
+      // die Auswahl wandert mit dem Cursor: nach ▶ ist nur LIST hervorgehoben (HB-Bild 43-198)
+      if (k === 'left' || k === 'right') { w.cur = (w.cur + (k === 'right' ? 1 : 2)) % 3; row.sel = w.cur; return; }
+      if (k === 'enter' || k === 'down') {
+        if (row.sel === 0) return; // SINGLE: Ablauf am Gerät noch nicht fotografiert
+        this.distMode = row.sel; return this.distPage(0);
+      }
+      return;
+    }
     if (w.id === 'seq1') {
       // Seite 1 der Folge: Liste wählen; enter oder ▼ führt zu den Eingabefeldern (HB-Bilder 49-229, 50-230)
       if (k === 'left' || k === 'right') { w.cur = (w.cur + (k === 'right' ? 1 : 2)) % 3; return; }
@@ -784,6 +798,77 @@ export class Calc {
     this.homeKey(k, second, null);
     this.seqPage(f);
   }
+  // ---------- Verteilungen (HB S. 33–34, 42–43) ----------
+  private distName = 'Binomialpdf';
+  /** 0 = SINGLE, 1 = LIST, 2 = ALL */
+  private distMode = 1;
+  private distEds: Editor[] = [];
+  private openDist(name: string) {
+    this.wizBack = this.ret;
+    this.distName = name;
+    this.distEds = [new Editor(), new Editor()]; // [offen: Vorbelegung der Felder am Gerät]
+    this.distFirst(0);
+    this.screen = 'wiz';
+  }
+  private distFirst(sel: number) {
+    this.wiz = { id: 'dist1', title: this.distName, rows: [{ label: 'x:', lx: 1, opts: ['SIN\ue020LE', 'LIST', 'ALL'], xs: [23, 80, 120], sel }], more: true, button: '', focus: 0, cur: sel };
+  }
+  private distTitle() { return `${this.distName}  ${['SINGLE', 'LIST', 'ALL'][this.distMode]}`; }
+  /** Seite 2: Eingabefelder für Versuche und Erfolgswahrscheinlichkeit, Cursor in Feld f (HB-Bild 43-199) */
+  private distPage(f: number) {
+    if (!this.wizEd) this.wizEd = this.ed;
+    if (this.ed !== this.distEds[f]) this.seqFresh = !this.distEds[f].isEmpty();
+    this.ed = this.distEds[f];
+    const show = (e: Editor) => e.line.map(n => (is2D(n) ? '?' : ({ '~': '⁻', '∗': '*' } as Record<string, string>)[n.s] ?? n.s));
+    this.wiz = { id: 'dist2', title: this.distTitle(), rows: [], inline: true, more: true, fields: [{ label: 'TRIALS=n=', lx: 1, text: show(this.distEds[0]) }, { label: 'p(SUCCESS)=', lx: 1, text: show(this.distEds[1]) }], button: '', focus: f, cur: 0 };
+  }
+  /** Seite 3: Listen wählen (HB-Bild 43-200); bei ALL nur die Zielliste [offen] */
+  private distLists() {
+    this.ed = this.wizEd!; this.wizEd = null;
+    const L = (label: string, lx: number, sel: number): WizRow => ({ label, lx, opts: ['L1', 'L2', 'L3'], xs: [71, 95, 119], sel });
+    const rows = this.distMode === 1 ? [L('xLIST:', 17, 0), L('SAVE  TO:', 1, 1)] : [L('SAVE  TO:', 1, 1)];
+    this.wiz = { id: 'dist3', title: this.distTitle(), rows, button: 'CALC', focus: 0, cur: rows[0].sel };
+  }
+  private distKey(k: Key, second: boolean) {
+    const f = this.wiz!.focus;
+    if (!second && (k === 'enter' || k === 'down')) return f === 1 ? this.distLists() : this.distPage(1);
+    if (!second && k === 'up') {
+      if (f > 0) return this.distPage(0);
+      this.ed = this.wizEd!; this.wizEd = null;
+      return this.distFirst(this.distMode);
+    }
+    if (!second && k === 'clear') { this.ed.clear(); this.seqFresh = false; return this.distPage(f); }
+    if (['mode', 'math', 'data', 'table', 'toggle', 'sto', 'on'].includes(k) || (second && ['0', 'mul', 'rpar', 'xvar', 'sto', 'up', 'down', 'fact', '8', '9', 'pi', 'lpar'].includes(k))) return;
+    if (this.seqFresh && !['left', 'right', 'del', '2nd'].includes(k)) this.ed.clear();
+    this.seqFresh = false;
+    this.homeKey(k, second, null);
+    this.distPage(f);
+  }
+  /** Wahrscheinlichkeiten berechnen und in die Zielliste schreiben (HB-Bild 43-201) */
+  private distRun(from: number, to: number) {
+    const lines = this.distEds.map(e => clone(e.line)), mode = this.distMode, cdf = this.distName === 'Binomialcdf';
+    this.wizExit();
+    try {
+      this.env.base = this.mode.base;
+      this.env.cmode = this.mode.complex;
+      const val = (l: Line) => { const v = run(parse(toTokens(l)), this.env, this.numMode()).value; if (v.t === 'cx') throw new CalcError('INPUT_REAL'); return v; };
+      const nn = (v: Real) => { const i = asInt(v); if (i === null || i < 0n) throw new CalcError('INPUT_NNINT'); return Number(i); };
+      const n = nn(val(lines[0])), p = numOf(val(lines[1]));
+      if (p < 0 || p > 1) throw new CalcError('DOMAIN'); // [offen: Fehlertext am Gerät]
+      if (mode === 2 && n > 49) throw new CalcError('TRIALS');
+      const xs = mode === 2 ? Array.from({ length: n + 1 }, (_, i) => i) : this.lists[from].map(nn);
+      if (!xs.length) throw new CalcError('LIST_DIM'); // [offen: Fehlertext bei leerer Liste]
+      this.lists[to] = xs.map(x => realOf(cdf ? binomCdf(n, p, x) : binomPdf(n, p, x)));
+      this.formulas[to] = null;
+      // Ergebnis steht im Listen-Bildschirm, Markierung auf dem ersten Wert der x-Liste (HB-Bild 43-201)
+      if (this.screen !== 'data') this.openData();
+      this.dataCur = { c: mode === 2 ? to : from, r: 0 };
+      this.dataTop = 0;
+      this.recalc();
+    } catch (err) {
+      if (err instanceof CalcError) { this.error = { code: err.code }; this.screen = 'error'; } else throw err;
+    }
+  }
   /** Folge berechnen und in die Zielliste schreiben (HB-Bild 50-231) */
   private seqRun() {
     const lines = this.seqEds.map(e => clone(e.line)), target = this.seqTarget, oldX = this.env.vars.x;
@@ -811,6 +896,7 @@ export class Calc {
   }
   private wizDone() {
     const w = this.wiz!;
+    if (w.id === 'dist3') return this.distMode === 1 ? this.distRun(w.rows[0].sel, w.rows[1].sel) : this.distRun(0, w.rows[0].sel);
     if (w.id === 'reg') {
       const d = w.rows[0].sel, e = w.rows[1].sel, f = w.rows[2].sel, eq = w.rows[3].sel, reg = REGS.find(r => r.kind === this.regKind)!;
       this.wizExit();
@@ -849,7 +935,7 @@ export class Calc {
       const sum = this.lists[w.rows[0].sel].reduce((a, v) => add(a, v), R.int(0));
       this.wizValue = sum;
       this.wiz = {
-        id: 'sumDone', title: 'SUM LIST', info: 'SUM OF LIST=' + formatReal(sum, this.numMode()).replace('/', '⁄').replace('-', '⁻'),
+        id: 'sumDone', title: 'SUM LIST', info: this.fitInfo('SUM OF LIST=' + this.cellFull(sum).replace('/', '⁄').replace('-', '⁻')),
         rows: [{ label: 'STORE:', lx: 1, opts: ['No', 'x', 'y', 'z', 't', 'a', 'b', 'c', 'd'], xs: [53, 77, 93, 107, 121, 135, 151, 165, 179], sel: 0 }],
         button: 'DONE', focus: 0, cur: 0,
       };
@@ -869,6 +955,13 @@ export class Calc {
     this.screen = 'data';
   }
   private wizValue: Real | null = null;
+  /** Zeile, die über den Bildrand reicht, endet mit drei Punkten (HB-Bild 43-203) */
+  private fitInfo(t: string): string {
+    if (drawWords(null, t, 1, 0) <= 192) return t;
+    let c = [...t];
+    while (c.length && drawWords(null, c.join(''), 1, 0) + 7 > 191) c = c.slice(0, -1);
+    return c.join('') + '…';
+  }
 
   // ---------- Listenformeln ----------
   /** exakter Wert zu einer mit ◀▶≈ dezimal gezeigten Zelle */
@@ -928,8 +1021,16 @@ export class Calc {
     const t = formatReal(v, this.numMode());
     const width = (u: string) => [...u].reduce((w, ch) => w + (ch === '.' ? 4 : 8), 0);
     if (width(t) <= 60 || !/^-?\d*\.\d+$/.test(t)) return t;
-    for (let p = 10; p >= 1; p--) { const u = String(Number(Number(t).toPrecision(p))); if (width(u) <= 60) return u; }
-    return t;
+    // Kleine Werte: Exponentialschreibweise, wenn sie mehr gültige Stellen zeigt als die gekürzte Dezimalzahl
+    // (HB-Bild 43-201: 4.230E⁻5 neben 0.004854 und 0.070995) [offen: Regel aus drei Werten abgeleitet]
+    const x = Number(t);
+    let fix = t, pf = 0;
+    for (let p = 10; p >= 1; p--) { const u = String(Number(x.toPrecision(p))); if (width(u) <= 60) { fix = u; pf = p; break; } }
+    if (Math.abs(x) < 1) for (let q = 10; q > pf; q--) {
+      const [m, e] = x.toExponential(q - 1).split('e'), u = `${m}E${Number(e)}`;
+      if (width(u) <= 60) return u;
+    }
+    return fix;
   }
   /** Wert der markierten Zelle in der Bearbeitungszeile: exakt wie gespeichert, Dezimalzahlen in voller Länge (IMG_5193) */
   cellFull(v: Real): string { return isExact(v) ? formatReal(v, this.numMode()) : fullDec(v); }

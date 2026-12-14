@@ -89,7 +89,7 @@ export function drawWords(fb: FB | null, s: string, x: number, top: number): num
 export type WizRow = { label: string; lx: number; opts: string[]; xs: number[]; sel: number };
 /** Eingabefeld eines Assistenten: Beschriftung ab lx, Inhalt als Zeichenfolge ab x = 73 */
 export type WizField = { label: string; lx: number; text: string[] };
-export type Wizard = { id: string; title: string; rows: WizRow[]; info?: string; foot?: string; more?: boolean; fields?: WizField[]; button: string; focus: number; cur: number };
+export type Wizard = { id: string; title: string; rows: WizRow[]; info?: string; foot?: string; more?: boolean; fields?: WizField[]; /** Feldseite mit Titel: Inhalt direkt hinter der Beschriftung, Cursor 8 breit (HB-Bild 43-199) */ inline?: boolean; button: string; focus: number; cur: number };
 
 /**
  * Assistent des Dateneditors: Titel invertiert, Auswahlzeilen, Schaltfläche rechts unten.
@@ -101,14 +101,17 @@ export function drawWizard(fb: FB, w: Wizard, blinkOff: boolean) {
   const arrow = ['..##..', '.####.', '######', '######', '..##..', '..##..', '..##..', '..##..', '..##..', '..##..'];
   if (w.fields) {
     // Seite mit Eingabefeldern (HB-Bild 50-230): Zeilen ab 1, 14, 27, 40; Inhalt ab x = 73
+    if (w.title) fb.invert(0, 0, drawWords(fb, w.title, 1, 1), 12);
     w.fields.forEach((f, i) => {
-      const top = 1 + 13 * i;
-      drawWords(fb, f.label, f.lx, top);
-      let x = 73;
+      const top = (w.title ? 14 : 1) + 13 * i;
+      const lw = drawWords(fb, f.label, f.lx, top);
+      let x = w.inline ? f.lx + lw : 73;
       for (const ch of f.text) for (const c of ch) x += drawText(fb, glyphIn(MEDIUM, c) ? MEDIUM : SMALL, c, x, top); // Zeichen, die der mittleren Schrift fehlen, aus der kleinen [offen]
-      if (i === w.focus && !blinkOff) fb.fill(x, top, 6, 10);
+      if (i === w.focus && !blinkOff) fb.fill(w.inline ? x - 1 : x, top, w.inline ? 8 : 6, 10);
     });
     arrow.forEach((row, y) => { for (let i = 0; i < 6; i++) if (row[i] === '#') fb.set(185 + i, 1 + y); });
+    if (w.more) arrow.forEach((row, y) => { for (let i = 0; i < 6; i++) if (row[i] === '#') fb.set(185 + i, 62 - y); });
+    if (!w.button) return;
     const bw0 = drawWords(null, w.button, 0, 0), bx0 = 193 - bw0;
     drawWords(fb, w.button, bx0, 53);
     if (w.focus === w.fields.length) fb.invert(bx0 - 1, 52, bw0, 12);

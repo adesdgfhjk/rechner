@@ -9,6 +9,8 @@ export const ERR_TEXT = {
   TOO_LONG: ['Expression', 'is too long'],
   STATISTICS: ['Statistics'], // Statistik mit leerer oder unpassender Liste (IMG_5210)
   FORMULA: ['Formula'], // Listenformel verweist auf die eigene Liste (IMG_5201)
+  INPUT_NNINT: ['Input must be', 'non-negative', 'Integer'], // HB S. 68 [offen: Zeilenumbruch am Gerät]
+  TRIALS: ['TRIALS:', 'Enter 0≤n≤49'], // HB S. 70
   INPUT_REAL: ['Input', 'must be Real'],
   DATA_TYPE: ['Invalid', 'data type'],
   INVALID_DIM: ['Invalid Dimension'],

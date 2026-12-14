@@ -161,3 +161,77 @@ export function regression(kind: RegKind, xs: Real[], ys: Real[], freq: Real[] |
   }
 }
 
+
+// ---------- Verteilungen (HB S. 33–34) ----------
+/** Zahl aus einer Gleitkommarechnung als Real (13 gültige Stellen) */
+export const realOf = (x: number): Real => real(x);
+export const numOf = (v: Real): number => num(v);
+/** Binomialverteilung: P(X = k) bei n Versuchen und Erfolgswahrscheinlichkeit p */
+export function binomPdf(n: number, p: number, k: number): number {
+  if (k < 0 || k > n) return 0;
+  if (p === 0) return k === 0 ? 1 : 0;
+  if (p === 1) return k === n ? 1 : 0;
+  // über Logarithmen der Teilprodukte, damit große n nicht überlaufen
+  let lg = k * Math.log(p) + (n - k) * Math.log1p(-p);
+  for (let i = 1; i <= k; i++) lg += Math.log((n - k + i) / i);
+  if (n <= 60) { let r = 1; for (let i = 1; i <= k; i++) r = (r * (n - k + i)) / i; return r * Math.pow(p, k) * Math.pow(1 - p, n - k); }
+  return Math.exp(lg);
+}
+export function binomCdf(n: number, p: number, k: number): number {
+  let s = 0;
+  for (let i = 0; i <= Math.min(k, n); i++) s += binomPdf(n, p, i);
+  return Math.min(s, 1);
+}
+/** Poisson-Verteilung mit Mittelwert mu */
+export function poissonPdf(mu: number, k: number): number {
+  if (k < 0) return 0;
+  let r = Math.exp(-mu);
+  for (let i = 1; i <= k; i++) r = (r * mu) / i;
+  return r;
+}
+export function poissonCdf(mu: number, k: number): number {
+  let s = 0, t = Math.exp(-mu);
+  for (let i = 0; i <= k; i++) { if (i > 0) t = (t * mu) / i; s += t; }
+  return Math.min(s, 1);
+}
+export function normalPdf(x: number, mu = 0, sigma = 1): number {
+  const z = (x - mu) / sigma;
+  return Math.exp(-z * z / 2) / (sigma * Math.sqrt(2 * Math.PI));
+}
+/** erfc(x) für x ≥ 0: Reihe für kleine, Kettenbruch für große Argumente */
+function erfc(x: number): number {
+  if (x < 0) return 2 - erfc(-x);
+  if (x < 2.5) {
+    let sum = x, term = x;
+    for (let n = 1; n < 200; n++) { term *= (-x * x) / n; const d = term / (2 * n + 1); sum += d; if (Math.abs(d) < 1e-18 * Math.abs(sum)) break; }
+    return 1 - (2 / Math.sqrt(Math.PI)) * sum;
+  }
+  if (x > 27) return 0;
+  let f = 0;
+  for (let k = 120; k >= 1; k--) f = (k / 2) / (x + f);
+  return Math.exp(-x * x) / (Math.sqrt(Math.PI) * (x + f));
+}
+/** Fläche links von z unter der Standardnormalverteilung */
+const phi = (z: number): number => 0.5 * erfc(-z / Math.SQRT2);
+/** Fläche zwischen lower und upper */
+export function normalCdf(lower: number, upper: number, mu = 0, sigma = 1): number {
+  const a = (lower - mu) / sigma, b = (upper - mu) / sigma;
+  // auf der Seite rechnen, auf der die Flächen klein sind – sonst geht Genauigkeit verloren
+  return a > 0 ? phi(-a) - phi(-b) : phi(b) - phi(a);
+}
+/** x-Wert, links von dem die Fläche area liegt */
+export function invNormal(area: number, mu = 0, sigma = 1): number {
+  if (area <= 0) return -1e99;
+  if (area >= 1) return 1e99;
+  // Startwert nach Acklam, danach Newton-Schritte mit der genauen Verteilungsfunktion
+  const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716, 2.506628277459239];
+  const b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572];
+  const c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783];
+  const d = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
+  let z: number;
+  if (area < 0.02425) { const q = Math.sqrt(-2 * Math.log(area)); z = (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+  else if (area > 1 - 0.02425) { const q = Math.sqrt(-2 * Math.log(1 - area)); z = -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+  else { const q = area - 0.5, r = q * q; z = ((((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q) / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1); }
+  for (let i = 0; i < 4; i++) { const e = (z < 0 ? phi(z) - area : -(phi(-z) - (1 - area))); z -= e / normalPdf(z); }
+  return mu + sigma * z;
+}

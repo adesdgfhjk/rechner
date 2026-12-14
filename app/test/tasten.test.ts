@@ -251,6 +251,24 @@ describe('Tastenfolgen', () => {
     keys(c, '2nd data 1 up up up up up up enter 8 rpar enter'); expect(last(c)).toBe('3.956521739'); // x'(8)
     keys(c, '2nd data 1 down down down down down down down down down down down down enter mul 14 enter'); expect(last(c)).toBe('23'); // a∗14: a ist intern genau 23/14
   });
+  test('Verteilungen: Binomialpdf und Binomialcdf (HB S. 42–43)', () => {
+    const D = 'data data 4 3 enter 6 enter 9 enter 2nd mode 2nd data right ';
+    const c = calc(D + '4 right enter 20 enter 0 dot 6 enter down down enter');
+    expect(c.screen).toBe('data');
+    expect(c.lists[1].map(v => c.cellText(v))).toEqual(['4.230E-5', '0.004854', '0.070995']); // Bild 43-201
+    expect(c.dataCur).toEqual({ c: 0, r: 0 });
+    // kumuliert, alle Werte von 0 bis n in L3
+    const a = calc(D + '5 right right enter 2 enter 0 dot 5 enter right enter enter');
+    expect(a.lists[2].map(v => c.cellText(v))).toEqual(['0.25', '0.75', '1']);
+    // SINGLE ist noch nicht gebaut: enter bleibt auf der ersten Seite
+    expect(calc(D + '4 enter').wiz!.id).toBe('dist1');
+    // Fehler: Versuche keine ganze Zahl; bei ALL mehr als 49 Versuche (HB S. 68, 70)
+    expect(calc(D + '4 right enter 2 dot 5 enter 0 dot 5 enter down down enter').error!.code).toBe('INPUT_NNINT');
+    expect(calc(D + '4 right right enter 50 enter 0 dot 5 enter down enter').error!.code).toBe('TRIALS');
+    // zurück mit ▲: von den Feldern zur ersten Seite, Auswahl bleibt
+    const b = calc(D + '4 right enter up');
+    expect(b.wiz!.id).toBe('dist1'); expect(b.wiz!.rows[0].sel).toBe(1);
+  });
   test('Regressionen (HB S. 32–33, 40–41, IMG_5220–5222)', () => {
     const D = 'data data 4 1 enter 2 enter 4 enter right 3 enter 5 enter 8 enter 2nd mode ';
     const c = calc(D + '2nd data 4 down down down down enter');

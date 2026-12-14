@@ -229,3 +229,19 @@ Stand 14.12.: (a) bis (c) für **eine Liste** eingebaut – Menü `2nd data`, As
 - Nach IMG_5223–5230: QuadraticReg hat die Formelzeile `y=ax^2+bx+c` und den Titel `QuadReg:L1,L2,1`; RecipReg `y=a/x+b` und `a/x+b:L1,L2,1`. Prüfwerte für (1;3), (2;5), (4;8): QuadReg a = −0.166666667, b = 2.5, c = 0.6666666667; RecipReg a = −6.285714286, b = 9, r² = 0.909774436. StatVars nach einer Regression: Regressionswerte, dann n, x̄, Sx, σx, ȳ, Sy … maxX, minY, maxY (IMG_5229, IMG_5230; Bild 42-191 pixelgenau, damit sind auch σ und ȳ am Handbuch bestätigt).
 - **[offen]** Titel und Formelzeile für PropReg, CubicReg, LnReg, PwrReg, expReg nach demselben Muster gebildet; ob x'( und y'( nach einer Regression in StatVars stehen; die Verteilungen fehlen noch.
 
+## 2.20 Verteilungen (Schritt 6d, begonnen 14.12.2026)
+
+Quelle: Handbuch S. 33–34 (Beschreibung), S. 42–43 (Beispiel, Bilder 42-196 … 43-203, alle pixelgenau).
+
+- Aufruf: `2nd` `data`, `▶` zum Reiter DISTR, Eintrag wählen.
+- Rechenkern für alle sieben Funktionen vorhanden und geprüft (`eval/stats.ts`, `test/verteilung.test.ts`): Normalpdf, Normalcdf, invNormal, Binomialpdf, Binomialcdf, Poissonpdf, Poissoncdf.
+- Bedienbar sind bisher Binomialpdf und Binomialcdf mit LIST und ALL. Für alles andere fehlen Bilder der Eingabeseiten; diese Einträge reagieren noch nicht.
+- Seite 1 (Bild 43-198): Titel, Zeile `x: SINGLE LIST ALL` (Optionen ab x = 23, 80, 120), Pfeil nach unten. Die Auswahl wandert mit dem Cursor. `enter` oder `▼` führt weiter.
+- Seite 2 (Bild 43-199): Titel mit Zusatz (`Binomialpdf  LIST`, zwei Leerstellen), Felder `TRIALS=n=` und `p(SUCCESS)=`, Inhalt direkt hinter der Beschriftung, Cursor 8 Pixel breit, 1 Pixel links vom Schreibpunkt. `enter`/`▼` nächstes Feld, nach dem letzten Feld Seite 3. `▲` im ersten Feld zurück zu Seite 1.
+- Seite 3 (Bild 43-200): `xLIST:` (ab x = 17) und `SAVE  TO:` (zwei Leerstellen), Optionen ab x = 71, 95, 119, Vorbelegung L1 und L2, Schaltfläche CALC.
+- Ergebnis (Bild 43-201): Listen-Bildschirm, Werte in der Zielliste, Markierung auf dem ersten Wert der x-Liste.
+- Zellen: kleine Werte in Exponentialschreibweise, wenn diese mehr gültige Stellen zeigt als die gekürzte Dezimalzahl (`4.230E⁻5`, aber `0.004854`). **[offen]** Regel aus drei Werten abgeleitet.
+- Summenzeile (Bild 43-203): Wert in voller Länge; reicht er über den Bildrand, endet die Zeile mit `…`.
+- Fehler: Versuche oder x keine nichtnegative ganze Zahl → `Input must be non-negative Integer`; ALL mit n > 49 → `TRIALS: Enter 0≤n≤49` (Handbuch S. 68, 70).
+- Die mittlere Schrift der Assistenten hat ein eigenes G (in `SINGLE`), das vom G des Modus-Bildschirms abweicht.
+- **[offen]** SINGLE (Eingabe von x, Ergebnisanzeige); Seite 3 bei ALL; Vorbelegung der Felder; Eingabeseiten von Normalpdf, Normalcdf, invNormal, Poissonpdf, Poissoncdf; Fehlertext bei p außerhalb 0…1 und bei leerer x-Liste; Zeilenumbruch der Fehlertexte; ob die Auswahl auch auf der ersten Seite des Folgen-Assistenten mit dem Cursor wandert.
