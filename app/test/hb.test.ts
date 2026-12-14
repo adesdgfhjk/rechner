@@ -53,7 +53,7 @@ const F: [string, string, number, string?][] = [
   ['43-198', 'data data 4 3 down 6 down 9 enter 2nd data right down down down enter right', 0],
   ['43-199', 'data data 4 3 down 6 down 9 enter 2nd data right down down down enter right enter 20 down 0 dot 6', 0, 'cursor'],
   ['43-200', 'data data 4 3 down 6 down 9 enter 2nd data right down down down enter right enter 20 down 0 dot 6 enter down down', 0],
-  ['43-201', 'data data 4 3 down 6 down 9 enter 2nd data right down down down enter right enter 20 down 0 dot 6 enter down down enter', 0],
+  ['43-201', 'data data 4 3 down 6 down 9 enter 2nd data right down down down enter right enter 20 down 0 dot 6 enter down down enter', 150, 'Gerät zeigt 4.23E⁻5 ohne Null am Ende (IMG_5236), das Handbuch 4.230E⁻5 – Gerät geht vor'],
   ['43-202', 'data data 4 3 down 6 down 9 enter 2nd data right down down down enter right enter 20 down 0 dot 6 enter down down enter data left 4 right enter', 0],
   ['43-203', 'data data 4 3 down 6 down 9 enter 2nd data right down down down enter right enter 20 down 0 dot 6 enter down down enter data left 4 right enter enter right right right right enter', 0],
   ['49-224', 'data data right', 0],

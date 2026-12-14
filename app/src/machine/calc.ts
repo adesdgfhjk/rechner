@@ -4,7 +4,7 @@ import { SQ_FLAT, INV_FLAT } from '../editor/classic';
 import { parse } from '../eval/parse';
 import { GROUPS, gridItems } from '../eval/units';
 import { CONSTS, constNode } from '../eval/consts';
-import { oneVar, twoVar, regression, REGS, binomPdf, binomCdf, realOf, numOf, RegKind, STAT_NAMES } from '../eval/stats';
+import { oneVar, twoVar, regression, REGS, binomPdf, binomCdf, poissonPdf, poissonCdf, normalPdf, normalCdf, invNormal, realOf, numOf, RegKind, STAT_NAMES } from '../eval/stats';
 import { run, newEnv, Env, Angle } from '../eval/evaluate';
 import { CalcError, ErrCode } from '../num/errors';
 import { NumMode } from '../num/format';
@@ -456,7 +456,7 @@ export class Calc {
         if (m.tab === 0 && m.sel === 2) return this.openWiz('var2');
         if (m.tab === 0 && m.sel >= 3) { this.regKind = REGS[m.sel - 3].kind; return this.openWiz('reg'); }
         // Verteilungen: bisher Binomialpdf und Binomialcdf mit LIST und ALL (HB S. 42–43); die übrigen folgen nach Fotos
-        if (m.tab === 1 && (m.sel === 3 || m.sel === 4)) return this.openDist(m.sel === 3 ? 'Binomialpdf' : 'Binomialcdf');
+        if (m.tab === 1) return this.openDist(item);
         return;
       case 'statvars': e.type(this.stat!.items[m.sel][0]); return; // Variablenzeichen in die Rechenzeile (HB-Bild 37-157)
       case 'reset':
@@ -737,15 +737,13 @@ export class Calc {
     if (w.id === 'seq2') return this.seqKey(k, second);
     if (w.id === 'dist2') return this.distKey(k, second);
     if (second || k === 'clear') return;
+    if (w.id === 'distR') return this.distResultKey(k);
     const n = w.rows.length, row = w.rows[w.focus];
     if (w.id === 'dist1') {
       // Seite 1 der Verteilung: Art der x-Eingabe wählen (HB-Bild 43-198)
       // die Auswahl wandert mit dem Cursor: nach ▶ ist nur LIST hervorgehoben (HB-Bild 43-198)
-      if (k === 'left' || k === 'right') { w.cur = (w.cur + (k === 'right' ? 1 : 2)) % 3; row.sel = w.cur; return; }
-      if (k === 'enter' || k === 'down') {
-        if (row.sel === 0) return; // SINGLE: Ablauf am Gerät noch nicht fotografiert
-        this.distMode = row.sel; return this.distPage(0);
-      }
+      if (k === 'left' || k === 'right') { const n = row.opts.length; w.cur = (w.cur + (k === 'right' ? 1 : n - 1)) % n; row.sel = w.cur; return; }
+      if (k === 'enter' || k === 'down') { this.distMode = row.sel; return this.distPage(0, 0); }
       return;
     }
     if (w.id === 'seq1') {
@@ -798,31 +796,72 @@ export class Calc {
     this.homeKey(k, second, null);
     this.seqPage(f);
   }
-  // ---------- Verteilungen (HB S. 33–34, 42–43) ----------
+  // ---------- Verteilungen (HB S. 33–34, 42–43; IMG_5231–5245) ----------
   private distName = 'Binomialpdf';
   /** 0 = SINGLE, 1 = LIST, 2 = ALL */
-  private distMode = 1;
-  private distEds: Editor[] = [];
-  private openDist(name: string) {
-    this.wizBack = this.ret;
+  private distMode = 0;
+  private distPg = 0;
+  /** Feldinhalte bleiben bis zum Reset erhalten (IMG_5235: 20 und 0.6 stehen beim nächsten Aufruf noch da) */
+  distVals: Record<string, Editor> = {};
+  private distEd(key: string): Editor {
+    if (!this.distVals[key]) {
+      // Vorbelegung: IMG_5232 (n=1, p=1, x=0), IMG_5237/5242/5244 (mu=0, sigma=1, Grenzen ∓1E99, area=1), IMG_5245 (mu=1)
+      const d: Record<string, string> = { n: '1', p: '1', dx: '0', nx: '', mu: '0', sigma: '1', lower: '~1E99', upper: '1E99', area: '1', pmu: '1' };
+      const e = new Editor();
+      for (const ch of d[key]) e.type(ch);
+      this.distVals[key] = e;
+    }
+    return this.distVals[key];
+  }
+  private get distKind(): 'npdf' | 'ncdf' | 'inv' | 'binom' | 'poisson' {
+    const n = this.distName;
+    return n === 'Normalpdf' ? 'npdf' : n === 'Normalcdf' ? 'ncdf' : n === 'invNormal' ? 'inv' : n.startsWith('Binomial') ? 'binom' : 'poisson';
+  }
+  /** Feldseiten der gewählten Verteilung: [Beschriftung, Schlüssel] */
+  private distPages(): [string, string][][] {
+    const MU: [string, string] = ['mean=mu=', 'mu'], SG: [string, string] = ['sigma=', 'sigma'], X: [string, string] = ['x=', 'dx'];
+    switch (this.distKind) {
+      case 'npdf': return [[['x=', 'nx'], MU, SG]];
+      case 'ncdf': return [[MU, SG], [['LOWERBnd=', 'lower'], ['UPPERBnd=', 'upper']]];
+      case 'inv': return [[['area=', 'area'], MU, SG]];
+      case 'binom': return [[['TRIALS=n=', 'n'], ['p(SUCCESS)=', 'p'], ...(this.distMode === 0 ? [X] : [])]];
+      default: return [[['mean=mu=', 'pmu'], ...(this.distMode === 0 ? [X] : [])]];
+    }
+  }
+  private get distHasFirst() { return this.distKind === 'binom' || this.distKind === 'poisson'; }
+  private get distToLists() { return this.distHasFirst && this.distMode > 0; }
+  private openDist(name: string, keepBack = false) {
+    if (!keepBack) this.wizBack = this.ret;
     this.distName = name;
-    this.distEds = [new Editor(), new Editor()]; // [offen: Vorbelegung der Felder am Gerät]
-    this.distFirst(0);
     this.screen = 'wiz';
+    if (this.distHasFirst) return this.distFirst(0);
+    this.distMode = 0;
+    this.distPage(0, 0);
   }
   private distFirst(sel: number) {
-    this.wiz = { id: 'dist1', title: this.distName, rows: [{ label: 'x:', lx: 1, opts: ['SIN\ue020LE', 'LIST', 'ALL'], xs: [23, 80, 120], sel }], more: true, button: '', focus: 0, cur: sel };
+    // Poisson kennt kein ALL (HB S. 34)
+    const opts = this.distKind === 'binom' ? ['SINLE', 'LIST', 'ALL'] : ['SINLE', 'LIST'];
+    this.wiz = { id: 'dist1', title: this.distName, rows: [{ label: 'x:', lx: 1, opts, xs: [23, 80, 120], sel }], more: true, button: '', focus: 0, cur: sel };
   }
-  private distTitle() { return `${this.distName}  ${['SINGLE', 'LIST', 'ALL'][this.distMode]}`; }
-  /** Seite 2: Eingabefelder für Versuche und Erfolgswahrscheinlichkeit, Cursor in Feld f (HB-Bild 43-199) */
-  private distPage(f: number) {
+  private distTitle() { return this.distHasFirst ? `${this.distName}  ${['SINLE', 'LIST', 'ALL'][this.distMode]}` : this.distName; }
+  /** Feldseite pg zeigen, Cursor in Feld f (Anzahl der Felder = Schaltfläche CALC) */
+  private distPage(pg: number, f: number) {
     if (!this.wizEd) this.wizEd = this.ed;
-    if (this.ed !== this.distEds[f]) this.seqFresh = !this.distEds[f].isEmpty();
-    this.ed = this.distEds[f];
+    const pages = this.distPages(), fields = pages[pg], last = pg === pages.length - 1, calc = last && !this.distToLists;
+    this.distPg = pg;
+    if (f < fields.length) {
+      const e = this.distEd(fields[f][1]);
+      if (this.ed !== e) this.seqFresh = !e.isEmpty();
+      this.ed = e;
+    }
     const show = (e: Editor) => e.line.map(n => (is2D(n) ? '?' : ({ '~': '⁻', '∗': '*' } as Record<string, string>)[n.s] ?? n.s));
-    this.wiz = { id: 'dist2', title: this.distTitle(), rows: [], inline: true, more: true, fields: [{ label: 'TRIALS=n=', lx: 1, text: show(this.distEds[0]) }, { label: 'p(SUCCESS)=', lx: 1, text: show(this.distEds[1]) }], button: '', focus: f, cur: 0 };
+    this.wiz = {
+      id: 'dist2', title: this.distTitle(), rows: [], inline: true, more: !calc, curStart: this.seqFresh,
+      hint: this.distKind === 'binom' && this.distMode === 2 ? '0≤n≤49' : undefined,
+      fields: fields.map(([label, key]) => ({ label, lx: 1, text: show(this.distEd(key)) })), button: calc ? 'CALC' : '', focus: f, cur: 0,
+    };
   }
-  /** Seite 3: Listen wählen (HB-Bild 43-200); bei ALL nur die Zielliste [offen] */
+  /** Listenseite (HB-Bild 43-200); bei ALL nur die Zielliste [offen: Aussehen bei ALL] */
   private distLists() {
     this.ed = this.wizEd!; this.wizEd = null;
     const L = (label: string, lx: number, sel: number): WizRow => ({ label, lx, opts: ['L1', 'L2', 'L3'], xs: [71, 95, 119], sel });
@@ -830,37 +869,124 @@ export class Calc {
     this.wiz = { id: 'dist3', title: this.distTitle(), rows, button: 'CALC', focus: 0, cur: rows[0].sel };
   }
   private distKey(k: Key, second: boolean) {
-    const f = this.wiz!.focus;
-    if (!second && (k === 'enter' || k === 'down')) return f === 1 ? this.distLists() : this.distPage(1);
+    const f = this.wiz!.focus, pages = this.distPages(), pg = this.distPg, nf = pages[pg].length, calc = !!this.wiz!.button;
+    if (!second && (k === 'enter' || k === 'down')) {
+      if (f === nf) return k === 'enter' ? this.distSingle() : undefined;
+      if (f < nf - 1) return this.distPage(pg, f + 1);
+      if (calc) return this.distPage(pg, nf);
+      return pg < pages.length - 1 ? this.distPage(pg + 1, 0) : this.distLists();
+    }
     if (!second && k === 'up') {
-      if (f > 0) return this.distPage(0);
+      if (f > 0) return this.distPage(pg, f - 1);
+      if (pg > 0) return this.distPage(pg - 1, pages[pg - 1].length - 1);
+      if (!this.distHasFirst) return;
       this.ed = this.wizEd!; this.wizEd = null;
       return this.distFirst(this.distMode);
     }
-    if (!second && k === 'clear') { this.ed.clear(); this.seqFresh = false; return this.distPage(f); }
+    if (f === nf) return;
+    if (!second && k === 'clear') { this.ed.clear(); this.seqFresh = false; return this.distPage(pg, f); }
     if (['mode', 'math', 'data', 'table', 'toggle', 'sto', 'on'].includes(k) || (second && ['0', 'mul', 'rpar', 'xvar', 'sto', 'up', 'down', 'fact', '8', '9', 'pi', 'lpar'].includes(k))) return;
     if (this.seqFresh && !['left', 'right', 'del', '2nd'].includes(k)) this.ed.clear();
     this.seqFresh = false;
     this.homeKey(k, second, null);
-    this.distPage(f);
+    this.distPage(pg, f);
   }
-  /** Wahrscheinlichkeiten berechnen und in die Zielliste schreiben (HB-Bild 43-201) */
+  /** Feldwert als Zahl */
+  private distNum(key: string): Real {
+    this.env.base = this.mode.base;
+    this.env.cmode = this.mode.complex;
+    const v = run(parse(toTokens(clone(this.distEd(key).line))), this.env, this.numMode()).value;
+    if (v.t === 'cx') throw new CalcError('INPUT_REAL');
+    return v;
+  }
+  private distNN(v: Real): number { const i = asInt(v); if (i === null || i < 0n) throw new CalcError('INPUT_NNINT'); return Number(i); }
+  /** Funktion der diskreten Verteilung für ein x */
+  private distFn(): (x: number) => number {
+    const cdf = this.distName.endsWith('cdf');
+    if (this.distKind === 'binom') {
+      const n = this.distNN(this.distNum('n')), p = numOf(this.distNum('p'));
+      if (p < 0 || p > 1) throw new CalcError('DOMAIN'); // [offen: Fehlertext am Gerät]
+      if (this.distMode === 2 && n > 49) throw new CalcError('TRIALS');
+      this.distN = n;
+      return x => (cdf ? binomCdf(n, p, x) : binomPdf(n, p, x));
+    }
+    const mu = numOf(this.distNum('pmu'));
+    if (mu <= 0) throw new CalcError('DOMAIN'); // [offen: Fehlertext am Gerät]
+    return x => (cdf ? poissonCdf(mu, x) : poissonPdf(mu, x));
+  }
+  private distN = 0;
+  /** Einzelwert berechnen und die Ergebnisseite zeigen (IMG_5234, IMG_5243) */
+  private distSingle() {
+    try {
+      let v: number;
+      const sigma = () => { const s = numOf(this.distNum('sigma')); if (s <= 0) throw new CalcError('SIGMA'); return s; };
+      switch (this.distKind) {
+        case 'npdf': { const x = numOf(this.distNum('nx')), mu = numOf(this.distNum('mu')); v = normalPdf(x, mu, sigma()); break; }
+        case 'ncdf': {
+          const mu = numOf(this.distNum('mu')), s = sigma(), lo = numOf(this.distNum('lower')), up = numOf(this.distNum('upper'));
+          if (lo > up) throw new CalcError('BOUNDS');
+          v = normalCdf(lo, up, mu, s); break;
+        }
+        case 'inv': {
+          const a = numOf(this.distNum('area')), mu = numOf(this.distNum('mu')), s = sigma();
+          if (a < 0 || a > 1) throw new CalcError('AREA');
+          v = invNormal(a, mu, s); break;
+        }
+        default: { const fn = this.distFn(); v = fn(this.distNN(this.distNum('dx'))); }
+      }
+      const val = realOf(v);
+      this.ed = this.wizEd!; this.wizEd = null;
+      this.wizValue = val;
+      this.wiz = {
+        id: 'distR', title: this.distTitle(), info: this.fitInfo('VALUE=' + this.valueText(val).replace('-', '⁻').replace('-', '⁻')), rowTop: 40,
+        rows: [{ label: 'STORE:', lx: 1, opts: ['No', 'x', 'y', 'z', 't', 'a', 'b', 'c', 'd'], xs: [53, 77, 93, 107, 121, 135, 151, 165, 179], sel: 0 }],
+        foot: 'SOLVE  AGAIN', footBtn: true, button: 'QUIT', focus: 0, cur: 0,
+      };
+    } catch (err) {
+      const back = this.wizBack;
+      this.wizExit();
+      this.ret = back;
+      if (err instanceof CalcError) { this.error = { code: err.code }; this.screen = 'error'; } else throw err;
+    }
+  }
+  /** Ergebniswert in voller Länge; kleine Werte mit Exponent (IMG_5234: 4.230370987868E⁻5) [offen: Grenze] */
+  valueText(v: Real): string {
+    if (isExact(v)) return formatReal(v, this.numMode());
+    const x = numOf(v);
+    if (x !== 0 && (Math.abs(x) < 1e-3 || Math.abs(x) >= 1e10)) { const [m, e] = x.toExponential(12).split('e'); return `${Number(m)}E${Number(e)}`; }
+    return fullDec(v);
+  }
+  /** Tasten der Ergebnisseite: Zeile STORE, darunter SOLVE AGAIN und QUIT [offen: Cursorlauf am Gerät] */
+  private distResultKey(k: Key) {
+    const w = this.wiz!, row = w.rows[0];
+    if (w.focus === 0) {
+      if (k === 'left') w.cur = (w.cur + row.opts.length - 1) % row.opts.length;
+      if (k === 'right') w.cur = (w.cur + 1) % row.opts.length;
+      if (k === 'enter') { row.sel = w.cur; w.focus = 1; }
+      if (k === 'down') w.focus = 1;
+      if (k === 'up') w.focus = 2;
+      return;
+    }
+    if (k === 'left' || k === 'right') { w.focus = 3 - w.focus; return; }
+    if (k === 'up') { w.focus = 0; w.cur = row.sel; return; }
+    if (k === 'down') { w.focus = 0; w.cur = row.sel; return; }
+    if (k !== 'enter') return;
+    const name = row.opts[row.sel];
+    if (name !== 'No' && this.wizValue) this.env.vars[name] = this.wizValue;
+    if (w.focus === 1) return this.openDist(this.distName, true);
+    this.wizExit();
+  }
+  /** Wahrscheinlichkeiten berechnen und in die Zielliste schreiben (HB-Bild 43-201, IMG_5236) */
   private distRun(from: number, to: number) {
-    const lines = this.distEds.map(e => clone(e.line)), mode = this.distMode, cdf = this.distName === 'Binomialcdf';
+    const mode = this.distMode;
     this.wizExit();
     try {
-      this.env.base = this.mode.base;
-      this.env.cmode = this.mode.complex;
-      const val = (l: Line) => { const v = run(parse(toTokens(l)), this.env, this.numMode()).value; if (v.t === 'cx') throw new CalcError('INPUT_REAL'); return v; };
-      const nn = (v: Real) => { const i = asInt(v); if (i === null || i < 0n) throw new CalcError('INPUT_NNINT'); return Number(i); };
-      const n = nn(val(lines[0])), p = numOf(val(lines[1]));
-      if (p < 0 || p > 1) throw new CalcError('DOMAIN'); // [offen: Fehlertext am Gerät]
-      if (mode === 2 && n > 49) throw new CalcError('TRIALS');
-      const xs = mode === 2 ? Array.from({ length: n + 1 }, (_, i) => i) : this.lists[from].map(nn);
+      const fn = this.distFn();
+      const xs = mode === 2 ? Array.from({ length: this.distN + 1 }, (_, i) => i) : this.lists[from].map(v => this.distNN(v));
       if (!xs.length) throw new CalcError('LIST_DIM'); // [offen: Fehlertext bei leerer Liste]
-      this.lists[to] = xs.map(x => realOf(cdf ? binomCdf(n, p, x) : binomPdf(n, p, x)));
+      this.lists[to] = xs.map(x => realOf(fn(x)));
       this.formulas[to] = null;
-      // Ergebnis steht im Listen-Bildschirm, Markierung auf dem ersten Wert der x-Liste (HB-Bild 43-201)
+      // Ergebnis steht im Listen-Bildschirm; Markierung bei LIST auf dem ersten Wert der x-Liste (HB-Bild 43-201), bei ALL auf der Zielliste (IMG_5236)
       if (this.screen !== 'data') this.openData();
       this.dataCur = { c: mode === 2 ? to : from, r: 0 };
       this.dataTop = 0;
@@ -1020,17 +1146,17 @@ export class Calc {
   cellText(v: Real): string {
     const t = formatReal(v, this.numMode());
     const width = (u: string) => [...u].reduce((w, ch) => w + (ch === '.' ? 4 : 8), 0);
-    if (width(t) <= 60 || !/^-?\d*\.\d+$/.test(t)) return t;
-    // Kleine Werte: Exponentialschreibweise, wenn sie mehr gültige Stellen zeigt als die gekürzte Dezimalzahl
-    // (HB-Bild 43-201: 4.230E⁻5 neben 0.004854 und 0.070995) [offen: Regel aus drei Werten abgeleitet]
-    const x = Number(t);
-    let fix = t, pf = 0;
-    for (let p = 10; p >= 1; p--) { const u = String(Number(x.toPrecision(p))); if (width(u) <= 60) { fix = u; pf = p; break; } }
+    if (width(t) <= 60 || !/^-?\d*\.\d+(E-?\d+)?$/.test(t)) return t;
+    // Zu lange Dezimalzahl: kürzen. Kleine Werte in Exponentialschreibweise, wenn diese mehr gültige Stellen zeigt;
+    // Nullen am Ende der Mantisse entfallen (IMG_5236: 1.1E⁻8, 3.299E⁻7, 4.7E⁻6, 4.23E⁻5; daneben 0.004854 aus HB-Bild 43-201)
+    const x = numOf(v);
+    let fix = '', pf = 0;
+    for (let p = 10; p >= 1; p--) { const u = String(Number(x.toPrecision(p))); if (!u.includes('e') && width(u) <= 60) { fix = u; pf = p; break; } }
     if (Math.abs(x) < 1) for (let q = 10; q > pf; q--) {
-      const [m, e] = x.toExponential(q - 1).split('e'), u = `${m}E${Number(e)}`;
+      const [m, e] = x.toExponential(q - 1).split('e'), u = `${Number(m)}E${Number(e)}`;
       if (width(u) <= 60) return u;
     }
-    return fix;
+    return fix || t;
   }
   /** Wert der markierten Zelle in der Bearbeitungszeile: exakt wie gespeichert, Dezimalzahlen in voller Länge (IMG_5193) */
   cellFull(v: Real): string { return isExact(v) ? formatReal(v, this.numMode()) : fullDec(v); }
@@ -1045,6 +1171,7 @@ export class Calc {
     if (this.edHome) { this.ed = this.edHome; this.edHome = null; }
     this.ret = 'home';
     this.lists = [[], [], []];
+    this.distVals = {};
     this.formulas = [null, null, null];
     this.dataFormula = false;
     this.dataCur = { c: 0, r: 0 };

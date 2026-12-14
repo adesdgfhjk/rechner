@@ -11,6 +11,9 @@ export const ERR_TEXT = {
   FORMULA: ['Formula'], // Listenformel verweist auf die eigene Liste (IMG_5201)
   INPUT_NNINT: ['Input must be', 'non-negative', 'Integer'], // HB S. 68 [offen: Zeilenumbruch am Gerät]
   TRIALS: ['TRIALS:', 'Enter 0≤n≤49'], // HB S. 70
+  BOUNDS: ['Bounds:', 'Enter', 'LOWER≤UPPER'], // HB S. 66 [offen: Zeilenumbruch]
+  AREA: ['Enter 0≤area≤1'], // HB S. 67
+  SIGMA: ['Enter sigma>0'], // HB S. 67
   INPUT_REAL: ['Input', 'must be Real'],
   DATA_TYPE: ['Invalid', 'data type'],
   INVALID_DIM: ['Invalid Dimension'],

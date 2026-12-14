@@ -121,7 +121,12 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
     if (!c.ed.isEmpty()) {
       const b = layoutLine(c.ed.line, 'small', { cur: c.ed.cur, blinkOff, insert: c.ed.insert });
       b.draw(fb, x, 53 + b.asc);
-    } else if (cur.r < L.length) drawText(fb, SMALL, classicText(c.cellFull(L[cur.r])), x, 53);
+    } else if (cur.r < L.length) {
+      // Wert, der über den Bildrand reicht, endet mit drei Punkten (IMG_5236)
+      let t = [...classicText(c.cellFull(L[cur.r]))];
+      if (textWidth(SMALL, t.join('')) > W - x) { while (t.length && textWidth(SMALL, t.join('')) + 7 > W - x) t = t.slice(0, -1); t.push('…'); }
+      drawText(fb, SMALL, t.join(''), x, 53);
+    }
     return { fb, status };
   }
   if (c.screen === 'splash') {

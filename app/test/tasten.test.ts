@@ -251,17 +251,56 @@ describe('Tastenfolgen', () => {
     keys(c, '2nd data 1 up up up up up up enter 8 rpar enter'); expect(last(c)).toBe('3.956521739'); // x'(8)
     keys(c, '2nd data 1 down down down down down down down down down down down down enter mul 14 enter'); expect(last(c)).toBe('23'); // a∗14: a ist intern genau 23/14
   });
-  test('Verteilungen: Binomialpdf und Binomialcdf (HB S. 42–43)', () => {
+  test('Verteilungen (HB S. 33–34, 42–43; IMG_5231–5245)', () => {
     const D = 'data data 4 3 enter 6 enter 9 enter 2nd mode 2nd data right ';
     const c = calc(D + '4 right enter 20 enter 0 dot 6 enter down down enter');
     expect(c.screen).toBe('data');
-    expect(c.lists[1].map(v => c.cellText(v))).toEqual(['4.230E-5', '0.004854', '0.070995']); // Bild 43-201
+    expect(c.lists[1].map(v => c.cellText(v))).toEqual(['4.23E-5', '0.004854', '0.070995']); // Gerät lässt die Null am Ende weg (IMG_5236), HB-Bild 43-201 zeigt 4.230E-5
     expect(c.dataCur).toEqual({ c: 0, r: 0 });
-    // kumuliert, alle Werte von 0 bis n in L3
-    const a = calc(D + '5 right right enter 2 enter 0 dot 5 enter right enter enter');
-    expect(a.lists[2].map(v => c.cellText(v))).toEqual(['0.25', '0.75', '1']);
-    // SINGLE ist noch nicht gebaut: enter bleibt auf der ersten Seite
-    expect(calc(D + '4 enter').wiz!.id).toBe('dist1');
+    // ALL: 20 Versuche, p = 0.6, nach L1 (IMG_5236); die Felder behalten ihre Werte (IMG_5235)
+    keys(c, '2nd data right 4 right right enter');
+    expect(c.wiz!.fields!.map(f => f.text.join(''))).toEqual(['20', '0.6']);
+    expect(c.wiz!.hint).toBe('0≤n≤49'); expect(c.wiz!.curStart).toBe(true);
+    keys(c, 'enter enter left enter enter');
+    expect(c.lists[0].slice(0, 4).map(v => c.cellText(v))).toEqual(['1.1E-8', '3.299E-7', '4.7E-6', '4.23E-5']);
+    expect(c.lists[0].length).toBe(21); expect(c.dataCur).toEqual({ c: 0, r: 0 });
+    // SINGLE: Vorbelegung n=1, p=1, x=0 (IMG_5232); Ergebnisseite (IMG_5234)
+    const s = calc('2nd data right 4 enter');
+    expect(s.wiz!.title).toBe('Binomialpdf  SINLE');
+    expect(s.wiz!.fields!.map(f => f.label + f.text.join(''))).toEqual(['TRIALS=n=1', 'p(SUCCESS)=1', 'x=0']);
+    keys(s, '20 enter 0 dot 6 enter 3 enter');
+    expect(s.wiz!.focus).toBe(3); expect(s.wiz!.button).toBe('CALC');
+    keys(s, 'enter');
+    expect(s.wiz!.id).toBe('distR'); expect(s.wiz!.info).toBe('VALUE=4.230370987868E⁻5');
+    // Wert in t speichern, QUIT
+    keys(s, 'right right right right enter right enter');
+    expect(s.screen).toBe('home');
+    keys(s, 'xvar xvar xvar xvar enter'); expect(last(s)).toBe('0.000042304');
+    // SOLVE AGAIN führt zurück zur ersten Seite
+    const again = calc('2nd data right 4 enter enter enter enter enter down enter');
+    expect(again.wiz!.id).toBe('dist1');
+    // Normalcdf: zwei Seiten, Vorbelegung ∓1E99 (IMG_5240, IMG_5242), Ergebnis 1 (IMG_5243)
+    const n = calc('2nd data right 2');
+    expect(n.wiz!.fields!.map(f => f.label + f.text.join(''))).toEqual(['mean=mu=0', 'sigma=1']);
+    keys(n, 'enter enter');
+    expect(n.wiz!.fields!.map(f => f.label + f.text.join(''))).toEqual(['LOWERBnd=⁻1E99', 'UPPERBnd=1E99']);
+    keys(n, 'enter enter enter'); expect(n.wiz!.info).toBe('VALUE=1');
+    const n2 = calc('2nd data right 2 enter enter neg 1 dot 96 enter 1 dot 96 enter enter'); expect(n2.wiz!.info).toBe('VALUE=0.9500042097036');
+    // Normalpdf: x leer (IMG_5237); invNormal: area=1 (IMG_5244)
+    const np = calc('2nd data right 1');
+    expect(np.wiz!.fields!.map(f => f.label + f.text.join(''))).toEqual(['x=', 'mean=mu=0', 'sigma=1']);
+    keys(np, '0 enter enter enter enter'); expect(np.wiz!.info).toBe('VALUE=0.3989422804014');
+    const iv = calc('2nd data right 3');
+    expect(iv.wiz!.fields!.map(f => f.label + f.text.join(''))).toEqual(['area=1', 'mean=mu=0', 'sigma=1']);
+    keys(iv, '0 dot 975 enter enter enter enter'); expect(iv.wiz!.info).toBe('VALUE=1.95996398454');
+    expect(calc('2nd data right 3 2 enter enter enter enter').error!.code).toBe('AREA');
+    expect(calc('2nd data right 1 0 enter enter 0 enter enter').error!.code).toBe('SIGMA');
+    expect(calc('2nd data right 2 enter enter 1 enter 0 enter enter').error!.code).toBe('BOUNDS');
+    // Poisson: nur SINGLE und LIST; mu=1 (IMG_5245)
+    const po = calc('2nd data right 6');
+    expect(po.wiz!.rows[0].opts.length).toBe(2);
+    keys(po, 'enter'); expect(po.wiz!.fields!.map(f => f.label + f.text.join(''))).toEqual(['mean=mu=1', 'x=0']);
+    keys(po, '2 enter 3 enter enter'); expect(po.wiz!.info).toBe('VALUE=0.1804470443155');
     // Fehler: Versuche keine ganze Zahl; bei ALL mehr als 49 Versuche (HB S. 68, 70)
     expect(calc(D + '4 right enter 2 dot 5 enter 0 dot 5 enter down down enter').error!.code).toBe('INPUT_NNINT');
     expect(calc(D + '4 right right enter 50 enter 0 dot 5 enter down enter').error!.code).toBe('TRIALS');
