@@ -145,6 +145,11 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
       b.draw(off, 0, 1 + asc);
       const sx = Math.max(0, Math.min(b.w - view, cursorX(c) - view + 14));
       fb.blit(off, sx, 0, view, h, x0, 0);
+      // links abgeschnitten: gespiegeltes Dreieck direkt hinter „f(x)=“ (IMG_5267) [offen: genaue Pixel]
+      if (sx > 0) {
+        for (let y = base - 17; y <= base - 4; y++) for (let x = x0; x < x0 + 9; x++) fb.set(x, y, 0);
+        [1, 2, 3, 4, 5, 6, 6, 5, 4, 3, 2, 1].forEach((n, i) => fb.fill(x0 + 7 - n, base - 16 + i, n, 1));
+      }
       // Marker: Dreieck, 12 Zeilen, beginnt zwei Zeilen über den Ziffern
       if (sx + view < b.w) {
         for (let y = base - 17; y <= base - 4; y++) for (let x = 173; x < 182; x++) fb.set(x, y, 0); // freigestellter Bereich reicht zwei Zeilen unter das Dreieck
@@ -173,11 +178,19 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
       const top = 13 + 12 * i, x = c.tableX(i);
       if (x !== null) drawText(fb, SMALL, classicText(c.cellText(x)), 1, top);
       cols.forEach((name, ci) => drawText(fb, SMALL, classicText(c.tableCell(name, i)), (ci === 0 ? 65 : 130) + 1, top));
-      if (i === c.tbl.cur) fb.invert(0, top - 1, 60, 12);
+      if (i === c.tbl.cur) fb.invert(c.tbl.col === 0 ? 0 : c.tbl.col === 1 ? 65 : 130, top - 1, 60, 12);
+    }
+    const cx = c.tableX(c.tbl.cur);
+    if (c.tbl.col > 0) {
+      // Markierung auf einem Funktionswert: unten „f(x)=Wert“ (IMG_5266) [offen: genaue Pixel]
+      const name = cols[c.tbl.col - 1];
+      drawText(fb, SMALL, name === 'f' ? 'f' : '', 1, 53);
+      drawText(fb, SMALL, '', 7, 53); drawText(fb, SMALL, '', 14, 53); drawText(fb, SMALL, '', 23, 53);
+      drawText(fb, SMALL, classicText('=' + c.tableCell(name, c.tbl.cur)), 31, 53);
+      return { fb, status };
     }
     drawText(fb, SMALL, '', 1, 53);
     drawText(fb, SMALL, '=', 11, 53);
-    const cx = c.tableX(c.tbl.cur);
     if (!c.ed.isEmpty() || (c.tblAsk && cx === null)) {
       const b = layoutLine(c.ed.line, 'small', { cur: c.ed.cur, blinkOff, insert: c.ed.insert });
       b.draw(fb, 19, 53 + b.asc);

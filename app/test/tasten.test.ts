@@ -272,13 +272,18 @@ describe('Tastenfolgen', () => {
     keys(t, 'down down right enter enter'); expect(t.screen).toBe('table'); expect(t.tableX(0)).toBe(null);
     keys(t, '2 enter 7 enter 8 enter'); expect(rows()).toEqual(['2|68', '7|203', '8|224']); expect(t.tbl.cur).toBe(2);
     keys(t, '10 enter'); expect(rows()[2]).toBe('10|260'); // dritte Zeile überschreiben
+    // ▶ setzt die Markierung auf den Funktionswert, nicht weiter (IMG_5266)
+    keys(t, 'right'); expect(t.tbl.col).toBe(1); keys(t, 'right'); expect(t.tbl.col).toBe(1);
+    keys(t, 'up 5 enter'); expect(rows()[1]).toBe('7|203'); // dort ist keine Eingabe möglich
+    keys(t, 'left'); expect(t.tbl.col).toBe(0);
     keys(t, '2nd mode'); expect(t.screen).toBe('home');
     // Division durch null in einer Zeile
     const e = calc('table 1 clear 1 div xvar enter clear enter enter enter enter enter');
     expect(e.screen).toBe('table'); expect(e.tableCell('f', 0)).toBe('Error'); expect(e.tableCell('f', 1)).toBe('1');
     // Regression in f(x) speichern, f auswerten
     const r = calc('data data 4 1 enter 2 enter 4 enter right 3 enter 5 enter 8 enter 2nd mode 2nd data 4 down down down right enter enter 2nd mode table 2 14 rpar enter');
-    expect(last(r)).toBe('24.5'); // 1.6428571429∗14 + 1.5 (gespeichert sind die angezeigten Koeffizienten)
+    expect(last(r)).toBe('24.5');
+    expect(r.funcEds[0].line.map(n => (n as { s: string }).s).join('')).toBe('1.642857142857x+1.5'); // volle Stellenzahl (IMG_5267)
   });
   test('Verteilungen (HB S. 33–34, 42–43; IMG_5231–5245)', () => {
     const D = 'data data 4 3 enter 6 enter 9 enter 2nd mode 2nd data right ';

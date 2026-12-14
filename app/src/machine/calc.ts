@@ -813,7 +813,7 @@ export class Calc {
   tblEds: Editor[] = [edOf('0'), edOf('1')];
   tblAsk = false;
   /** Tabellenansicht: Startwert und Schrittweite als Zahl, oberste Zeile (Auto) bzw. eingegebene x-Werte (x = ?), markierte Zeile */
-  tbl: { start: Real; step: Real; top: number; xs: (Real | null)[]; cur: number } = { start: R.int(0), step: R.int(1), top: 0, xs: [null, null, null], cur: 0 };
+  tbl: { start: Real; step: Real; top: number; xs: (Real | null)[]; cur: number; col: number } = { start: R.int(0), step: R.int(1), top: 0, xs: [null, null, null], cur: 0, col: 0 };
   private tblEdit = new Editor();
   /** Wert von f oder g an der Stelle x; die Variable x bleibt unverändert */
   private callFn(name: 'f' | 'g', x: Real): Real {
@@ -896,7 +896,7 @@ export class Calc {
       this.env.cmode = this.mode.complex;
       const val = (e: Editor) => { const v = run(parse(toTokens(clone(e.line))), this.env, this.numMode()).value; if (v.t === 'cx') throw new CalcError('INPUT_REAL'); return v; };
       const start = val(this.tblEds[0]), step = val(this.tblEds[1]);
-      this.tbl = { start, step, top: 0, xs: [null, null, null], cur: 0 };
+      this.tbl = { start, step, top: 0, xs: [null, null, null], cur: 0, col: 0 };
       this.wiz = null;
       this.tblEdit = new Editor();
       this.ed = this.tblEdit;
@@ -924,6 +924,12 @@ export class Calc {
     if (second) return;
     // clear führt zurück zum Assistenten (HB S. 52, Hinweis); eine begonnene Eingabe wird zuerst gelöscht
     if (k === 'clear') { if (!this.ed.isEmpty()) { this.ed.clear(); return; } return this.openTset(0); }
+    // ◀▶ wechseln zwischen der x-Spalte und den Funktionsspalten (IMG_5266); eine begonnene Eingabe hat Vorrang
+    if ((k === 'left' || k === 'right') && this.ed.isEmpty()) { t.col = Math.max(0, Math.min(this.tableCols().length, t.col + (k === 'right' ? 1 : -1))); return; }
+    if (this.tblAsk && t.col > 0) {
+      if (k === 'up' || k === 'down') t.cur = Math.max(0, Math.min(2, t.cur + (k === 'down' ? 1 : -1)));
+      return;
+    }
     if (this.tblAsk) {
       if (k === 'enter') {
         if (this.ed.isEmpty()) return;
@@ -939,7 +945,6 @@ export class Calc {
         return;
       }
       if (k === 'up' || k === 'down') { this.ed.clear(); t.cur = Math.max(0, Math.min(2, t.cur + (k === 'down' ? 1 : -1))); return; }
-      if (['mode', 'math', 'data', 'table', 'toggle', 'sto', 'on', 'left', 'right'].includes(k) && this.ed.isEmpty()) return;
       if (['mode', 'math', 'data', 'table', 'toggle', 'sto', 'on'].includes(k)) return;
       return this.homeKey(k, false, wasMulti);
     }
@@ -1190,7 +1195,7 @@ export class Calc {
         this.stat = { title: `${reg.title}:L${d + 1},L${e + 1},${f === 0 ? '1' : 'L' + f}`, items: [...res, ...rest], head: res.length };
         for (const k of STAT_NAMES) delete this.env.vars[k];
         for (const [k, v] of this.stat.items) if (v) this.env.vars[k] = v;
-        if (eq) this.funcEds[eq - 1].load(regLine(reg.kind, res.filter(([k]) => k.startsWith('§')).map(([, v]) => coefText(v))));
+        if (eq) this.funcEds[eq - 1].load(regLine(reg.kind, res.filter(([k]) => k.startsWith('§')).map(([, v]) => fullDec(R.dec(toDec(v))))));
         this.openStatVars(res.length);
       } catch (err) {
         if (err instanceof CalcError) { this.error = { code: err.code }; this.screen = 'error'; } else throw err;
