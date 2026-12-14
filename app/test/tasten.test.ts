@@ -264,6 +264,7 @@ describe('Tastenfolgen', () => {
     const run = (n: string) => calc(D + '2nd data ' + n + ' down down down down enter').menu!.items[0];
     expect(run('5')).toEqual(['a=2.1428571429']);                                  // PropReg: Σxy/Σx² = 45/21
     expect(run('7').slice(0, 3)).toEqual(['a=-0.166666667', 'b=2.5', 'c=0.6666666667']); // Parabel durch die drei Punkte
+    expect(run('6')).toEqual(['a=-6.285714286', 'b=9', 'r²=0.9097744361', 'r=-0.953820966']); // RecipReg (IMG_5226, IMG_5227)
     expect(run('9').slice(0, 2).map(t => t.slice(0, 9))).toEqual(['a=2.83333', 'b=3.60673']); // LnReg: unabhängig nachgerechnet
   });
   test('Überschreiben ist Standard, 2nd delete fügt ein', () => {
