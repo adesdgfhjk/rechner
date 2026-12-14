@@ -861,11 +861,16 @@ export class Calc {
       fields: fields.map(([label, key]) => ({ label, lx: 1, text: show(this.distEd(key)) })), button: calc ? 'CALC' : '', focus: f, cur: 0,
     };
   }
-  /** Listenseite (HB-Bild 43-200); bei ALL nur die Zielliste [offen: Aussehen bei ALL] */
+  /** Listenseite (HB-Bild 43-200, IMG_5249) */
   private distLists() {
     this.ed = this.wizEd!; this.wizEd = null;
     const L = (label: string, lx: number, sel: number): WizRow => ({ label, lx, opts: ['L1', 'L2', 'L3'], xs: [71, 95, 119], sel });
-    const rows = this.distMode === 1 ? [L('xLIST:', 17, 0), L('SAVE  TO:', 1, 1)] : [L('SAVE  TO:', 1, 1)];
+    if (this.distMode === 2) {
+      // ALL: Leerzeile, Hinweis, darunter die Zielliste mit L1 vorgewählt (IMG_5249)
+      this.wiz = { id: 'dist3', title: this.distTitle(), info: 'SAVE  FOR  0≤x≤n', infoTop: 27, rowTop: 40, rows: [L('SAVE  TO:', 1, 0)], button: 'CALC', focus: 0, cur: 0 };
+      return;
+    }
+    const rows = [L('xLIST:', 17, 0), L('SAVE  TO:', 1, 1)];
     this.wiz = { id: 'dist3', title: this.distTitle(), rows, button: 'CALC', focus: 0, cur: rows[0].sel };
   }
   private distKey(k: Key, second: boolean) {
@@ -956,7 +961,7 @@ export class Calc {
     if (x !== 0 && (Math.abs(x) < 1e-3 || Math.abs(x) >= 1e10)) { const [m, e] = x.toExponential(12).split('e'); return `${Number(m)}E${Number(e)}`; }
     return fullDec(v);
   }
-  /** Tasten der Ergebnisseite: Zeile STORE, darunter SOLVE AGAIN und QUIT [offen: Cursorlauf am Gerät] */
+  /** Tasten der Ergebnisseite: Zeile STORE, darunter SOLVE AGAIN und QUIT; ▶ wechselt zwischen beiden, SOLVE AGAIN führt zur ersten Seite (Philipp 14.12., IMG_5248) */
   private distResultKey(k: Key) {
     const w = this.wiz!, row = w.rows[0];
     if (w.focus === 0) {

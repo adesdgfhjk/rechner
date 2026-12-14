@@ -89,7 +89,7 @@ export function drawWords(fb: FB | null, s: string, x: number, top: number): num
 export type WizRow = { label: string; lx: number; opts: string[]; xs: number[]; sel: number };
 /** Eingabefeld eines Assistenten: Beschriftung ab lx, Inhalt als Zeichenfolge ab x = 73 */
 export type WizField = { label: string; lx: number; text: string[] };
-export type Wizard = { id: string; title: string; rows: WizRow[]; info?: string; foot?: string; more?: boolean; fields?: WizField[]; /** Feldseite mit Titel: Inhalt direkt hinter der Beschriftung, Cursor 8 breit (HB-Bild 43-199) */ inline?: boolean; /** Cursor steht als Block auf dem ersten Zeichen des Feldes (IMG_5235) */ curStart?: boolean; /** invertierter Hinweis unten links (IMG_5235: 0≤n≤49) */ hint?: string; /** Zeile der ersten Auswahlzeile, falls nicht direkt unter Titel/Info */ rowTop?: number; /** Fußzeile ist eine zweite Schaltfläche (IMG_5234: SOLVE AGAIN) */ footBtn?: boolean; button: string; focus: number; cur: number };
+export type Wizard = { id: string; title: string; rows: WizRow[]; info?: string; foot?: string; more?: boolean; fields?: WizField[]; /** Feldseite mit Titel: Inhalt direkt hinter der Beschriftung, Cursor 8 breit (HB-Bild 43-199) */ inline?: boolean; /** Cursor steht als Block auf dem ersten Zeichen des Feldes (IMG_5235) */ curStart?: boolean; /** invertierter Hinweis unten links (IMG_5235: 0≤n≤49) */ hint?: string; /** Zeile der ersten Auswahlzeile, falls nicht direkt unter Titel/Info */ rowTop?: number; /** Zeile des Infotexts, falls nicht direkt unter dem Titel (IMG_5249) */ infoTop?: number; /** Fußzeile ist eine zweite Schaltfläche (IMG_5234: SOLVE AGAIN) */ footBtn?: boolean; button: string; focus: number; cur: number };
 
 /**
  * Assistent des Dateneditors: Titel invertiert, Auswahlzeilen, Schaltfläche rechts unten.
@@ -125,7 +125,7 @@ export function drawWizard(fb: FB, w: Wizard, blinkOff: boolean) {
   const up = ['..##..', '.####.', '######', '######', '..##..', '..##..', '..##..', '..##..', '..##..', '..##..'];
   up.forEach((row, y) => { for (let i = 0; i < 6; i++) if (row[i] === '#') fb.set(185 + i, 1 + y); });
   let top = w.title ? 14 : 1; // ohne Titel beginnen die Zeilen ganz oben (Regression, HB-Bild 41-184)
-  if (w.info) { drawWords(fb, w.info, 1, top); top += 13; }
+  if (w.info) { drawWords(fb, w.info, 1, w.infoTop ?? top); top += 13; }
   if (w.rowTop) top = w.rowTop;
   w.rows.forEach((r, ri) => {
     drawWords(fb, r.label, r.lx, top);

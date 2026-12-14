@@ -261,7 +261,8 @@ describe('Tastenfolgen', () => {
     keys(c, '2nd data right 4 right right enter');
     expect(c.wiz!.fields!.map(f => f.text.join(''))).toEqual(['20', '0.6']);
     expect(c.wiz!.hint).toBe('0≤n≤49'); expect(c.wiz!.curStart).toBe(true);
-    keys(c, 'enter enter left enter enter');
+    keys(c, 'enter enter'); expect(c.wiz!.info).toBe('SAVE  FOR  0≤x≤n'); expect(c.wiz!.rows[0].sel).toBe(0); // IMG_5249
+    keys(c, 'enter enter');
     expect(c.lists[0].slice(0, 4).map(v => c.cellText(v))).toEqual(['1.1E-8', '3.299E-7', '4.7E-6', '4.23E-5']);
     expect(c.lists[0].length).toBe(21); expect(c.dataCur).toEqual({ c: 0, r: 0 });
     // SINGLE: Vorbelegung n=1, p=1, x=0 (IMG_5232); Ergebnisseite (IMG_5234)
