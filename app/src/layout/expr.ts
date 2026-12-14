@@ -1,6 +1,6 @@
 // Editorzeilen und Ergebnisse als MathPrint-Boxen (Spezifikation 01, 1.3–1.5).
 import { constOf } from '../eval/consts';
-import { SQ_FLAT, INV_FLAT } from '../editor/classic';
+import { SQ_FLAT, INV_FLAT, INV_MAT } from '../editor/classic';
 import { FB } from '../lcd/fb';
 import { Box, Ctx, FONT, text, variable, frac, sup, fnSup, row, placeholder, cursor, MID, tallParen } from './box';
 import { Line, Node, is2D, Cursor } from '../editor/model';
@@ -83,6 +83,11 @@ function charBox(s: string, ctx: Ctx): Box {
   if (s === '▶f↔d' && ctx === 'small') return text('\ue016', 'small'); // eigene Buchstabenformen in der Bearbeitungszeile (HB-Bild 49-227)
   if (s === SQ_FLAT) return text('²', 'big'); // CLASSIC: kleine 2 in der Zeile, ohne die Zeile zu erhöhen (HB-Bild 16-067)
   if (s === INV_FLAT) return sup(text('⁻1', 'small'), 4);
+  if (s === INV_MAT) {
+    // Minuszeichen 4 breit in den Zeilen 5 und 6 der Zeile, die 1 direkt dahinter
+    const one = text('1', 'small');
+    return { w: 4 + one.w, asc: 14, desc: 0, draw: (fb, x, b) => { fb.fill(x, b - 10, 4, 2); one.draw(fb, x + 4, b - 4); } };
+  }
   if (s === '⁻¹') return sup(text('⁻1', 'small'), ctx === 'big' ? 10 : 6);
   return tx((ctx === 'small' ? SHOW_SMALL[s] : undefined) ?? SHOW[s] ?? s, ctx);
 }

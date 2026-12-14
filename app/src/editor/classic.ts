@@ -11,6 +11,8 @@ import { CalcError } from '../num/errors';
 export const SQ_FLAT = '²ᶜ';
 /** x⁻¹ im Modus CLASSIC: kleine −1 oben bündig in der Zeile (IMG_5184) */
 export const INV_FLAT = '⁻¹ᶜ';
+/** ⁻¹ hinter einer Matrix: klein, oben bündig, schmaler als das ⁻¹ der Taste x⁻¹ (HB-Bild 56-264) */
+export const INV_MAT = '⁻¹ᵐ';
 export const CLASSIC = new Set(['⁄', '␣', '^', 'ˣ√', '√(', 'e^(', '10^(', 'logBASE(', 'sum(', 'prod(', 'nDeriv(', 'fnInt(']);
 export type CTok = { k: 'cl'; v: string };
 type T = Tok | CTok;

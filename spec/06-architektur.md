@@ -87,3 +87,5 @@ Handbuch-Bilder: Matrizen 12 (55-256 … 56-268), Vektoren 17 (S. 58–59), Glei
 | 7e | Lineare Gleichungssysteme (sys-solv), 2×2 und 3×3 | HB S. 63–64 |
 
 Offen vor 7a (Fotos angefragt): Menü NAMES mit Dimensionsanzeige, Anzeige einer Matrix als Ergebnis, Fehlerbilder bei falscher Dimension und singulärer Matrix, Dimensionsseite einer noch nicht definierten Matrix.
+
+Stand 14.12. abends: 7a gebaut (02, 2.23), neuer Rechenkern `eval/matrix.ts`. Als Nächstes 7b Vektoren.

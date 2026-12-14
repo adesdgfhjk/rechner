@@ -22,7 +22,7 @@ function dec(_k: string, v: any): unknown {
 
 export function save(c: Calc) {
   try {
-    const s = { v: VERSION, mode: c.mode, vars: c.env.vars, ans: c.env.ans, rng: c.env.rng, history: c.history, line: c.screen === 'data' ? [] : c.ed.line, op: c.op, lists: c.lists, formulas: c.formulas, funcs: c.funcEds.map(e => e.line), expr: c.exprEd.line, tbl: c.tblEds.map(e => e.line), tblAsk: c.tblAsk };
+    const s = { v: VERSION, mode: c.mode, vars: c.env.vars, ans: c.env.ans, rng: c.env.rng, history: c.history, line: c.screen === 'data' ? [] : c.ed.line, op: c.op, lists: c.lists, formulas: c.formulas, funcs: c.funcEds.map(e => e.line), expr: c.exprEd.line, mats: c.env.mats ?? {}, tbl: c.tblEds.map(e => e.line), tblAsk: c.tblAsk };
     localStorage.setItem(KEY, JSON.stringify(s, enc));
   } catch { /* Speicher voll oder gesperrt: ohne Speichern weiterarbeiten */ }
 }
@@ -46,6 +46,7 @@ export function load(c: Calc): boolean {
     if (Array.isArray(s.tbl) && s.tbl.length === 2) s.tbl.forEach((l: Line, i: number) => c.tblEds[i].load(l));
     c.tblAsk = !!s.tblAsk;
     if (Array.isArray(s.expr)) c.exprEd.load(s.expr);
+    if (s.mats && typeof s.mats === 'object') c.env.mats = s.mats;
     c.ed.load(s.line ?? []);
     c.idle = c.ed.isEmpty() && c.history.length > 0;
     return true;

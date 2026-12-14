@@ -7,12 +7,14 @@ import { Box } from './box';
 function mark(fb: FB, x: number, top: number, w: number, h: number) { fb.invert(x - 1, top, w, h); }
 
 /** Normales Menü: 16 px pro Zeile, große Schrift, Überschrift(en) oben */
-export function drawMenu(fb: FB, tabs: string[], tab: number, items: (string | Box)[], sel: number, topIdx = 0) {
+export function drawMenu(fb: FB, tabs: string[], tab: number, items: (string | Box)[], sel: number, topIdx = 0, tabX?: (number | null)[]) {
   let x = 1;
   tabs.forEach((t, j) => {
     const w = textWidth(BIG, t);
-    drawText(fb, BIG, t, x, 1);
-    if (j === tab) mark(fb, x, 0, w, 16);
+    // tabX: abweichende Position eines Reiters, solange er gewählt ist (EDIT im Matrixmenü: 55-256 gegen 56-260)
+    const tx = j === tab && tabX?.[j] != null ? tabX[j]! : x;
+    drawText(fb, BIG, t, tx, 1);
+    if (j === tab) mark(fb, tx, 0, w, 16);
     x += w + BIG.cell;
   });
   const vis = 3;
@@ -24,7 +26,8 @@ export function drawMenu(fb: FB, tabs: string[], tab: number, items: (string | B
     const lw = drawText(fb, BIG, lab, 1, top + 1);
     if (j === sel) mark(fb, 1, top, lw, 16);
     const it = items[j];
-    if (typeof it === 'string') drawText(fb, BIG, it, 1 + lw, top + 1); else it.draw(fb, 1 + lw, top + 15);
+    // Matrix- und Vektornamen in eckigen Klammern stehen zwei Spalten weiter links (HB-Bild 55-256)
+    if (typeof it === 'string') drawText(fb, BIG, it, 1 + lw - (it.startsWith('[') ? 2 : 0), top + 1); else it.draw(fb, 1 + lw, top + 15);
   }
 }
 
@@ -89,7 +92,7 @@ export function drawWords(fb: FB | null, s: string, x: number, top: number): num
 export type WizRow = { label: string; lx: number; opts: string[]; xs: number[]; sel: number };
 /** Eingabefeld eines Assistenten: Beschriftung ab lx, Inhalt als Zeichenfolge ab x = 73 */
 export type WizField = { label: string; lx: number; text: string[] };
-export type Wizard = { id: string; title: string; rows: WizRow[]; info?: string; foot?: string; more?: boolean; fields?: WizField[]; /** Feldseite mit Titel: Inhalt direkt hinter der Beschriftung, Cursor 8 breit (HB-Bild 43-199) */ inline?: boolean; /** Cursor steht als Block auf dem ersten Zeichen des Feldes (IMG_5235) */ curStart?: boolean; /** invertierter Hinweis unten links (IMG_5235: 0≤n≤49) */ hint?: string; /** Zeile der ersten Auswahlzeile, falls nicht direkt unter Titel/Info */ rowTop?: number; /** Zeile des Infotexts, falls nicht direkt unter dem Titel (IMG_5249) */ infoTop?: number; /** Fußzeile ist eine zweite Schaltfläche (IMG_5234: SOLVE AGAIN) */ footBtn?: boolean; button: string; focus: number; cur: number };
+export type Wizard = { id: string; title: string; rows: WizRow[]; info?: string; foot?: string; more?: boolean; fields?: WizField[]; /** Feldseite mit Titel: Inhalt direkt hinter der Beschriftung, Cursor 8 breit (HB-Bild 43-199) */ inline?: boolean; /** Cursor steht als Block auf dem ersten Zeichen des Feldes (IMG_5235) */ curStart?: boolean; /** invertierter Hinweis unten links (IMG_5235: 0≤n≤49) */ hint?: string; /** Zeile der ersten Auswahlzeile, falls nicht direkt unter Titel/Info */ rowTop?: number; /** Zeile des Infotexts, falls nicht direkt unter dem Titel (IMG_5249) */ infoTop?: number; /** Fußzeile ist eine zweite Schaltfläche (IMG_5234: SOLVE AGAIN) */ footBtn?: boolean; button: string; /** Schaltfläche ohne Rand oben und links (HB-Bild 55-258) */ tightButton?: boolean; focus: number; cur: number };
 
 /**
  * Assistent des Dateneditors: Titel invertiert, Auswahlzeilen, Schaltfläche rechts unten.
@@ -150,6 +153,6 @@ export function drawWizard(fb: FB, w: Wizard, blinkOff: boolean) {
   if (!w.button) return;
   const bw = drawWords(null, w.button, 0, 0), bx = 193 - bw;
   drawWords(fb, w.button, bx, 53);
-  if (w.focus === w.rows.length + (w.footBtn ? 1 : 0)) fb.invert(bx - 1, 52, bw, 12);
+  if (w.focus === w.rows.length + (w.footBtn ? 1 : 0)) { if (w.tightButton) fb.invert(bx, 53, bw - 1, 11); else fb.invert(bx - 1, 52, bw, 12); }
 }
 

@@ -2,6 +2,7 @@
 import { Node, Parsed, parse } from './parse';
 import { Tok, lex } from './tokens';
 import { convert } from './units';
+import { Mat, hasMat, evalMat } from './matrix';
 import { Base, baseOf, parseBase, formatBase, logic } from './basen';
 import { isCx, cx, re, im, cadd, csub, cmul, cdiv, cabs, conj, cpowInt } from './complex';
 import { CalcError } from '../num/errors';
@@ -14,7 +15,7 @@ import {
 import { formatReal, formatExact, formatMixed, formatDMS, NumMode, DEFAULT_MODE } from '../num/format';
 
 export type Angle = 'deg' | 'rad' | 'grad';
-export type Env = { angle: Angle; vars: Record<string, Real>; ans: Real; rng: { s1: bigint; s2: bigint }; base: Base; cmode: 'real' | 'rect' | 'polar'; /** Wert der gespeicherten Funktion f oder g an der Stelle x (Funktionstabelle) */ callFn?: (name: 'f' | 'g', x: Real) => Real };
+export type Env = { angle: Angle; vars: Record<string, Real>; ans: Real; rng: { s1: bigint; s2: bigint }; base: Base; cmode: 'real' | 'rect' | 'polar'; /** Matrizen [A], [B], [C] und [Ans] (HB S. 54) */ mats?: Record<string, Mat | undefined>; /** Wert der gespeicherten Funktion f oder g an der Stelle x (Funktionstabelle) */ callFn?: (name: 'f' | 'g', x: Real) => Real };
 export const newEnv = (): Env => ({ angle: 'deg', vars: Object.fromEntries('xyztabcd'.split('').map(v => [v, ZERO])), ans: ZERO, rng: { s1: 12345n, s2: 67890n }, base: 'dec', cmode: 'real' });
 
 // ---------- Winkel ----------
@@ -251,6 +252,7 @@ function evalR(n: Node, env: Env): Real {
         case 'sec': return angleIn(div(a, R.int(3600)), 'deg', env.angle);
         case 'rad': return angleIn(a, 'rad', env.angle);
         case 'grad': return angleIn(a, 'grad', env.angle);
+        default: throw new CalcError('DATA_TYPE'); // ᵀ gibt es nur für Matrizen
       }
     }
     case 'pow': return wrap(() => checkRange(pow(ev(n.a), ev(n.b))));
@@ -487,7 +489,7 @@ function integrate(f: (x: Dec) => Dec, a: Dec, b: Dec): Dec {
 }
 
 // ---------- Gesamtauswertung mit Umwandlungen ----------
-export type Result = { value: Real; text: string };
+export type Result = { value: Real; text: string; /** Ergebnis ist eine Matrix: wird im Matrix-Bildschirm gezeigt */ mat?: Mat };
 
 export function primeFactors(n: bigint): [bigint, number][] {
   const out: [bigint, number][] = [];
@@ -501,7 +503,18 @@ export function primeFactors(n: bigint): [bigint, number][] {
 }
 
 export function run(p: Parsed, env: Env, mode: NumMode = DEFAULT_MODE): Result {
-  let value = evalNode(p.node, env);
+  let value: Real;
+  if (hasMat(p.node)) {
+    // Rechnung mit Matrizen: Zellen sind reelle Zahlen; ein Matrix-Ergebnis geht nach [Ans] (HB S. 54)
+    const scalar = (n: Node) => { const v = evalNode(n, env); if (isCx(v)) throw new CalcError('DATA_TYPE'); return v; };
+    const r = evalMat(p.node, { mats: env.mats ?? {}, scalar });
+    if ('m' in r) {
+      if (p.conv.length || p.sto) throw new CalcError('DATA_TYPE');
+      (env.mats ??= {})['[Ans]'] = r.m;
+      return { value: ZERO, text: '', mat: r.m };
+    }
+    value = r.s;
+  } else value = evalNode(p.node, env);
   // Komplexe Ergebnisse zeigt das Gerät dezimal, nicht als Bruch: (1+i)/2 = 0.5+0.5i (IMG_5175).
   // Wurzeln ohne Bruch bleiben stehen: 2√40+√45·i = 4√10+3√5i (HB-Bild 67-336) [offen: Wurzeln mit Nenner, Vielfache von π]
   if (isCx(value)) {

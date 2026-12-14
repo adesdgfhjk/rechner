@@ -1,9 +1,10 @@
 // Zustandsautomat: Taste → neuer Zustand (Spezifikation 02). Ohne Oberfläche, vollständig testbar.
 import { Editor, Line, Node, Kind2D, ch, clone, toTokens, is2D, lineAt } from '../editor/model';
-import { SQ_FLAT, INV_FLAT } from '../editor/classic';
+import { SQ_FLAT, INV_FLAT, INV_MAT } from '../editor/classic';
 import { parse } from '../eval/parse';
 import { GROUPS, gridItems } from '../eval/units';
 import { CONSTS, constNode } from '../eval/consts';
+import type { Mat } from '../eval/matrix';
 import { oneVar, twoVar, regression, REGS, binomPdf, binomCdf, poissonPdf, poissonCdf, normalPdf, normalCdf, invNormal, realOf, numOf, RegKind, STAT_NAMES } from '../eval/stats';
 import { run, newEnv, Env, Angle } from '../eval/evaluate';
 import { CalcError, ErrCode } from '../num/errors';
@@ -27,8 +28,8 @@ export type Mode = {
 export const DEFAULT_MODE: Mode = { angle: 'deg', notation: 'normal', fix: null, complex: 'real', base: 'dec', print: 'mathprint' };
 
 export type Entry = { input: Line; value: Real; text: string; approx?: boolean; toggled?: boolean; n?: number }; // n: Zähler der gespeicherten Operation
-export type Menu = { id: string; tabs: string[]; items: string[][]; tab: number; sel: number; top: number };
-export type Screen = 'home' | 'mode' | 'menu' | 'grid' | 'setop' | 'msg' | 'error' | 'splash' | 'data' | 'wiz' | 'func' | 'table' | 'expr';
+export type Menu = { id: string; tabs: string[]; items: string[][]; tab: number; sel: number; top: number; tabX?: (number | null)[] };
+export type Screen = 'home' | 'mode' | 'menu' | 'grid' | 'setop' | 'msg' | 'error' | 'splash' | 'data' | 'wiz' | 'func' | 'table' | 'expr' | 'matrix';
 
 // Mehrfachtasten (HB S. 5)
 type Variant = { c?: string; d2?: Kind2D };
@@ -43,7 +44,7 @@ const MULTI: Partial<Record<Key, Variant[]>> = {
   pi: [{ c: 'π' }, { c: 'e' }, { c: 'i' }],
 };
 
-const MENUS: Record<string, { tabs: string[]; items: string[][] }> = {
+const MENUS: Record<string, { tabs: string[]; items: string[][]; tabX?: (number | null)[] }> = {
   math: {
     tabs: ['MATH', 'NUM', 'DMS', 'R↔P'],
     items: [
@@ -53,6 +54,8 @@ const MENUS: Record<string, { tabs: string[]; items: string[][] }> = {
       ['P▶Rx(', 'P▶Ry(', 'R▶Pr(', 'R▶Pθ('],
     ],
   },
+  // 2nd math = matrix (HB S. 54–55, Bilder 55-256, 56-260, 56-266; IMG_5272, IMG_5273)
+  matrix: { tabs: ['NAMES', 'MATH', 'EDIT'], tabX: [null, null, 132], items: [['[A]', '[B]', '[C]', '[Ans]', '[I2]', '[I3]'], ['Determinant', 'ᵀ Transpose', 'Inverse', 'ref reduced', 'rref reduced'], ['[A]', '[B]', '[C]']] },
   // Taste table (HB S. 51, Bild 53-250)
   ftable: { tabs: ['FUNCTION TABLE'], items: [['Add/Edit Func', 'f(', 'g(']] },
   reset: { tabs: ['RESET'], items: [['No', 'Yes']] },
@@ -138,7 +141,7 @@ export class Calc {
     if (k === '2nd') { this.second = !second; return; }
     // Mehrfachtaste fortsetzen?
     const m = this.variants(k);
-    if (m && !second && this.multi?.key === k && ['home', 'data', 'wiz', 'func', 'table', 'expr'].includes(this.screen)) {
+    if (m && !second && this.multi?.key === k && ['home', 'data', 'wiz', 'func', 'table', 'expr', 'matrix'].includes(this.screen)) {
       const prev = m[this.multi.idx];
       this.multi.idx = (this.multi.idx + 1) % m.length;
       const v = m[this.multi.idx];
@@ -170,6 +173,7 @@ export class Calc {
       case 'setop': return this.setopKey(k, second, wasMulti);
       case 'data': return this.dataKey(k, second, wasMulti);
       case 'wiz': return this.wizKey(k, second);
+      case 'matrix': return this.matrixKey(k, second, wasMulti);
       case 'expr': return this.exprKey(k, second);
       case 'func': return this.funcKey(k, second);
       case 'table': return this.tableKey(k, second, wasMulti);
@@ -179,7 +183,7 @@ export class Calc {
 
   // ---------- Hauptbildschirm ----------
   /** Modus CLASSIC: Ein- und Ausgabe in einer Zeile */
-  get classic() { return this.mode.print === 'classic' || this.screen === 'data' || this.screen === 'wiz'; } // Bearbeitungszeile des Dateneditors ist klassisch (HB S. 14)
+  get classic() { return this.mode.print === 'classic' || this.screen === 'data' || this.screen === 'wiz' || this.screen === 'matrix'; } // Bearbeitungszeile des Dateneditors ist klassisch (HB S. 14)
   /** Mehrfachbelegung einer Taste; im Modus CLASSIC stehen Vorlagen als Text (HB S. 28) */
   private variants(k: Key): Variant[] | undefined {
     const m = MULTI[k];
@@ -275,6 +279,7 @@ export class Calc {
       case 'mode': this.ed.clear(); this.histSel = null; return; // quit
       case 'del': e.insert = !e.insert; return; // insert
       case 'data': return this.openMenu('statreg');
+      case 'math': return this.openMenu('matrix');
       case 'table': return this.openExpr();
       case 'left': e.home(); return;
       case 'right': e.end(); return;
@@ -351,6 +356,12 @@ export class Calc {
       this.env.base = this.mode.base;
       this.env.cmode = this.mode.complex;
       const r = run(parse(toTokens(e.line)), this.env, this.numMode());
+      if (r.mat) {
+        // Matrix als Ergebnis: steht in [Ans] und erscheint im Matrix-Bildschirm (HB-Bild 56-263, IMG_5274) [offen: Eintrag im Protokoll]
+        e.clear();
+        this.idle = true;
+        return this.openMatrix('Ans', true);
+      }
       this.history.push({ input: autoParens(clone(e.line)), value: r.value, text: r.text });
       if (this.history.length > 30) this.history.shift();
       e.clear();
@@ -410,7 +421,12 @@ export class Calc {
     let items = d.items;
     // recall: x=Wert … d=Wert in der eingestellten Notation (HB-Bilder S. 12, IMG 016-045/053)
     if (id === 'recall') items = ['xyztabcd'.split('').map(v => `${v}=${formatReal(this.env.vars[v], this.numMode())}`)];
-    this.menu = { id, tabs: d.tabs, items, tab: 0, sel: 0, top: 0 };
+    // NAMES zeigt hinter definierten Matrizen die Größe: „[A] 2×2“ (IMG_5272); [Ans] nach HB S. 54 als „[Ans]=2×2“ [offen]
+    if (id === 'matrix') {
+      const dim = (n: string, sep: string) => { const m = this.mats[n]; return m ? `${n}${sep}${m.length}\ue022${m[0].length}` : n; }; // \ue022 = Malkreuz der Größenangabe, vom Foto IMG_5272 abgelesen
+      items = [[dim('[A]', ' '), dim('[B]', ' '), dim('[C]', ' '), dim('[Ans]', '='), '[I2]', '[I3]'], d.items[1], d.items[2]];
+    }
+    this.menu = { id, tabs: d.tabs, items, tab: 0, sel: 0, top: 0, tabX: d.tabX };
     this.screen = 'menu';
   }
   private menuKey(k: Key, second: boolean) {
@@ -466,6 +482,10 @@ export class Calc {
         // Verteilungen: bisher Binomialpdf und Binomialcdf mit LIST und ALL (HB S. 42–43); die übrigen folgen nach Fotos
         if (m.tab === 1) return this.openDist(item);
         return;
+      case 'matrix':
+        if (m.tab === 0) { e.type(MENUS.matrix.items[0][m.sel]); return; }
+        if (m.tab === 1) { e.type(['det(', 'ᵀ', INV_MAT, 'ref(', 'rref('][m.sel]); return; } // ⁻¹ steht ohne Zeilenerhöhung (HB-Bild 56-264)
+        return this.openMdim(['A', 'B', 'C'][m.sel]);
       case 'ftable':
         if (m.sel === 0) return this.openFunc(0);
         e.type(item); return; // f( oder g( in die Rechenzeile (HB-Bild 53-251)
@@ -806,6 +826,78 @@ export class Calc {
     this.homeKey(k, second, null);
     this.seqPage(f);
   }
+  // ---------- Matrizen (HB S. 54–56, Bilder 55-256 … 56-268; IMG_5271–5275) ----------
+  /** [A], [B], [C] und [Ans]; dieselbe Tabelle nutzt der Auswerter */
+  get mats(): Record<string, Mat | undefined> { return (this.env.mats ??= {}); }
+  /** Matrix-Bildschirm: Name ohne Klammern, markierte Zelle, nur ansehen (Ergebnis) oder bearbeiten */
+  mx: { name: string; r: number; c: number; view: boolean } = { name: 'A', r: 0, c: 0, view: false };
+  private mxEdit = new Editor();
+  /** Größe festlegen (HB-Bild 55-257): ROWS und COLUMNS je 1 2 3, Schaltfläche MATRIX EDITOR */
+  private openMdim(name: string) {
+    this.wizBack = 'home';
+    const m = this.mats[`[${name}]`], R_ = (label: string, lx: number, sel: number): WizRow => ({ label, lx, opts: ['1', '2', '3'], xs: [71, 85, 99], sel });
+    this.mx = { name, r: 0, c: 0, view: false };
+    this.wiz = { id: 'mdim', title: `MATRIX [${name}]`, rows: [R_('ROWS:', 27, m ? m.length - 1 : 0), R_('COLUMNS:', 1, m ? m[0].length - 1 : 0)], button: 'MATRIX EDITOR', tightButton: true, focus: 0, cur: m ? m.length - 1 : 0 };
+    this.screen = 'wiz';
+  }
+  private openMatrix(name: string, view: boolean) {
+    this.mx = { name, r: 0, c: 0, view };
+    if (!this.wizEd) this.wizEd = this.ed;
+    this.mxEdit = new Editor();
+    this.ed = this.mxEdit;
+    this.wiz = null;
+    this.screen = 'matrix';
+  }
+  mxMat(): Mat { return this.mats[`[${this.mx.name}]`]!; }
+  private mxExit() {
+    if (this.wizEd) { this.ed = this.wizEd; this.wizEd = null; }
+    this.ret = 'home';
+    this.screen = 'home';
+  }
+  /** Eingabe in die markierte Zelle übernehmen; false bei Fehler */
+  private mxCommit(): boolean {
+    if (this.ed.isEmpty()) return true;
+    try {
+      this.env.base = this.mode.base;
+      this.env.cmode = this.mode.complex;
+      const r = run(parse(toTokens(clone(this.ed.line))), this.env, this.numMode());
+      if (r.mat || r.value.t === 'cx') throw new CalcError('DATA_TYPE');
+      this.mxMat()[this.mx.r][this.mx.c] = r.value;
+      this.ed.clear();
+      return true;
+    } catch (err) {
+      if (err instanceof CalcError) { this.ret = 'matrix'; this.error = { code: err.code }; this.screen = 'error'; return false; }
+      throw err;
+    }
+  }
+  private matrixKey(k: Key, second: boolean, wasMulti: { key: Key; idx: number } | null) {
+    const x = this.mx, m = this.mxMat(), rows = m.length, cols = m[0].length;
+    if (second && k === 'mode') { this.ed.clear(); return this.mxExit(); }
+    if (x.view) {
+      // Ergebnis: nur ansehen, Pfeile bewegen die Markierung
+      if (second) return;
+      if (k === 'up') x.r = Math.max(0, x.r - 1);
+      else if (k === 'down') x.r = Math.min(rows - 1, x.r + 1);
+      else if (k === 'left') x.c = Math.max(0, x.c - 1);
+      else if (k === 'right') x.c = Math.min(cols - 1, x.c + 1);
+      else if (k === 'clear') this.mxExit(); // [offen: clear im Ergebnis]
+      return;
+    }
+    if (second && !['neg', 'sq', 'pow', 'frac', 'lnlog', 'exp', 'pi', 'sin', 'cos', 'tan', '7'].includes(k)) return;
+    const typing = !this.ed.isEmpty();
+    if (!second && (k === 'enter' || k === 'down' || k === 'up')) {
+      if (!this.mxCommit()) return;
+      // ▼ und enter gehen zur nächsten Zelle in Leserichtung (HB S. 55: 1 ▼ 2 ▼ 3 ▼ 4 ▼ ergibt 1 2 / 3 4), ▲ zurück [offen: ▲]
+      const i = x.r * cols + x.c + (k === 'up' ? -1 : 1), j = Math.max(0, Math.min(rows * cols - 1, i));
+      x.r = Math.floor(j / cols); x.c = j % cols;
+      return;
+    }
+    if (!second && (k === 'left' || k === 'right') && !typing) { x.c = Math.max(0, Math.min(cols - 1, x.c + (k === 'right' ? 1 : -1))); return; }
+    if (!second && k === 'clear') { this.ed.clear(); return; }
+    if (['mode', 'math', 'data', 'table', 'toggle', 'sto', 'on'].includes(k)) return;
+    this.homeKey(k, second, wasMulti);
+  }
+
   // ---------- Ausdruck auswerten: 2nd table (HB S. 66–67, Bilder 67-328 … 67-336) ----------
   /** gespeicherter Ausdruck; bleibt bis zum Reset erhalten (Bild 67-333) */
   exprEd = new Editor();
@@ -1256,6 +1348,12 @@ export class Calc {
   }
   private wizDone() {
     const w = this.wiz!;
+    if (w.id === 'mdim') {
+      // Größe übernehmen: vorhandene Werte bleiben, neue Zellen sind 0 [offen: Verhalten beim Verkleinern]
+      const rows = w.rows[0].sel + 1, cols = w.rows[1].sel + 1, name = `[${this.mx.name}]`, old = this.mats[name];
+      this.mats[name] = Array.from({ length: rows }, (_, i) => Array.from({ length: cols }, (_, j) => old?.[i]?.[j] ?? R.int(0)));
+      return this.openMatrix(this.mx.name, false);
+    }
     if (w.id === 'dist3') return this.distMode === 1 ? this.distRun(w.rows[0].sel, w.rows[1].sel) : this.distRun(0, w.rows[0].sel);
     if (w.id === 'reg') {
       const d = w.rows[0].sel, e = w.rows[1].sel, f = w.rows[2].sel, eq = w.rows[3].sel, reg = REGS.find(r => r.kind === this.regKind)!;

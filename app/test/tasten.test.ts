@@ -251,6 +251,45 @@ describe('Tastenfolgen', () => {
     keys(c, '2nd data 1 up up up up up up enter 8 rpar enter'); expect(last(c)).toBe('3.956521739'); // x'(8)
     keys(c, '2nd data 1 down down down down down down down down down down down down enter mul 14 enter'); expect(last(c)).toBe('23'); // a∗14: a ist intern genau 23/14
   });
+  test('Matrizen (HB S. 54–56, IMG_5271–5275)', () => {
+    // [A] = 1 2 / 3 4 anlegen: EDIT, Größe 2×2, Werte in Leserichtung
+    const A = '2nd math left enter right enter right enter enter 1 down 2 down 3 down 4 down 2nd mode ';
+    const txt = (c: ReturnType<typeof calc>) => c.mxMat().map(r => r.map(v => c.cellText(v)).join(' ')).join(' / ');
+    const c = calc(A);
+    expect(c.screen).toBe('home');
+    expect(c.mats['[A]']!.map(r => r.map(v => c.cellText(v)).join(' ')).join(' / ')).toBe('1 2 / 3 4');
+    // NAMES zeigt die Größe (IMG_5272)
+    keys(c, '2nd math'); expect(c.menu!.items[0].slice(0, 3)).toEqual(['[A] 2\ue0222', '[B]', '[C]']);
+    // [A] enter: Ergebnis im Matrix-Bildschirm als Ans (IMG_5274); Pfeile bewegen die Markierung, Eingabe ist gesperrt
+    keys(c, '1 enter'); expect(c.screen).toBe('matrix'); expect(c.mx).toEqual({ name: 'Ans', r: 0, c: 0, view: true }); expect(txt(c)).toBe('1 2 / 3 4');
+    keys(c, 'down right 9 enter'); expect(c.mx.r).toBe(1); expect(c.mx.c).toBe(1); expect(txt(c)).toBe('1 2 / 3 4');
+    keys(c, '2nd mode'); expect(c.screen).toBe('home');
+    // Determinante, Transponierte, Inverse, rref (Bilder 56-261 … 56-268)
+    keys(c, '2nd math right 1 2nd math 1 rpar enter'); expect(last(c)).toBe('-2');
+    keys(c, '2nd math 1 2nd math right 2 enter'); expect(txt(c)).toBe('1 3 / 2 4');
+    keys(c, '2nd mode 2nd math 1 2nd math right 3 enter'); expect(txt(c)).toBe('-2 1 / 3/2 -1/2');
+    keys(c, '2nd mode 2nd math right 5 2nd math 1 rpar enter'); expect(txt(c)).toBe('1 0 / 0 1');
+    // Rechnen: 2[A]+[A][I2], [A]², [Ans]
+    keys(c, '2nd mode 2 2nd math 1 add 2nd math 1 2nd math 5 enter'); expect(txt(c)).toBe('3 6 / 9 12');
+    keys(c, '2nd mode 2nd math 4 sub 2nd math 1 enter'); expect(txt(c)).toBe('2 4 / 6 8');
+    keys(c, '2nd mode 2nd math 1 sq enter'); expect(txt(c)).toBe('7 10 / 15 22');
+    keys(c, '2nd mode');
+    // Fehler: falsche Größe (IMG_5275), nicht definierte Matrix, singuläre Matrix, Matrix in einer Zahlenfunktion
+    const err = (seq: string) => { const e = calc(A + seq); return e.error?.code; };
+    expect(err('2nd math 1 add 2nd math 6 enter')).toBe('DIM_MISMATCH');
+    expect(err('2nd math 2 enter')).toBe('UNDEFINED');
+    expect(err('lpar 2nd math 1 sub 2nd math 1 rpar 2nd math right 3 enter')).toBe('SINGULAR');
+    expect(err('sin 2nd math 1 rpar enter')).toBe('DATA_TYPE');
+    expect(err('2nd math 1 div 2 enter')).toBe('DATA_TYPE');
+    // Größe ändern: vorhandene Werte bleiben, neue Zellen sind 0; die Größenseite zeigt die aktuelle Größe
+    keys(c, '2nd math left 1'); expect(c.wiz!.rows.map(r => r.sel)).toEqual([1, 1]);
+    keys(c, 'right enter enter enter'); expect(c.mx.view).toBe(false); expect(txt(c)).toBe('1 2 / 3 4 / 0 0');
+    // ◀▶ in der Zeile, ▲ zurück in Leserichtung; Brucheingabe
+    keys(c, 'right'); expect(c.mx.c).toBe(1); keys(c, 'down up'); expect([c.mx.r, c.mx.c]).toEqual([0, 1]);
+    keys(c, '1 frac 4 enter'); expect(txt(c)).toBe('1 1/4 / 3 4 / 0 0'); expect([c.mx.r, c.mx.c]).toEqual([1, 0]);
+    // Reset löscht die Matrizen
+    keys(c, '2nd mode 2nd 0 2 2nd math'); expect(c.menu!.items[0][0]).toBe('[A]');
+  });
   test('Ausdruck auswerten: 2nd table (HB S. 66–67)', () => {
     // 2x+z mit x = 1/4 und z = √27 (Bild 67-332); die Variablen behalten die Werte
     const c = calc('2nd table clear 2 xvar add xvar xvar xvar enter clear 1 frac 4 enter clear 2nd sq 27 enter');

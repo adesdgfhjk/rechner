@@ -2,7 +2,7 @@
 // Eine Zeile ist eine Folge von Knoten; 2D-Knoten (Bruch, Wurzel, Hochzahl, Vorlagen) enthalten eigene Zeilen.
 import type { Tok } from '../eval/tokens';
 import { STAT_NAMES } from '../eval/stats';
-import { CLASSIC, CTok, SQ_FLAT, INV_FLAT, foldClassic } from './classic';
+import { CLASSIC, CTok, SQ_FLAT, INV_FLAT, INV_MAT, foldClassic } from './classic';
 import { isUnit } from '../eval/units';
 import { constOf } from '../eval/consts';
 
@@ -190,12 +190,12 @@ const FN_MAP: Record<string, string> = {
   'sin(': 'sin', 'cos(': 'cos', 'tan(': 'tan', 'sin⁻¹(': 'asin', 'cos⁻¹(': 'acos', 'tan⁻¹(': 'atan',
   'sinh(': 'sinh', 'cosh(': 'cosh', 'tanh(': 'tanh', 'sinh⁻¹(': 'asinh', 'cosh⁻¹(': 'acosh', 'tanh⁻¹(': 'atanh',
   'ln(': 'ln', 'log(': 'log', 'abs(': 'abs', 'round(': 'round', 'iPart(': 'iPart', 'fPart(': 'fPart', 'int(': 'int',
-  'f(': 'ffn', 'g(': 'gfn', 'randint(': 'randint', "x'(": 'xprime', "y'(": 'yprime', 'angle(': 'angle', 'conj(': 'conj', 'real(': 'real', 'imag(': 'imag', 'not(': 'not', "2's(": 'twos', 'min(': 'min', 'max(': 'max', 'mod(': 'mod', 'lcm(': 'lcm', 'gcd(': 'gcd',
+  'det(': 'det', 'ref(': 'ref', 'rref(': 'rref', 'f(': 'ffn', 'g(': 'gfn', 'randint(': 'randint', "x'(": 'xprime', "y'(": 'yprime', 'angle(': 'angle', 'conj(': 'conj', 'real(': 'real', 'imag(': 'imag', 'not(': 'not', "2's(": 'twos', 'min(': 'min', 'max(': 'max', 'mod(': 'mod', 'lcm(': 'lcm', 'gcd(': 'gcd',
   'P▶Rx(': 'PRx', 'P▶Ry(': 'PRy', 'R▶Pr(': 'RPr', 'R▶Pθ(': 'RPt',
 };
 const POST: Record<string, Tok> = {
-  '²': { k: 'post', name: 'sq' }, [SQ_FLAT]: { k: 'post', name: 'sq' }, [INV_FLAT]: { k: 'post', name: 'inv' }, '⁻¹': { k: 'post', name: 'inv' }, '!': { k: 'post', name: 'fact' }, '%': { k: 'post', name: 'pct' },
-  '°': { k: 'post', name: 'deg' }, '′': { k: 'post', name: 'min' }, '″': { k: 'post', name: 'sec' }, 'ʳ': { k: 'post', name: 'rad' }, 'ᵍ': { k: 'post', name: 'grad' },
+  '²': { k: 'post', name: 'sq' }, [SQ_FLAT]: { k: 'post', name: 'sq' }, [INV_FLAT]: { k: 'post', name: 'inv' }, [INV_MAT]: { k: 'post', name: 'inv' }, '⁻¹': { k: 'post', name: 'inv' }, '!': { k: 'post', name: 'fact' }, '%': { k: 'post', name: 'pct' },
+  '°': { k: 'post', name: 'deg' }, '′': { k: 'post', name: 'min' }, '″': { k: 'post', name: 'sec' }, 'ᵀ': { k: 'post', name: 'T' }, 'ʳ': { k: 'post', name: 'rad' }, 'ᵍ': { k: 'post', name: 'grad' },
 };
 const CONV: Record<string, Tok> = {
   '▶n/d↔Un/d': { k: 'conv', name: 'mixed' }, '▶f↔d': { k: 'conv', name: 'fd' }, '▶r∠θ': { k: 'conv', name: 'c:polar' }, '▶a+bi': { k: 'conv', name: 'c:rect' }, '▶Hex': { k: 'conv', name: 'b:hex' }, '▶Bin': { k: 'conv', name: 'b:bin' }, '▶Dec': { k: 'conv', name: 'b:dec' }, '▶Oct': { k: 'conv', name: 'b:oct' }, '▶DMS': { k: 'conv', name: 'dms' }, '▶Pfactor': { k: 'conv', name: 'pfactor' },
@@ -276,7 +276,7 @@ export function toTokens(l: Line): Tok[] {
       case 'ans': out.push({ k: 'ans' }); break;
       case 'nPr': case 'nCr': out.push({ k: 'inf', name: s }); break;
       default:
-        if (/^[a-dtxyz]$/.test(s) || s === 'rand' || /^L[123]$/.test(s) || STAT_NAMES.includes(s)) out.push({ k: 'var', name: s }); // L1–L3: Listenname in einer Listenformel
+        if (/^[a-dtxyz]$/.test(s) || s === 'rand' || /^L[123]$/.test(s) || /^\[(A|B|C|Ans|I2|I3)\]$/.test(s) || STAT_NAMES.includes(s)) out.push({ k: 'var', name: s }); // L1–L3: Listenname in einer Listenformel
         else out.push({ k: 'op', v: '+' }); // unbekannt → Syntaxfehler über Parser provozieren
     }
   }

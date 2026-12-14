@@ -165,6 +165,30 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
     arrow.forEach((row, y) => { for (let i = 0; i < 6; i++) if (row[i] === '#') { if (upArrow) fb.set(185 + i, 1 + y); fb.set(185 + i, 62 - y); } });
     return { fb, status };
   }
+  if (c.screen === 'matrix') {
+    // Matrix eingeben oder Ergebnis ansehen (HB-Bilder 56-259, 56-263, 56-265)
+    STYLE.classic = true;
+    // Beim Bearbeiten endet die Klammer eine Zeile früher und die Trennlinie liegt eine Zeile tiefer als beim Ergebnis (56-259 gegen 56-263)
+    const m = c.mxMat(), rows = m.length, cols = m[0].length, x = c.mx, bx = 2 + 63 * cols, bh = 13 * rows - (x.view ? 1 : 2), rule = x.view ? 50 : 51;
+    fb.fill(0, 0, 1, bh); fb.set(1, 0); fb.set(1, bh - 1);
+    fb.fill(bx, 0, 1, bh); fb.set(bx - 1, 0); fb.set(bx - 1, bh - 1);
+    m.forEach((row, i) => row.forEach((v, j) => {
+      const t = classicText(c.cellText(v)), top = 1 + 13 * i;
+      drawText(fb, SMALL, t, 62 + 63 * j - textWidth(SMALL, t), top);
+      if (i === x.r && j === x.c) fb.invert(6 + 63 * j, top - 1, 55, 12);
+    }));
+    fb.fill(0, rule, W, 1);
+    // unten: Name(Zeile,Spalte)=Wert; bei Ergebnissen ist der Name dunkel hinterlegt (nicht änderbar)
+    const LX = x.name === 'Ans' ? [1, 9, 17] : [1], nx = x.name === 'Ans' ? 23 : 8, eq = nx + 34;
+    [...x.name].forEach((l, i) => drawText(fb, SMALL, l, LX[i], 53));
+    drawText(fb, SMALL, '\ue013', nx, 53); drawText(fb, SMALL, String(x.r + 1), nx + 7, 53); drawText(fb, SMALL, '\ue021', nx + 15, 53);
+    drawText(fb, SMALL, String(x.c + 1), nx + 20, 53); drawText(fb, SMALL, '\ue014', nx + 27, 53); drawText(fb, SMALL, '=', eq, 53);
+    if (x.view) fb.invert(0, 52, eq + 7, 12);
+    const vx = eq + 8;
+    if (!c.ed.isEmpty()) { const b = layoutLine(c.ed.line, 'small', { cur: c.ed.cur, blinkOff, insert: c.ed.insert }); b.draw(fb, vx, 53 + b.asc); }
+    else drawText(fb, SMALL, classicText(c.cellFull(m[x.r][x.c])), vx, 53);
+    return { fb, status };
+  }
   if (c.screen === 'table') {
     // Wertetabelle (HB-Bilder 53-246, 54-255): Kopfzeile, drei Zeilen, unten der markierte x-Wert
     STYLE.classic = true;
@@ -258,7 +282,7 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
     // recall: Variablenname kursiv, Wert wie ein Ergebnis gesetzt (kleines E)
     const items: (string | Box)[] = mn.id !== 'recall' ? mn.items[mn.tab]
       : mn.items[0].map(s => row([variable(s[0], 'big'), text('=', 'big'), resultBox(s.slice(2))]));
-    drawMenu(fb, mn.tabs, mn.tab, items, mn.sel, mn.top);
+    drawMenu(fb, mn.tabs, mn.tab, items, mn.sel, mn.top, mn.tabX);
     status.up = mn.top > 0; status.down = mn.top + 3 < mn.items[mn.tab].length;
     return { fb, status };
   }
