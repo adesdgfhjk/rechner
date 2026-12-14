@@ -840,11 +840,11 @@ export class Calc {
     if (!second && (k === 'enter' || k === 'down')) {
       if (this.exprStep < 0) {
         if (this.exprEd.isEmpty()) return;
-        // verwendete Variablen in der Reihenfolge x, y, z, t, a, b, c, d [offen: Reihenfolge am Gerät]
-        const used = new Set<string>();
-        const walk = (l: Line) => l.forEach(n => { if (is2D(n)) n.k.forEach(walk); else if ('xyztabcd'.includes(n.s) && n.s.length === 1) used.add(n.s); });
+        // verwendete Variablen in der Reihenfolge ihres ersten Auftretens: bei z+x zuerst z (IMG_5269, Philipp 14.12.)
+        const used: string[] = [];
+        const walk = (l: Line) => l.forEach(n => { if (is2D(n)) n.k.forEach(walk); else if (n.s.length === 1 && 'xyztabcd'.includes(n.s) && !used.includes(n.s)) used.push(n.s); });
         walk(this.exprEd.line);
-        this.exprVars = [...'xyztabcd'].filter(v => used.has(v));
+        this.exprVars = used;
         this.exprVarEds = this.exprVars.map(v => { const e = new Editor(), val = this.env.vars[v]; e.load(this.toLine(isExact(val) ? formatReal(val, this.numMode()) : fullDec(val))); return e; });
         return this.exprVars.length ? this.exprShow(0) : this.exprRun();
       }

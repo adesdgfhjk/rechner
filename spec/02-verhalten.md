@@ -290,4 +290,5 @@ Quelle: Handbuch S. 66–67, Bilder 67-328 … 67-336 (alle 9 pixelgenau).
 - Wurzel in kleiner Schrift (Zähler eines Ergebnisbruchs, Bild 67-332): dieselbe kräftige Form wie in großer Schrift (Striche 2 Pixel).
 - Komplexe Ergebnisse: Brüche werden dezimal gezeigt (IMG_5175), ganzzahlige Wurzelvielfache bleiben stehen: `4√10+3√5i` (Bild 67-336). Der Randabstand einer Wurzel am Ende steht hinter dem i.
 - Das Zeichen ▸ in der Statusleiste (Bilder 67-329, 67-335, 53-247) zeigt die laufende Mehrfachbelegung einer Taste an (x→y→z, π→e→i).
-- **[offen]** Reihenfolge der Variablenabfrage (jetzt x, y, z, t, a, b, c, d); Cursor beim Öffnen eines vorhandenen Ausdrucks; ob `▼` in der letzten Variablen rechnet (jetzt nur `enter`); √(−2) im Modus a+bi (jetzt `√2i`); Wurzeln mit Nenner und Vielfache von π in komplexen Ergebnissen (jetzt dezimal).
+- Am Gerät geprüft (IMG_5268, IMG_5269): √(−2) im Modus a+bi ergibt `√2i`; die Variablen werden in der Reihenfolge ihres ersten Auftretens abgefragt (bei `z+x` zuerst z).
+- **[offen]** Cursor beim Öffnen eines vorhandenen Ausdrucks; ob `▼` in der letzten Variablen rechnet (jetzt nur `enter`); Wurzeln mit Nenner und Vielfache von π in komplexen Ergebnissen (jetzt dezimal).
