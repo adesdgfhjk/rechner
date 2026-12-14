@@ -270,7 +270,7 @@ describe('Tastenfolgen', () => {
     const q = calc('2nd table enter'); expect(q.screen).toBe('expr');
     keys(q, '2nd mode'); expect(q.screen).toBe('home');
     // Fehler bei der Eingabe eines Werts
-    expect(calc('2nd table xvar enter clear 1 div 0 enter').error!.code).toBe('DIV_ZERO');
+    expect(calc('2nd table xvar enter clear 1 div 0 enter').error!.code).toBe('DIV0');
   });
   test('Funktionstabelle (HB S. 51–53)', () => {
     // f(x) = 3600 − 450x; f(8) auf dem Hauptbildschirm (Bild 53-251)
