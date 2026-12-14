@@ -54,7 +54,7 @@ function stack(top: Box, bottom: Box, gap: number): { w: number; draw: (fb: FB, 
 }
 
 // Darstellung der Zeichen-Knoten
-const SHOW: Record<string, string> = { '*': '∗', '∗': '∗', '-': '−', '~': '⁻', '/': '/', 'E': 'ᴇ', '→': '→', 'nCr': ' nCr ', 'nPr': ' nPr ', '10^(': '\ue012^(' }; // nCr/nPr mit Leerzeichen (HB-Bild 44-205)
+const SHOW: Record<string, string> = { '*': '∗', '∗': '∗', '-': '−', '~': '⁻', '/': '/', 'E': 'ᴇ', '→': '→', 'nCr': ' nCr ', 'nPr': ' nPr ', '10^(': '\ue012^(', '§a': 'a', '§b': 'b' }; // nCr/nPr mit Leerzeichen (HB-Bild 44-205)
 const SHOW_SMALL: Record<string, string> = { '~': '⁻', '-': '−' }; // Negation klein: 4 px breit, hoch gesetzt (HB-Bild 18-080)
 const INVFN = /^(sin|cos|tan|sinh|cosh|tanh)⁻¹\($/;
 

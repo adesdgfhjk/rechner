@@ -38,6 +38,8 @@ const F: [string, string, number, string?][] = [
   ['37-156', 'data data 4 45 down 55 down 55 down 55 enter 2nd mode 2nd data 2 down down enter', 0],
   ['37-157', 'data data 4 45 down 55 down 55 down 55 enter 2nd mode 2nd data 2 down down enter 2 enter', 0],
   ['37-158', 'data data 4 45 down 55 down 55 down 55 enter 2nd mode 2nd data 2 down down enter 2 enter mul 2 enter', 0],
+  ['37-162', 'data data 4 45 down 55 down right 30 down 25 enter 2nd mode 2nd data 3 down down down', 0],
+  ['37-163', 'data data 4 45 down 55 down right 30 down 25 enter 2nd mode 2nd data 3 down down down enter up up up up up up', 0],
   ['49-224', 'data data right', 0],
   ['50-234', 'data data up', 0],
   ['50-235', 'data data right up', 0],

@@ -239,7 +239,17 @@ describe('Tastenfolgen', () => {
     keys(c, '2nd data 1 down down down down down down down enter enter'); expect(last(c)).toBe('1.5'); // StatVars → Q1
     const d = calc('data data 4 45 enter 55 enter right 1 enter 3 enter 2nd mode 2nd data 2 enter right right enter enter'); // Häufigkeiten aus L2
     expect(d.menu!.tabs).toEqual(['1-Var:L1,L2']); expect(d.menu!.items[0].slice(0, 2)).toEqual(['n=4', '\ue019=52.5']);
-    const e = calc('2nd data 2 down down enter'); expect(e.error?.code).toBe('DIM_MISMATCH'); // leere Liste [offen: Fehlerart]
+    const e = calc('2nd data 2 down down enter'); expect(e.error?.code).toBe('STATISTICS');   // leere Liste (IMG_5210)
+    const f = calc('2nd data 1'); expect(f.screen).toBe('msg'); expect(f.msg).toEqual(['Calculate', '1-Var,2-Var Stat', 'or a regression.']); // IMG_5209
+  });
+  test('Statistik mit zwei Listen (HB S. 37–38, IMG_5211–5217)', () => {
+    const c = calc('data data 4 1 enter 2 enter 4 enter right 3 enter 5 enter 8 enter 2nd mode 2nd data 3 down down down enter');
+    expect(c.menu!.tabs).toEqual(['2-Var:L1,L2,1']);
+    expect(c.menu!.items[0]).toEqual(['n=3', '\ue019=2.333333333', 'Sx=1.527525232', 'σx=1.247219129', '\ue01a=5.333333333', 'Sy=2.516611478', 'σy=2.054804668',
+      '∑x=7', '∑x²=21', '∑y=16', '∑y²=98', '∑xy=45', 'a=1.6428571429', 'b=1.5', 'r²=0.994360902', 'r=0.997176465', "x'(", "y'(", 'minX=1', 'maxX=4', 'minY=3', 'maxY=8']);
+    keys(c, 'up up up up up enter 4 rpar enter'); expect(last(c)).toBe('8.071428571');   // y'(4) = a∗4+b
+    keys(c, '2nd data 1 up up up up up up enter 8 rpar enter'); expect(last(c)).toBe('3.956521739'); // x'(8)
+    keys(c, '2nd data 1 down down down down down down down down down down down down enter mul 14 enter'); expect(last(c)).toBe('23'); // a∗14: a ist intern genau 23/14
   });
   test('Überschreiben ist Standard, 2nd delete fügt ein', () => {
     const c = calc('1 2 3 left left 9 enter');

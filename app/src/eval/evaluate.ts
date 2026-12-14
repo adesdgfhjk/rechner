@@ -363,6 +363,13 @@ function fn(name: string, a: Real[], env: Env, base?: Real): Real {
       return sign(a[0]) < 0 ? sub(a[0], a[1]) : add(a[0], a[1]);
     }
     case 'abs': arity(1); return sign(a[0]) < 0 ? neg(a[0]) : a[0];
+    // Vorhersage aus der letzten Regressionsgeraden y = ax + b (HB S. 35)
+    case 'xprime': case 'yprime': {
+      arity(1);
+      const ra = env.vars['§a'], rb = env.vars['§b'];
+      if (!ra || !rb) throw new CalcError('STATISTICS');
+      return name === 'yprime' ? R.dec(toDec(add(mul(ra, a[0]), rb))) : R.dec(toDec(div(add(a[0], neg(rb)), ra)));
+    }
     case 'round': {
       arity(2);
       const k = Number(needInt(a[1]));

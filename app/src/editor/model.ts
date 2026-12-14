@@ -190,7 +190,7 @@ const FN_MAP: Record<string, string> = {
   'sin(': 'sin', 'cos(': 'cos', 'tan(': 'tan', 'sin⁻¹(': 'asin', 'cos⁻¹(': 'acos', 'tan⁻¹(': 'atan',
   'sinh(': 'sinh', 'cosh(': 'cosh', 'tanh(': 'tanh', 'sinh⁻¹(': 'asinh', 'cosh⁻¹(': 'acosh', 'tanh⁻¹(': 'atanh',
   'ln(': 'ln', 'log(': 'log', 'abs(': 'abs', 'round(': 'round', 'iPart(': 'iPart', 'fPart(': 'fPart', 'int(': 'int',
-  'randint(': 'randint', 'angle(': 'angle', 'conj(': 'conj', 'real(': 'real', 'imag(': 'imag', 'not(': 'not', "2's(": 'twos', 'min(': 'min', 'max(': 'max', 'mod(': 'mod', 'lcm(': 'lcm', 'gcd(': 'gcd',
+  'randint(': 'randint', "x'(": 'xprime', "y'(": 'yprime', 'angle(': 'angle', 'conj(': 'conj', 'real(': 'real', 'imag(': 'imag', 'not(': 'not', "2's(": 'twos', 'min(': 'min', 'max(': 'max', 'mod(': 'mod', 'lcm(': 'lcm', 'gcd(': 'gcd',
   'P▶Rx(': 'PRx', 'P▶Ry(': 'PRy', 'R▶Pr(': 'RPr', 'R▶Pθ(': 'RPt',
 };
 const POST: Record<string, Tok> = {

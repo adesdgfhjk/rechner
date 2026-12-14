@@ -4,7 +4,7 @@ import { SQ_FLAT, INV_FLAT } from '../editor/classic';
 import { parse } from '../eval/parse';
 import { GROUPS, gridItems } from '../eval/units';
 import { CONSTS, constNode } from '../eval/consts';
-import { oneVar, STAT_NAMES } from '../eval/stats';
+import { oneVar, twoVar, STAT_NAMES } from '../eval/stats';
 import { run, newEnv, Env, Angle } from '../eval/evaluate';
 import { CalcError, ErrCode } from '../num/errors';
 import { NumMode } from '../num/format';
@@ -162,7 +162,7 @@ export class Calc {
       case 'mode': return this.modeKey(k, second);
       case 'menu': return this.menuKey(k, second);
       case 'grid': return this.gridKey(k, second);
-      case 'msg': this.msg = null; this.screen = 'home'; return;
+      case 'msg': this.msg = null; this.msgMid = false; this.screen = 'home'; return;
       case 'setop': return this.setopKey(k, second, wasMulti);
       case 'data': return this.dataKey(k, second, wasMulti);
       case 'wiz': return this.wizKey(k, second);
@@ -446,8 +446,13 @@ export class Calc {
       case 'names': e.type(item); return;
       case 'statreg':
         // StatVars zeigt die letzte Ergebnisliste; die Regressionen und Verteilungen folgen (6c Teil 2, 6d)
-        if (m.tab === 0 && m.sel === 0 && this.stat) return this.openStatVars();
+        if (m.tab === 0 && m.sel === 0) {
+          if (this.stat) return this.openStatVars();
+          // noch nichts berechnet: Hinweis des Geräts (IMG_5209)
+          this.msg = ['Calculate', '1-Var,2-Var Stat', 'or a regression.']; this.msgMid = true; this.screen = 'msg'; return;
+        }
         if (m.tab === 0 && m.sel === 1) return this.openWiz('var1');
+        if (m.tab === 0 && m.sel === 2) return this.openWiz('var2');
         return;
       case 'statvars': e.type(this.stat!.items[m.sel][0]); return; // Variablenzeichen in die Rechenzeile (HB-Bild 37-157)
       case 'reset':
@@ -665,15 +670,27 @@ export class Calc {
   private seqTarget = 0;
   private wizEd: Editor | null = null;
   /** letzte Statistik: Titel und Ergebnisse in der Reihenfolge der Ergebnisliste */
-  stat: { title: string; items: [string, Real][] } | null = null;
+  /** Hinweis ohne Kopfzeile, alle Zeilen in der Bildmitte (IMG_5209) */
+  msgMid = false;
+  stat: { title: string; items: [string, Real | null][] } | null = null;
   private wizBack: Screen = 'data';
   private openStatVars() {
     const st = this.stat!;
-    this.menu = { id: 'statvars', tabs: [st.title], items: [st.items.map(([k, v]) => `${k}=${formatReal(v, this.numMode())}`)], tab: 0, sel: 0, top: 0 };
+    this.menu = { id: 'statvars', tabs: [st.title], items: [st.items.map(([k, v]) => (v === null ? k : `${k.replace('§', '')}=${k.startsWith('§') ? coefText(v) : formatReal(v, this.numMode())}`))], tab: 0, sel: 0, top: 0 };
     this.screen = 'menu';
   }
-  private openWiz(id: 'sum' | 'sortUp' | 'sortDown' | 'seq' | 'var1') {
+  private openWiz(id: 'sum' | 'sortUp' | 'sortDown' | 'seq' | 'var1' | 'var2') {
     this.wizBack = this.ret;
+    if (id === 'var2') {
+      // HB-Bild 37-162
+      const L = (label: string, lx: number, sel: number): WizRow => ({ label, lx, opts: ['L1', 'L2', 'L3'], xs: [73, 97, 121], sel });
+      this.wiz = {
+        id, title: '2-VAR STATS', button: 'CALC', focus: 0, cur: 0,
+        rows: [L('xDATA:', 10, 0), L('yDATA:', 12, 1), { label: 'FREQ:', lx: 20, opts: ['ONE', 'L1', 'L2', 'L3'], xs: [64, 97, 121, 145], sel: 0 }],
+      };
+      this.screen = 'wiz';
+      return;
+    }
     if (id === 'var1') {
       // HB-Bild 37-155: Optionen der Datenzeile ab 73, der Häufigkeitszeile ab 64 (ONE) und 97
       this.wiz = {
@@ -777,14 +794,15 @@ export class Calc {
   }
   private wizDone() {
     const w = this.wiz!;
-    if (w.id === 'var1') {
-      const d = w.rows[0].sel, f = w.rows[1].sel;
+    if (w.id === 'var1' || w.id === 'var2') {
+      const two = w.id === 'var2', d = w.rows[0].sel, e = two ? w.rows[1].sel : 0, f = w.rows[two ? 2 : 1].sel;
       this.wizExit();
       try {
-        const items = oneVar(this.lists[d], f === 0 ? null : this.lists[f - 1]);
-        this.stat = { title: `1-Var:L${d + 1},${f === 0 ? '1' : 'L' + f}`, items };
+        const fr = f === 0 ? null : this.lists[f - 1], fn = f === 0 ? '1' : 'L' + f;
+        const items = two ? twoVar(this.lists[d], this.lists[e], fr) : oneVar(this.lists[d], fr);
+        this.stat = { title: two ? `2-Var:L${d + 1},L${e + 1},${fn}` : `1-Var:L${d + 1},${fn}`, items };
         for (const k of STAT_NAMES) delete this.env.vars[k];
-        for (const [k, v] of items) this.env.vars[k] = v;
+        for (const [k, v] of items) if (v) this.env.vars[k] = v;
         this.openStatVars();
       } catch (err) {
         if (err instanceof CalcError) { this.error = { code: err.code }; this.screen = 'error'; } else throw err;
@@ -970,4 +988,14 @@ export function classicLine(s: string): Line {
     out.push(ch(c === '/' ? '⁄' : c === ' ' ? '␣' : c === '-' ? (out.length ? '-' : '~') : c));
   }
   return out;
+}
+
+/** Regressionskoeffizient mit der größten Genauigkeit, die in 12 Zeichen passt (IMG_5214: a=1.6428571429) [offen: Regel aus einem Foto] */
+export function coefText(v: Real): string {
+  const t = formatReal(v, FLOAT);
+  if (isExact(v) || /E/.test(t)) return t;
+  const full = fullDec(v);
+  if (full.length <= 12) return full;
+  for (let p = 13; p >= 1; p--) { const u = String(Number(Number(full).toPrecision(p))); if (u.length <= 12) return u; }
+  return t;
 }

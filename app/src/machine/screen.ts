@@ -157,7 +157,8 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
   }
   if (c.screen === 'msg' && c.msg) {
     // Zeile 1 oben, die weiteren Zeilen ab Zeile 24 (HB-Bild 46-214)
-    c.msg.forEach((t, i) => drawText(fb, BIG, t, Math.floor((W - textWidth(BIG, t)) / 2) + 1, i === 0 ? 1 : 9 + 16 * i)); // zentriert
+    // dreizeilige Hinweise stehen in den Zeilen 9, 25, 41 (IMG_5209)
+    c.msg.forEach((t, i) => drawText(fb, BIG, t, Math.floor((W - textWidth(BIG, t)) / 2) + 1, i === 0 && !c.msgMid ? 1 : 9 + 16 * i)); // zentriert
     return { fb, status };
   }
   if (c.screen === 'setop') {
