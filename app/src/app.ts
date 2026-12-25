@@ -12,9 +12,10 @@ load(calc);
 
 const lcd = document.getElementById('lcd') as HTMLCanvasElement;
 const st = (id: string) => document.getElementById(id)!;
-// Blinken (Philipp 25.12., am Gerät gestoppt): zehnmal Aufleuchten in 9,5 s → Periode 1,056 s. Der Block erscheint schlagartig,
-// verblasst langsam und bleibt danach etwa 0,3 s weg. [offen: genaue Form des Verblassens – jetzt kurz voll, dann gleichmäßig]
-const BLINK_PERIOD = 9500 / 9, BLINK_GAP = 300, BLINK_ON = BLINK_PERIOD - BLINK_GAP, BLINK_HOLD = 200;
+// Blinken (Philipp 25.12., am Gerät gestoppt): zehnmal Aufleuchten in 9,5 s → Periode 1,056 s; danach etwa 0,3 s weg.
+// Das lange Verblassen über die ganze Leuchtzeit wirkte in der App unnatürlich (Philipp 25.12.). Kompromiss: der Block steht
+// die meiste Zeit voll da und geht am Ende kurz und weich aus – wie ein träges LCD, ohne hartes Umschalten.
+const BLINK_PERIOD = 9500 / 9, BLINK_GAP = 300, BLINK_ON = BLINK_PERIOD - BLINK_GAP, BLINK_HOLD = BLINK_ON - 160;
 let blinkStart = 0;
 let blinkTimer = 0;
 let lastAlpha = -1;
@@ -23,11 +24,12 @@ function blinkAlpha(now: number): number {
   const t = (now - blinkStart) % BLINK_PERIOD;
   if (t >= BLINK_ON) return 0;
   if (t <= BLINK_HOLD) return 1;
-  return 1 - (t - BLINK_HOLD) / (BLINK_ON - BLINK_HOLD);
+  const f = 1 - (t - BLINK_HOLD) / (BLINK_ON - BLINK_HOLD);
+  return f * f * (3 - 2 * f); // weicher Übergang
 }
 
 function draw() {
-  const alpha = Math.round(blinkAlpha(performance.now()) * 16) / 16;
+  const alpha = Math.round(blinkAlpha(performance.now()) * 8) / 8;
   lastAlpha = alpha;
   // beide Zustände zeichnen; wo sie sich unterscheiden, wird überblendet
   const { fb, status } = render(calc, false);
@@ -52,9 +54,9 @@ function restartBlink() {
   // etwa 25 Bilder je Sekunde; neu gezeichnet wird nur, wenn sich die Deckkraft ändert
   blinkTimer = window.setInterval(() => {
     if (document.hidden) return;
-    const a = Math.round(blinkAlpha(performance.now()) * 16) / 16;
+    const a = Math.round(blinkAlpha(performance.now()) * 8) / 8;
     if (a !== lastAlpha) draw();
-  }, 40);
+  }, 30);
 }
 
 let saveTimer = 0;
