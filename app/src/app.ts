@@ -42,7 +42,7 @@ function draw() {
   st('sfix').style.visibility = status.fix ? 'visible' : 'hidden';
   // feste Felder der Statuszeile: nur ein- und ausschalten
   const lit = new Set<string>([status.base, status.notation, status.angle]);
-  document.querySelectorAll<HTMLElement>('#status .seg').forEach(e => { e.style.visibility = lit.has(e.dataset.seg!) ? 'visible' : 'hidden'; });
+  document.querySelectorAll<HTMLElement>('#status .seg').forEach(e => { e.style.visibility = e.dataset.seg!.split(' ').some(n => lit.has(n)) ? 'visible' : 'hidden'; });
   st('sup').style.visibility = status.up ? 'visible' : 'hidden';
   st('sdown').style.visibility = status.down ? 'visible' : 'hidden';
   st('smulti').style.visibility = status.multi ? 'visible' : 'hidden';
