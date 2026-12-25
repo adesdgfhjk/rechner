@@ -346,4 +346,19 @@ Quelle: Handbuch S. 60–61, Bilder 60-291 … 61-298 (alle 8 pixelgenau).
 - Grad 2 exakt über die Lösungsformel, zuerst die Lösung mit +√. Grad 3: eine reelle Nullstelle numerisch, dann Grad 2; ist die Nullstelle ein Bruch mit kleinem Nenner, der die Gleichung genau erfüllt, wird exakt weitergerechnet.
 - Seite STORE (Bild 61-297): ohne Titel; je Lösung `STORE x1:` mit `No x y z t` (ab x = 77, 103, 121, 137, 153), darunter `QuadEQ→:` mit `No f(x) g(x)` (ab 77, 103, 140); Schaltfläche STORE zwei Spalten weiter links als üblich.
 - Danach bei Grad 2 die Scheitelpunktform (Bild 61-298): Titel `FORM:  a(x−h)²+k=0`, Zeilen `a=`, `h=`, `k=`, unten `SOLVE AGAIN` (pulsiert, wenn gewählt) und `QUIT`. SOLVE AGAIN führt zum Menü, QUIT zum Hauptbildschirm.
-- **[offen]** Reihenfolge der Lösungen bei Grad 3; Seite nach STORE bei Grad 3 (jetzt Titel mit der Gleichung, SOLVE AGAIN/QUIT); Beschriftung `CubicEQ→:`; ob `▼` im letzten Koeffizienten rechnet (jetzt ja).
+- Grad 3 am Gerät geprüft (IMG_6160–6164, 25.12.): x³−6x²+11x−6 liefert x1=3, x2=2, x3=1 (reelle Lösungen von groß nach klein). Die Seite STORE hat vier Zeilen (`STORE x1:` … `STORE x3:`, `CubicEQ→:`), darunter direkt `SOLVE AGAIN` und `QUIT`; eine Schaltfläche STORE und eine weitere Seite gibt es nicht. `▼` führt von der letzten Zeile auf SOLVE AGAIN.
+- **[offen]** Wann bei Grad 3 gespeichert wird (jetzt: mit `enter` auf SOLVE AGAIN oder QUIT, wie bei den Verteilungen); Reihenfolge bei komplexen Lösungen (jetzt reelle zuerst); ob `▼` im letzten Koeffizienten rechnet (jetzt ja).
+
+## 2.27 Gleichungssysteme: `2nd` `tan` (Schritt 7e, 25.12.2026)
+
+Quelle: Handbuch S. 61–64, Bilder 62-299 … 64-319 (alle 21 pixelgenau).
+
+- Menü `SYSTEM SOLVER` mit `1:2x2 Linear EQs` und `2:3x3 Linear Sys`.
+- Eingabe 2×2 (Bild 62-300): zwei Zeilen `( a)x + ( b)y= c` in kleiner Schrift, Zeilen ab 1 und 13. Ein negativer zweiter Koeffizient steht als `- ( |b|)` (Bild 62-301). Markiert ist das Klammerpaar samt Wert (55 Spalten).
+- Eingabe 3×3 (Bild 63-308): erweiterte Matrix mit Klammern, gepunkteten Linien bei x = 48 und 96, durchgezogener Linie bei x = 144; Werte rechtsbündig an 47, 95, 143, 191; Markierung 43 Spalten breit.
+- Beide: Schaltfläche `SOLVE` rechts in Zeile 39, Linie in Zeile 51, darunter der Wert der markierten Zelle bzw. die laufende Eingabe (klassische Zeile). Alle Werte beginnen bei 0.
+- Tasten wie im Matrix-Bildschirm: `enter` übernimmt und geht in Leserichtung weiter, nach dem letzten Wert auf SOLVE; Pfeile bewegen die Markierung, `▼` aus der letzten Zeile führt auf SOLVE. `enter` auf SOLVE rechnet.
+- Lösungsseiten: Titel `LINEAR SYSTEM SOLUTION`, `x=…`, `y=…`, `z=…` in großer Schrift (Grundlinie 37), Brüche gestapelt. `◀▶≈` schaltet die Lösung auf Dezimalzahl; ist sie zu lang, endet sie mit einem Dreieck bei x = 183 (Bild 62-303). Die Lösungen werden in x, y, z gespeichert.
+- Unendlich viele Lösungen: erst die Seite `INFINITE SOLUTIONS` (Bild 64-315), dann die geschlossene Form (`x=4-2y-3z`, `y=y`, `z=z`).
+- Letzte Seite: `SOLVE AGAIN` und `QUIT` in Zeile 27, Markierung 13 Zeilen hoch (Bild 62-306); SOLVE AGAIN führt zum Menü. Die gleiche Lage gilt jetzt für die Seite des numerischen Lösers (2.25).
+- **[offen]** Markierung der rechten Seite (2×2) und der vierten Spalte (3×3); Wortlaut ohne Lösung (jetzt `NO SOLUTION`); ob die eingegebenen Werte beim nächsten Aufruf noch da sind (jetzt nein); Schreibweise der geschlossenen Form bei Brüchen; negativer erster Koeffizient im 2×2 (jetzt `(-2)x`); das Handbuch nennt für den ersten Wert `1/3 enter enter` – ob am Gerät zwei `enter` nötig sind.

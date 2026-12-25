@@ -390,6 +390,36 @@ describe('Tastenfolgen', () => {
     const a = calc('2nd cos 1 1 enter 0 enter neg 4 enter up'); expect(a.ps.step).toBe('coef'); expect(a.ps.ci).toBe(2);
     keys(a, 'enter down down down down down enter enter'); expect(a.ps.step).toBe('menu');
   });
+  test('Gleichungssysteme: 2nd tan (HB S. 61–64)', () => {
+    // 2×2 mit Brüchen: x = 149/150, y = 3/25; die Lösungen stehen danach in x und y
+    const c = calc('2nd tan enter 1 frac 3 enter 2 frac 3 enter 37 frac 90 enter 2 frac 5 enter neg 1 frac 5 enter 28 frac 75 enter');
+    expect(c.ss.btn).toBe(true);
+    keys(c, 'enter'); expect(c.ss.step).toBe('sol'); expect(c.ssText(0)).toBe('149/150');
+    keys(c, 'toggle'); expect(c.ssText(0)).toBe('0.9933333333333');
+    keys(c, 'enter'); expect(c.ssText(1)).toBe('3/25');
+    keys(c, 'enter'); expect(c.ss.step).toBe('again');
+    keys(c, 'right enter'); expect(c.screen).toBe('home');
+    keys(c, 'xvar xvar enter'); expect(last(c)).toBe('3/25');
+    // 3×3: 0, 3, −1
+    const d = calc('2nd tan 2 5 enter neg 2 enter 3 enter neg 9 enter 4 enter 3 enter 5 enter 4 enter 2 enter 4 enter neg 2 enter 14 enter enter');
+    expect([0, 1, 2].map(i => d.ssText(i))).toEqual(['0', '3', '-1']);
+    // ▲ von der ersten Lösung zurück zur Eingabe (auf SOLVE), Werte bleiben; Pfeile bewegen die Markierung
+    keys(d, 'up'); expect(d.ss.step).toBe('edit'); expect(d.ss.btn).toBe(true);
+    keys(d, 'up'); expect([d.ss.r, d.ss.c]).toEqual([2, 3]);
+    keys(d, 'left up'); expect([d.ss.r, d.ss.c]).toEqual([1, 2]);
+    // unendlich viele Lösungen in geschlossener Form (HB-Bilder 64-315 … 64-318)
+    const u = calc('2nd tan 2 1 enter 2 enter 3 enter 4 enter 2 enter 4 enter 6 enter 8 enter 3 enter 6 enter 9 enter 12 enter enter');
+    expect(u.ss.step).toBe('info'); expect(u.ss.kind).toBe('infinite');
+    keys(u, 'enter'); expect([0, 1, 2].map(i => u.ssText(i))).toEqual(['4-2y-3z', 'y', 'z']);
+    // Rang 2: x+z=1, y−z=2 → x=1−z, y=2+z, z=z
+    const v = calc('2nd tan 2 1 enter 0 enter 1 enter 1 enter 0 enter 1 enter neg 1 enter 2 enter 0 enter 0 enter 0 enter 0 enter enter enter');
+    expect([0, 1, 2].map(i => v.ssText(i))).toEqual(['1-z', '2+z', 'z']);
+    // keine Lösung: x+y=1, x+y=2
+    const k = calc('2nd tan 1 1 enter 1 enter 1 enter 1 enter 1 enter 2 enter enter');
+    expect(k.ss.kind).toBe('none'); keys(k, 'enter'); expect(k.ss.step).toBe('again');
+    // SOLVE AGAIN führt zum Menü
+    keys(k, 'enter'); expect(k.ss.step).toBe('menu');
+  });
   test('Ausdruck auswerten: 2nd table (HB S. 66–67)', () => {
     // 2x+z mit x = 1/4 und z = √27 (Bild 67-332); die Variablen behalten die Werte
     const c = calc('2nd table clear 2 xvar add xvar xvar xvar enter clear 1 frac 4 enter clear 2nd sq 27 enter');

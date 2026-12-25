@@ -7,6 +7,7 @@ import { CONSTS, constNode } from '../eval/consts';
 import type { Mat, Vec } from '../eval/matrix';
 import { solve1, nearFraction } from '../eval/solve';
 import { quadRoots, cubicRoots, vertexForm } from '../eval/poly';
+import { solveLinear } from '../eval/linsys';
 import { oneVar, twoVar, regression, REGS, binomPdf, binomCdf, poissonPdf, poissonCdf, normalPdf, normalCdf, invNormal, realOf, numOf, RegKind, STAT_NAMES } from '../eval/stats';
 import { run, newEnv, Env, Angle } from '../eval/evaluate';
 import { CalcError, ErrCode } from '../num/errors';
@@ -31,7 +32,7 @@ export const DEFAULT_MODE: Mode = { angle: 'deg', notation: 'normal', fix: null,
 
 export type Entry = { input: Line; value: Real; text: string; approx?: boolean; toggled?: boolean; n?: number }; // n: Zähler der gespeicherten Operation
 export type Menu = { id: string; tabs: string[]; items: string[][]; tab: number; sel: number; top: number; tabX?: (number | null)[] };
-export type Screen = 'home' | 'mode' | 'menu' | 'grid' | 'setop' | 'msg' | 'error' | 'splash' | 'data' | 'wiz' | 'func' | 'table' | 'expr' | 'matrix' | 'nsolv' | 'poly';
+export type Screen = 'home' | 'mode' | 'menu' | 'grid' | 'setop' | 'msg' | 'error' | 'splash' | 'data' | 'wiz' | 'func' | 'table' | 'expr' | 'matrix' | 'nsolv' | 'poly' | 'sys';
 
 // Mehrfachtasten (HB S. 5)
 type Variant = { c?: string; d2?: Kind2D };
@@ -145,7 +146,7 @@ export class Calc {
     if (k === '2nd') { this.second = !second; return; }
     // Mehrfachtaste fortsetzen?
     const m = this.variants(k);
-    if (m && !second && this.multi?.key === k && ['home', 'data', 'wiz', 'func', 'table', 'expr', 'matrix', 'nsolv', 'poly'].includes(this.screen)) {
+    if (m && !second && this.multi?.key === k && ['home', 'data', 'wiz', 'func', 'table', 'expr', 'matrix', 'nsolv', 'poly', 'sys'].includes(this.screen)) {
       const prev = m[this.multi.idx];
       this.multi.idx = (this.multi.idx + 1) % m.length;
       const v = m[this.multi.idx];
@@ -179,6 +180,7 @@ export class Calc {
       case 'wiz': return this.wizKey(k, second);
       case 'matrix': return this.matrixKey(k, second, wasMulti);
       case 'poly': return this.polyKey(k, second);
+      case 'sys': return this.sysKey(k, second, wasMulti);
       case 'nsolv': return this.nsolvKey(k, second);
       case 'expr': return this.exprKey(k, second);
       case 'func': return this.funcKey(k, second);
@@ -189,7 +191,7 @@ export class Calc {
 
   // ---------- Hauptbildschirm ----------
   /** Modus CLASSIC: Ein- und Ausgabe in einer Zeile */
-  get classic() { return this.mode.print === 'classic' || this.screen === 'data' || this.screen === 'wiz' || this.screen === 'matrix'; } // Bearbeitungszeile des Dateneditors ist klassisch (HB S. 14)
+  get classic() { return this.mode.print === 'classic' || this.screen === 'data' || this.screen === 'wiz' || this.screen === 'matrix' || (this.screen === 'sys' && this.ss.step === 'edit'); } // Bearbeitungszeile des Dateneditors ist klassisch (HB S. 14)
   /** Mehrfachbelegung einer Taste; im Modus CLASSIC stehen Vorlagen als Text (HB S. 28) */
   private variants(k: Key): Variant[] | undefined {
     const m = MULTI[k];
@@ -289,6 +291,7 @@ export class Calc {
       case 'ee': return this.openMenu('vector');
       case 'sin': return this.openNsolv();
       case 'cos': return this.openPoly();
+      case 'tan': return this.openSys();
       case 'table': return this.openExpr();
       case 'left': e.home(); return;
       case 'right': e.end(); return;
@@ -1137,6 +1140,134 @@ export class Calc {
       if (err instanceof CalcError) { this.nsExit(); this.error = { code: err.code }; this.screen = 'error'; return; }
       throw err;
     }
+  }
+
+  // ---------- Gleichungssysteme: 2nd tan (HB S. 61–64, Bilder 62-299 … 64-319) ----------
+  ss: {
+    step: 'menu' | 'edit' | 'info' | 'sol' | 'again'; n: 2 | 3; sel: number; r: number; c: number; /** Markierung steht auf SOLVE */ btn: boolean;
+    co: Real[][]; kind: 'unique' | 'infinite' | 'none'; vals: Real[]; /** geschlossene Form bei unendlich vielen Lösungen */ texts: string[];
+    si: number; dec: boolean[]; again: number;
+  } = { step: 'menu', n: 2, sel: 0, r: 0, c: 0, btn: false, co: [], kind: 'unique', vals: [], texts: [], si: 0, dec: [], again: 0 };
+  private openSys() {
+    if (!this.wizEd) this.wizEd = this.ed;
+    this.ed = new Editor();
+    this.ss = { step: 'menu', n: 2, sel: 0, r: 0, c: 0, btn: false, co: [], kind: 'unique', vals: [], texts: [], si: 0, dec: [], again: 0 };
+    this.wiz = null;
+    this.screen = 'sys';
+  }
+  private ssExit() {
+    if (this.wizEd) { this.ed = this.wizEd; this.wizEd = null; }
+    this.ret = 'home';
+    this.screen = 'home';
+  }
+  /** Eingabe in die markierte Zelle übernehmen; false bei Fehler */
+  private ssCommit(): boolean {
+    if (this.ed.isEmpty()) return true;
+    try {
+      this.env.base = this.mode.base;
+      this.env.cmode = this.mode.complex;
+      const r = run(parse(toTokens(clone(this.ed.line))), this.env, this.numMode());
+      if (r.mat || r.vec || r.value.t === 'cx') throw new CalcError('DATA_TYPE');
+      this.ss.co[this.ss.r][this.ss.c] = r.value;
+      this.ed.clear();
+      return true;
+    } catch (err) {
+      if (err instanceof CalcError) { this.ret = 'sys'; this.error = { code: err.code }; this.screen = 'error'; return false; }
+      throw err;
+    }
+  }
+  private ssSolve() {
+    const ss = this.ss, res = solveLinear(ss.co), names = ['x', 'y', 'z'].slice(0, ss.n);
+    ss.kind = res.kind; ss.si = 0; ss.again = 0; ss.dec = names.map(() => false); ss.vals = []; ss.texts = [];
+    if (res.kind === 'unique') {
+      // die Lösungen werden automatisch unter x, y, z gespeichert (HB S. 61)
+      ss.vals = res.x;
+      names.forEach((v, i) => { this.env.vars[v] = res.x[i]; });
+      ss.step = 'sol';
+      return;
+    }
+    if (res.kind === 'infinite') {
+      // geschlossene Form: x=4-2y-3z, y=y, z=z (HB-Bilder 64-316 … 64-318)
+      const fmt = (v: Real) => formatReal(v, this.numMode());
+      ss.texts = names.map((v, i) => {
+        if (res.free[i]) return v;
+        let t = isZeroReal(res.konst[i]) ? '' : fmt(res.konst[i]);
+        res.coef[i].forEach((f, k) => {
+          if (isZeroReal(f)) return;
+          const neg = sign(f) < 0, a = fmt(neg ? sub(R.int(0), f) : f);
+          t += (neg ? '-' : t ? '+' : '') + (a === '1' ? '' : a) + names[k];
+        });
+        return t || '0';
+      });
+    }
+    ss.step = 'info';
+  }
+  /** Text der Lösung i: exakt oder, nach ◀▶≈, dezimal */
+  ssText(i: number): string {
+    const ss = this.ss;
+    if (ss.kind !== 'unique') return ss.texts[i];
+    return ss.dec[i] ? this.valueText(R.dec(toDec(ss.vals[i]))) : formatReal(ss.vals[i], this.numMode());
+  }
+  private sysKey(k: Key, second: boolean, wasMulti: { key: Key; idx: number } | null) {
+    const ss = this.ss, n = ss.n;
+    if (second && k === 'mode') { this.ed.clear(); return this.ssExit(); }
+    if (ss.step === 'menu') {
+      if (second) return;
+      if (k === 'up' || k === 'down') { ss.sel = 1 - ss.sel; return; }
+      if (k === '1' || k === '2') ss.sel = Number(k) - 1;
+      if (k === 'enter' || k === '1' || k === '2') {
+        ss.n = ss.sel === 0 ? 2 : 3;
+        // alle Werte beginnen bei 0 (HB-Bilder 62-300, 63-308) [offen: ob die letzten Werte erhalten bleiben]
+        ss.co = Array.from({ length: ss.n }, () => Array.from({ length: ss.n + 1 }, () => R.int(0)));
+        ss.r = 0; ss.c = 0; ss.btn = false; ss.step = 'edit';
+      }
+      return;
+    }
+    if (ss.step === 'edit') {
+      if (ss.btn) {
+        if (second) return;
+        if (k === 'enter') return this.ssSolve();
+        if (k === 'up' || k === 'left') { ss.btn = false; ss.r = n - 1; ss.c = n; }
+        return;
+      }
+      if (second && !['neg', 'sq', 'pow', 'frac', 'lnlog', 'exp', 'pi', 'sin', 'cos', 'tan', '7'].includes(k)) return;
+      const typing = !this.ed.isEmpty();
+      if (!second && k === 'enter') {
+        if (!this.ssCommit()) return;
+        // enter geht in Leserichtung weiter, nach dem letzten Wert auf SOLVE (HB S. 62: 28/75 enter, dann enter = Lösung)
+        if (ss.r === n - 1 && ss.c === n) ss.btn = true;
+        else if (ss.c === n) { ss.r++; ss.c = 0; } else ss.c++;
+        return;
+      }
+      if (!second && (k === 'up' || k === 'down' || ((k === 'left' || k === 'right') && !typing))) {
+        if (!this.ssCommit()) return;
+        if (k === 'up') ss.r = Math.max(0, ss.r - 1);
+        if (k === 'down') { if (ss.r === n - 1) ss.btn = true; else ss.r++; }
+        if (k === 'left') ss.c = Math.max(0, ss.c - 1);
+        if (k === 'right') ss.c = Math.min(n, ss.c + 1);
+        return;
+      }
+      if (!second && k === 'clear') { this.ed.clear(); return; }
+      if (['mode', 'math', 'data', 'table', 'toggle', 'sto', 'on'].includes(k)) return;
+      return this.homeKey(k, second, wasMulti);
+    }
+    if (second) return;
+    if (ss.step === 'info') {
+      // „INFINITE SOLUTIONS“ (HB-Bild 64-315) oder keine Lösung
+      if (k === 'up') { ss.step = 'edit'; ss.btn = true; }
+      else if (k === 'down' || k === 'enter') { if (ss.kind === 'infinite') { ss.step = 'sol'; ss.si = 0; } else { ss.step = 'again'; ss.again = 0; } }
+      return;
+    }
+    if (ss.step === 'sol') {
+      if (k === 'toggle' && ss.kind === 'unique') { ss.dec[ss.si] = !ss.dec[ss.si]; return; }
+      if (k === 'down' || k === 'enter') { if (ss.si < n - 1) ss.si++; else { ss.step = 'again'; ss.again = 0; } }
+      else if (k === 'up') { if (ss.si > 0) ss.si--; else if (ss.kind === 'infinite') ss.step = 'info'; else { ss.step = 'edit'; ss.btn = true; } }
+      return;
+    }
+    // Seite SOLVE AGAIN / QUIT (HB-Bild 62-306)
+    if (k === 'left' || k === 'right') ss.again = 1 - ss.again;
+    else if (k === 'up') { if (ss.kind === 'none') ss.step = 'info'; else { ss.step = 'sol'; ss.si = n - 1; } }
+    else if (k === 'enter') { if (ss.again === 1) this.ssExit(); else this.openSys(); }
   }
 
   // ---------- Polynom-Löser: 2nd cos (HB S. 60–61, Bilder 60-291 … 61-298) ----------

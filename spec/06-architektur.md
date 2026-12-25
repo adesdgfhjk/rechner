@@ -95,3 +95,5 @@ Stand 25.12.: 7a nach Gerätefotos korrigiert, 7b Vektoren gebaut (02, 2.24). Al
 Stand 25.12. mittags: 7b nach Fotos bestätigt, 7c num-solv gebaut (02, 2.25; `eval/solve.ts`). Als Nächstes 7d poly-solv.
 
 Stand 25.12. nachmittags: 7c nach Fotos korrigiert, 7d poly-solv gebaut (02, 2.26; `eval/poly.ts`). Als Nächstes 7e sys-solv.
+
+Stand 25.12. mittags: 7d nach Fotos korrigiert (Grad 3), 7e sys-solv gebaut (02, 2.27; `eval/linsys.ts`). Phase 7 damit vollständig; als Nächstes Phase 8.

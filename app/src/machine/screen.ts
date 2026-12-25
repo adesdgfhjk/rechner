@@ -5,7 +5,7 @@ import { Box, row, text, variable } from '../layout/box';
 import { layoutLine, resultBox, classicText, STYLE } from '../layout/expr';
 import { drawMenu, drawMode, drawGrid, drawWizard, drawWords } from '../layout/screens';
 import { formatReal } from '../num/format';
-import { R, toDec } from '../num/real';
+import { R, toDec, sign, neg, type Real } from '../num/real';
 import { GROUPS, gridShow } from '../eval/units';
 import { Calc, MODE_ROWS, textToLine } from './calc';
 import { ERR_TEXT } from '../num/errors';
@@ -153,7 +153,7 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
       fb.invert(0, 0, drawWords(fb, 'NUMERIC SOLVER', 1, 1), 12);
       const aw = drawWords(fb, 'SOLVE A\ue020AIN', 1, 27), qw = drawWords(null, 'QUIT', 0, 0), qx = 193 - qw;
       drawWords(fb, 'QUIT', qx, 27);
-      if (!blinkOff) { if (ns.again === 1) fb.invert(qx - 1, 26, qw, 12); else fb.invert(0, 26, aw, 12); }
+      if (!blinkOff) { if (ns.again === 1) fb.invert(qx - 1, 25, qw, 13); else fb.invert(0, 25, aw, 13); } // wie HB-Bild 62-306
       const arrowUp = ['..##..', '.####.', '######', '######', '..##..', '..##..', '..##..', '..##..', '..##..', '..##..'];
       arrowUp.forEach((row, y) => { for (let i = 0; i < 6; i++) if (row[i] === '#') fb.set(185 + i, 1 + y); });
       return { fb, status };
@@ -180,14 +180,14 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
     const view = 176 - x0; // rechts bleiben der Marker ▶ und die Pfeilspalte frei (HB-Bild 42-192)
     if (ns?.step === 'sol') {
       // Die Lösung reicht bis an den Bildrand (HB-Bild 60-289). Ist sie länger, endet sie nach ganzen Zeichen
-      // und rechts steht ein Dreieck (IMG_6158: x=⁻1.4142135623▸) [offen: genaue Pixel des Dreiecks]
+      // und rechts steht ein Dreieck (IMG_6158: x=⁻1.4142135623▸; Lage wie HB-Bild 62-303)
       if (x0 + b.w - 1 <= 192) b.draw(fb, x0, base);
       else {
         const off = new FB(b.w + 24, 64);
         b.draw(off, 0, 40);
         const view = Math.floor((181 - x0) / 12) * 12;
         fb.blit(off, 0, 0, view, 64, x0, base - 40);
-        [1, 2, 3, 4, 5, 6, 6, 5, 4, 3, 2, 1].forEach((n, i) => fb.fill(184, base - 13 + i, n, 1));
+        [1, 2, 3, 4, 5, 6, 6, 5, 4, 3, 2, 1].forEach((n, i) => fb.fill(183, base - 13 + i, n, 1));
       }
     } else if (x0 + b.w - 1 <= 184) b.draw(fb, x0, base);
     else {
@@ -243,6 +243,81 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
     // die gewählte Schaltfläche pulsiert (Philipp 25.12. zum numerischen Löser); im Handbuch-Bild 61-298 ist sie gerade dunkel
     if (!blinkOff) { if (ps.again === 1) fb.invert(qx - 1, 52, qw, 12); else fb.invert(0, 52, aw, 12); }
     arrows(true, false);
+    return { fb, status };
+  }
+  if (c.screen === 'sys') {
+    // Gleichungssysteme (HB-Bilder 62-299 … 64-319)
+    const ss = c.ss, n = ss.n, arrow = ['..##..', '.####.', '######', '######', '..##..', '..##..', '..##..', '..##..', '..##..', '..##..'];
+    const arrows = (up: boolean, down: boolean) => arrow.forEach((row, y) => { for (let i = 0; i < 6; i++) if (row[i] === '#') { if (up) fb.set(185 + i, 1 + y); if (down) fb.set(185 + i, 62 - y); } });
+    if (ss.step === 'menu') {
+      drawMenu(fb, ['SYSTEM SOLVER'], 0, ['2x2 Linear EQs', '3x3 Linear Sys'], ss.sel);
+      return { fb, status };
+    }
+    if (ss.step === 'edit') {
+      STYLE.classic = true;
+      const cell = (v: Real) => classicText(c.cellText(v));
+      if (n === 2) {
+        // zwei Zeilen „( a)x + ( b)y= c“; ein negativer zweiter Koeffizient steht als „- ( |b|)“ (HB-Bild 62-301)
+        ss.co.forEach((r, i) => {
+          const top = 1 + 12 * i, minus = sign(r[1]) < 0, t0 = cell(r[0]), t1 = cell(minus ? neg(r[1]) : r[1]), t2 = cell(r[2]);
+          // kräftige Klammern, breites x und eigenes y (Formen aus 62-300)
+          drawText(fb, SMALL, '\ue013', 0, top); drawText(fb, SMALL, t0, 50 - textWidth(SMALL, t0), top); drawText(fb, SMALL, '\ue014', 49, top);
+          drawText(fb, SMALL, '\ue026', 56, top); drawText(fb, SMALL, minus ? '-' : '+', 68, top);
+          drawText(fb, SMALL, '\ue013', 77, top); drawText(fb, SMALL, t1, 127 - textWidth(SMALL, t1), top); drawText(fb, SMALL, '\ue014', 126, top);
+          drawText(fb, SMALL, '\ue027', 133, top); drawText(fb, SMALL, '=', 141, top); drawText(fb, SMALL, t2, 192 - textWidth(SMALL, t2), top);
+          // Markierung: Klammerpaar samt Wert (62-300) [offen: Markierung der rechten Seite]
+          if (!ss.btn && i === ss.r) { const [hx, hw] = [[0, 55], [77, 55], [148, 44]][ss.c]; fb.invert(hx, top - 1, hw, 12); }
+        });
+      } else {
+        // erweiterte Matrix: Klammern, gepunktete Trennlinien, durchgezogene Linie vor der rechten Seite (HB-Bild 63-308)
+        fb.fill(0, 0, 1, 38); fb.set(1, 0); fb.set(1, 37);
+        fb.fill(191, 0, 1, 38); fb.set(190, 0); fb.set(190, 37);
+        for (let y = 0; y < 38; y++) { if (y % 4 < 2) { fb.set(48, y); fb.set(96, y); } fb.set(144, y); }
+        ss.co.forEach((r, i) => r.forEach((v, j) => {
+          const t = cell(v), top = 1 + 12 * i, edge = j === 3 ? 191 : 47 + 48 * j;
+          drawText(fb, SMALL, t, edge - textWidth(SMALL, t), top);
+          if (!ss.btn && i === ss.r && j === ss.c) fb.invert(j === 3 ? 148 : 3 + 48 * j, top - 1, 43, 12); // [offen: Markierung der vierten Spalte]
+        }));
+      }
+      const bw = drawWords(null, 'SOLVE', 0, 0), bx = 193 - bw;
+      drawWords(fb, 'SOLVE', bx, 39);
+      if (ss.btn) fb.invert(bx - 1, 38, bw, 12);
+      fb.fill(0, 51, 191, 1);
+      // unten der Wert der markierten Zelle oder die laufende Eingabe; auf SOLVE bleibt die Zeile leer (62-301)
+      if (!ss.btn) {
+        if (!c.ed.isEmpty()) { const b = layoutLine(c.ed.line, 'small', { cur: c.ed.cur, blinkOff, insert: c.ed.insert }); b.draw(fb, 1, 53 + b.asc); }
+        else drawText(fb, SMALL, classicText(c.cellFull(ss.co[ss.r][ss.c])), 1, 53);
+      }
+      return { fb, status };
+    }
+    if (ss.step === 'info') {
+      // ohne Titel, mittig (HB-Bild 64-315) [offen: Wortlaut ohne Lösung]
+      const t = ss.kind === 'infinite' ? 'INFINITE SOLUTIONS' : 'NO SOLUTION', w = drawWords(null, t, 0, 0);
+      drawWords(fb, t, Math.floor((186 - w) / 2), 14); // mittig links der Pfeilspalte
+      arrows(true, true);
+      return { fb, status };
+    }
+    fb.invert(0, 0, drawWords(fb, 'LINEAR SYSTEM SOLUTION', 1, 1), 12);
+    if (ss.step === 'again') {
+      const aw = drawWords(fb, 'SOLVE A\ue020AIN', 1, 27), qw = drawWords(null, 'QUIT', 0, 0), qx = 193 - qw;
+      drawWords(fb, 'QUIT', qx, 27);
+      if (!blinkOff) { if (ss.again === 1) fb.invert(qx - 1, 25, qw, 13); else fb.invert(0, 25, aw, 13); } // 13 Zeilen hoch (62-306)
+      arrows(true, false);
+      return { fb, status };
+    }
+    // Lösung: Name, Gleichheitszeichen, Wert; zu lange Dezimalzahlen enden mit einem Dreieck (HB-Bild 62-303)
+    const name = ['x', 'y', 'z'][ss.si], pre = row([variable(name, 'big'), text('=', 'big')]);
+    const b = ss.kind === 'unique' ? resultBox(c.ssText(ss.si)) : layoutLine(textToLine(c.ssText(ss.si)), 'big');
+    const base = 37, x0 = 1 + pre.w;
+    pre.draw(fb, 1, base);
+    if (x0 + b.w - 1 <= 182) b.draw(fb, x0, base);
+    else {
+      const off = new FB(b.w + 24, 64);
+      b.draw(off, 0, 40);
+      fb.blit(off, 0, 0, Math.floor((181 - x0) / 12) * 12, 64, x0, base - 40);
+      [1, 2, 3, 4, 5, 6, 6, 5, 4, 3, 2, 1].forEach((k, i) => fb.fill(183, base - 13 + i, k, 1));
+    }
+    arrows(true, true);
     return { fb, status };
   }
   if (c.screen === 'matrix') {
