@@ -461,7 +461,7 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
     const items: (string | Box)[] = mn.id !== 'recall' ? mn.items[mn.tab]
       : mn.items[0].map(s => row([variable(s[0], 'big'), text('=', 'big'), resultBox(s.slice(2))]));
     drawMenu(fb, mn.tabs, mn.tab, items, mn.sel, mn.top, mn.tabX);
-    status.up = mn.top > 0; status.down = mn.top + 3 < mn.items[mn.tab].length;
+    // in Menüs leuchten die Pfeile der Statuszeile nicht – weitere Einträge zeigt das ↓ in der dritten Zeile (22 Handbuch-Bilder, z. B. 22-101, 37-154)
     return { fb, status };
   }
 

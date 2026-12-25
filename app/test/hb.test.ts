@@ -1,6 +1,6 @@
 // Pixelvergleich mit den Bildschirmfotos aus dem Handbuch (Referenz Rang 2, pixelgenau: 192 × 72, davon 8 Zeilen Statusleiste).
 // Quelle: test/ref/hb.json (aus dem PDF entnommen, Schlüssel = Handbuchseite-Bildnummer). Grenze = gemessene Abweichung.
-import { readFileSync, writeFileSync, mkdirSync } from 'fs';
+import { appendFileSync, readFileSync, writeFileSync, mkdirSync } from 'fs';
 import { Calc, Key } from '../src/machine/calc';
 import { render } from '../src/machine/screen';
 import { RECORD } from '../src/lcd/font';
@@ -292,6 +292,42 @@ describe('Pixelvergleich mit Handbuch-Bildern', () => {
       for (let y = 0; y < 64; y++) for (let x = 0; x < 192; x++) if ((ref[y][x] === '#') !== (app[y][x] === '#')) d++;
       if (DUMP) { mkdirSync(DUMP, { recursive: true }); writeFileSync(`${DUMP}/${key}.json`, JSON.stringify({ d, app, ref, glyphs })); }
       expect(d).toBeLessThanOrEqual(max);
+    });
+  }
+});
+
+// ---------- Statuszeile ----------
+// Die Handbuch-Bilder zeigen über der Pixelfläche acht Zeilen mit den Statusanzeigen. Hier wird für jedes geprüfte Bild
+// verglichen, welche Anzeigen leuchten (Spaltenbereiche aus den Bildern; einzelne Bilder sind um bis zu 2 Spalten versetzt).
+function hbStatus(key: string) {
+  const h = HB[key], cols: boolean[] = Array(192).fill(false);
+  for (let y = 0; y < 8; y++) for (let b = 0; b < 24; b++) {
+    const v = parseInt(h.slice((y * 24 + b) * 2, (y * 24 + b) * 2 + 2), 16);
+    for (let i = 0; i < 8; i++) if (v & (128 >> i)) cols[b * 8 + i] = true;
+  }
+  const any = (a: number, b: number) => cols.slice(a, b + 1).some(Boolean);
+  const first = (a: number, b: number) => { for (let x = a; x <= b; x++) if (cols[x]) return x; return -1; };
+  const ang = first(96, 130), not = first(73, 97); // ab Spalte 73: davor endet die Marke L2 (63–71)
+  return {
+    lists: any(0, 8), fix: any(26, 38), base: any(40, 45) ? 'H' : any(45, 50) ? 'B' : any(50, 56) ? 'O' : '',
+    notation: not < 0 ? '' : not < 82 ? 'SCI' : 'ENG',
+    // DEG beginnt bei Spalte 98–102, RAD bei 114–116; GRAD (G + RAD) begänne bei 107–111
+    angle: ang < 0 ? '' : ang <= 104 ? 'DEG' : ang <= 112 ? 'GRAD' : 'RAD',
+    up: any(172, 180), down: any(181, 187), multi: any(188, 191),
+  };
+}
+// [offen] In diesen Bildern zeigt das Handbuch ▲, obwohl der Bildschirm nach clear leer ist: der Verlauf bleibt demnach nach clear
+// erreichbar. Die App leert ihn. Am Gerät zu klären, bevor der Kern geändert wird.
+const STATUS_OPEN = new Set(['56-264', '56-267', '58-274', '58-276', '58-277']);
+describe('Statuszeile wie in den Handbuch-Bildern', () => {
+  for (const [key, seq, , note] of F) {
+    if (STATUS_OPEN.has(key)) continue;
+    test(`Status ${key}`, () => {
+      const c = new Calc(); keys(c, seq);
+      const st = render(c, note !== 'cursor').status, want = hbStatus(key);
+      const got = { lists: st.lists, fix: st.fix, base: st.base, notation: st.notation, angle: st.angle, up: st.up, down: st.down, multi: st.multi };
+      if (process.env.ST_DUMP && JSON.stringify(got) !== JSON.stringify(want)) appendFileSync(process.env.ST_DUMP, key + ' ' + c.screen + ' ' + Object.keys(want).filter(k => (got as Record<string, unknown>)[k] !== (want as Record<string, unknown>)[k]).map(k => `${k}: soll ${(want as Record<string, unknown>)[k]} ist ${(got as Record<string, unknown>)[k]}`).join(', ') + '\n');
+      expect(got).toEqual(want);
     });
   }
 });
