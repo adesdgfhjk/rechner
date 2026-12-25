@@ -390,6 +390,13 @@ describe('Tastenfolgen', () => {
     const a = calc('2nd cos 1 1 enter 0 enter neg 4 enter up'); expect(a.ps.step).toBe('coef'); expect(a.ps.ci).toBe(2);
     keys(a, 'enter down down down down down enter enter'); expect(a.ps.step).toBe('menu');
   });
+  test('Klammern wachsen mit dem Inhalt (IMG_6198, Philipp 25.12.)', () => {
+    // Höhe der öffnenden Klammer = Zahl der Zeilen, in denen ihre gerade Kante (Spalte 3) gesetzt ist
+    const height = (seq: string) => render(calc(seq), true).fb.ascii().split('\n').filter(r => r[3] === '#').length;
+    expect(height('lpar xvar')).toBe(height('lpar')); // normal hoch
+    expect(height('lpar xvar sq')).toBeGreaterThan(height('lpar xvar')); // sofort höher, noch ohne schließende Klammer
+    expect(height('lpar xvar sq rpar')).toBe(height('lpar xvar sq'));
+  });
   test('Ausschalten: 2nd on (off)', () => {
     const c = calc('1 add 1 enter 5 2nd on');
     expect(c.off).toBe(true);

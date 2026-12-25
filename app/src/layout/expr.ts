@@ -114,6 +114,12 @@ export function layoutLine(l: Line, ctx: Ctx, cv: CursorView = null, depth = 0):
         if (desc > 0 || asc > 14) { tall.set(j, { asc, desc }); tall.set(i, { asc, desc }); }
       }
     });
+    // noch offene Klammer: sie wächst sofort mit dem, was bisher hinter ihr steht (Philipp 25.12.: nach „(x“ und x² ist sie gleich höher)
+    for (const j of stack) {
+      const inner = l.slice(j + 1).map(m => nodeBox(m, ctx, null, depth));
+      const asc = Math.max(0, ...inner.map(b => b.asc)), desc = Math.max(0, ...inner.map(b => b.desc));
+      if (desc > 0 || asc > 14) tall.set(j, { asc, desc });
+    }
   }
   l.forEach((n, i) => {
     const inner = cv && cv.cur.path.length > depth && cv.cur.path[depth][0] === i ? cv : null;
