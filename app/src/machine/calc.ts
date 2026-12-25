@@ -478,6 +478,13 @@ export class Calc {
     const m = this.menu!;
     const items = m.items[m.tab];
     if (k === 'clear' || (second && k === 'mode')) { this.screen = this.ret; this.menu = null; return; }
+    // Aus der Ergebnisliste der Statistik führt data in den Listen-Bildschirm, Markierung auf L1(1) (HB S. 39, Bild 39-171)
+    if (m.id === 'statvars' && k === 'data' && !second) {
+      this.menu = null;
+      if (this.ret === 'data') { this.dataCur = { c: 0, r: 0 }; this.dataTop = 0; this.screen = 'data'; return; }
+      this.screen = this.ret;
+      return this.openData();
+    }
     if (k === 'left' || k === 'right') {
       if (m.tabs.length > 1) { m.tab = (m.tab + (k === 'right' ? 1 : m.tabs.length - 1)) % m.tabs.length; m.sel = 0; m.top = 0; }
       return;
@@ -758,12 +765,19 @@ export class Calc {
   /** letzte Statistik: Titel und Ergebnisse in der Reihenfolge der Ergebnisliste */
   /** Hinweis ohne Kopfzeile, alle Zeilen in der Bildmitte (IMG_5209) */
   msgMid = false;
-  stat: { title: string; items: [string, Real | null][]; head?: number } | null = null;
+  stat: { title: string; items: [string, Real | null | 'Error'][]; head?: number } | null = null;
   private wizBack: Screen = 'data';
   /** Ergebnisliste; direkt nach einer Regression nur deren Werte (IMG_5221: a, b, r², r) */
   private openStatVars(only?: number) {
     const st = this.stat!, max = ['§a', '§b', '§c', '§d', 'r²', 'r', 'R²'];
-    const items = (only ? st.items.slice(0, only) : st.items).map(([k, v]) => (v === null ? k : `${k.replace('§', '')}=${max.includes(k) ? coefText(v) : formatReal(v, this.numMode())}`));
+    const items = (only ? st.items.slice(0, only) : st.items).map(([k, v]) => {
+      if (v === null) return k;
+      if (v === 'Error') return `${k}=Error`;
+      // Der Wert füllt die 16 Zeichen der Zeile: gerundet auf so viele Zeichen, wie hinter »n:Name=« Platz haben
+      // (Gerät IMG_5211/5212: x̄=2.3333333333, Sx=1.527525232; HB-Bilder 39-170, 41-190, 42-191)
+      const name = k.replace('§', ''), plain = this.mode.notation === 'normal' && this.mode.fix === null;
+      return `${name}=${plain ? coefText(v, 13 - [...name].length).replace('-', '⁻') : max.includes(k) ? coefText(v) : formatReal(v, this.numMode())}`;
+    });
     this.menu = { id: 'statvars', tabs: [st.title], items: [items], tab: 0, sel: 0, top: 0 };
     this.screen = 'menu';
   }
@@ -1930,7 +1944,7 @@ export class Calc {
         const rest = twoVar(this.lists[d], this.lists[e], fr).filter(([k]) => !['§a', '§b', 'r²', 'r', "x'(", "y'("].includes(k));
         this.stat = { title: `${reg.title}:L${d + 1},L${e + 1},${f === 0 ? '1' : 'L' + f}`, items: [...res, ...rest], head: res.length };
         for (const k of STAT_NAMES) delete this.env.vars[k];
-        for (const [k, v] of this.stat.items) if (v) this.env.vars[k] = v;
+        for (const [k, v] of this.stat.items) if (v && v !== 'Error') this.env.vars[k] = v;
         if (eq) this.funcEds[eq - 1].load(regLine(reg.kind, res.filter(([k]) => k.startsWith('§')).map(([, v]) => fullDec(R.dec(toDec(v))))));
         this.openStatVars(res.length);
       } catch (err) {
@@ -1946,7 +1960,7 @@ export class Calc {
         const items = two ? twoVar(this.lists[d], this.lists[e], fr) : oneVar(this.lists[d], fr);
         this.stat = { title: two ? `2-Var:L${d + 1},L${e + 1},${fn}` : `1-Var:L${d + 1},${fn}`, items };
         for (const k of STAT_NAMES) delete this.env.vars[k];
-        for (const [k, v] of items) if (v) this.env.vars[k] = v;
+        for (const [k, v] of items) if (v && v !== 'Error') this.env.vars[k] = v;
         this.openStatVars();
       } catch (err) {
         if (err instanceof CalcError) { this.error = { code: err.code }; this.screen = 'error'; } else throw err;
@@ -2158,12 +2172,12 @@ export function classicLine(s: string): Line {
 }
 
 /** Regressionskoeffizient mit der größten Genauigkeit, die in 12 Zeichen passt (IMG_5214: a=1.6428571429) [offen: Regel aus einem Foto] */
-export function coefText(v: Real): string {
+export function coefText(v: Real, width = 12): string {
   const t = formatReal(v, FLOAT);
   if (isExact(v) || /E/.test(t)) return t;
   const full = fullDec(v);
-  if (full.length <= 12) return full;
-  for (let p = 13; p >= 1; p--) { const u = String(Number(Number(full).toPrecision(p))); if (u.length <= 12) return u; }
+  if (full.length <= width) return full;
+  for (let p = 13; p >= 1; p--) { const u = String(Number(Number(full).toPrecision(p))); if (u.length <= width) return u; }
   return t;
 }
 

@@ -14,7 +14,7 @@ export const STAT_NAMES = ['n', XBAR, 'Sx', 'σx', '∑x', '∑x²', 'minX', 'Q1
 const dec = (v: Real): Real => (asInt(v) !== null ? v : R.dec(toDec(v)));
 const sub = (a: Real, b: Real) => add(a, mul(b, R.int(-1)));
 
-export function oneVar(xs: Real[], freq: Real[] | null): [string, Real][] {
+export function oneVar(xs: Real[], freq: Real[] | null): [string, Real | 'Error'][] {
   if (!xs.length || (freq && freq.length !== xs.length)) throw new CalcError('STATISTICS');
   const f = freq ?? xs.map(() => R.int(1));
   if (f.some(w => sign(w) < 0)) throw new CalcError('DOMAIN');
@@ -25,21 +25,30 @@ export function oneVar(xs: Real[], freq: Real[] | null): [string, Real][] {
   const sigma = sqrt(div(ss, n));
   const nm1 = sub(n, R.int(1));
   // Sx braucht ganzzahlige Häufigkeiten und mindestens zwei Werte (HB S. 36)
-  const s = sign(nm1) > 0 && asInt(n) !== null ? sqrt(div(ss, nm1)) : null;
+  // Häufigkeiten dürfen Dezimalzahlen sein (Anteile, Gewichte); dann ist Sx nicht definiert und erscheint als »Sx=Error« (HB S. 36, Bild 39-170)
+  const whole = f.every(w => asInt(w) !== null);
+  const s = sign(nm1) > 0 && asInt(n) !== null && whole ? sqrt(div(ss, nm1)) : null;
+  const out: [string, Real | 'Error'][] = [['n', n], [XBAR, mean]];
+  if (s) out.push(['Sx', s]); else if (!whole) out.push(['Sx', 'Error']);
+  out.push(['σx', sigma], ['∑x', sx], ['∑x²', sxx]);
+  const sorted = [...xs].sort(cmp);
+  if (!whole) {
+    // [offen] Median und Quartile bei nicht ganzzahligen Häufigkeiten: am Gerät nicht belegt, hier weggelassen
+    out.push(['minX', sorted[0]], ['maxX', sorted[sorted.length - 1]]);
+    return out.map(([k, v]) => [k, v === 'Error' ? v : dec(v)]);
+  }
   // Median und Quartile über die nach Häufigkeit ausgeschriebene, sortierte Liste; Quartile als Median der unteren und oberen Hälfte
   const all: Real[] = [];
-  xs.forEach((x, i) => { const k = asInt(f[i]); if (k === null) throw new CalcError('DOMAIN'); for (let j = 0n; j < k; j++) all.push(x); });
+  xs.forEach((x, i) => { const k = asInt(f[i])!; for (let j = 0n; j < k; j++) all.push(x); });
   all.sort(cmp);
   const med = (a: Real[]): Real => (a.length % 2 ? a[(a.length - 1) / 2] : div(add(a[a.length / 2 - 1], a[a.length / 2]), R.int(2)));
   const half = Math.floor(all.length / 2), lo = all.slice(0, half), hi = all.slice(all.length - half);
-  const out: [string, Real][] = [['n', n], [XBAR, mean]];
-  if (s) out.push(['Sx', s]);
-  out.push(['σx', sigma], ['∑x', sx], ['∑x²', sxx], ['minX', all[0]]);
+  out.push(['minX', all[0]]);
   if (lo.length) out.push(['Q1', med(lo)]);
   out.push(['Med', med(all)]);
   if (hi.length) out.push(['Q3', med(hi)]);
   out.push(['maxX', all[all.length - 1]]);
-  return out.map(([k, v]) => [k, dec(v)]);
+  return out.map(([k, v]) => [k, v === 'Error' ? v : dec(v)]);
 }
 
 /**

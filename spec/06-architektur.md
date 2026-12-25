@@ -177,3 +177,14 @@ Nachtrag 25.12. (Philipp, IMG_6186/6187):
 - Gerät, IMG_6240: nach `▲ ▲ enter` steht die hohe Eingabezeile allein oben am Rand, vom Verlauf ist nichts zu sehen, nur ▲ leuchtet. Regel in `screen.ts`: Passt der Eintrag direkt über dem untersten nicht ganz ins Bild, steht der unterste allein oben; sonst unten bündig mit angeschnittenem Rest (IMG_6235). Damit stimmen auch 31-147 und 31-148; Stand 277 von 340.
 - Steht der Cursor in einer Integralgrenze, ist das Grenzenfeld 1 Spalte breiter (31-147).
 - Gerät, IMG_6241: ∫₀^π x·sin(x) dx im Bogenmaß zeigt π, und zwar in der Zeile unter dem Integral rechts (▲ und ▼ an). Umgesetzt: Im Bogenmaß wird ein Integral, das ein einfaches Vielfaches von π ist (Nenner bis 12), als π-Wert ausgegeben. Handbuch-Bild 30-142 zeigt π in derselben Zeile; die App hält sich ans Gerät, das Bild bleibt ohne Test. [offen: Nennergrenze; ob das auch in DEG/GRAD und für andere Dezimalergebnisse gilt]
+
+### Handbuch-Bilder Seiten 3–18 und 36–44, Abschluss der Pixeltests (25.12., Nacht)
+
+- Stand: 336 von 340 Handbuch-Bildern in den Pixeltests, 1165 Tests. Die vier ohne Test sind begründet: 25-115 und 26-123 (am Gerät nicht nachstellbar bzw. anderes Verhalten, IMG_6235/6236), 29-138 (2 Pixel starker Bruchstrich, Gerät zeigt 1 Pixel, IMG_6238), 30-142 (π in derselben Zeile, Gerät zeigt es in der Zeile darunter, IMG_6241).
+- Die meisten der 59 neuen Bilder stimmten sofort; sie hatten nur noch keinen Eintrag. Korrekturen, die dabei nötig waren:
+  - Statistik mit einer Liste: Häufigkeiten dürfen Dezimalzahlen sein (Gewichte, Anteile). Vorher kam »Error Domain«. Sx erscheint dann als »Sx=Error« (HB S. 36, Bild 39-170). [offen: Median und Quartile in diesem Fall – am Gerät nicht belegt, hier weggelassen]
+  - Werte der Statistik-Ergebnisliste: gerundet auf so viele Zeichen, wie hinter »n:Name=« in die 16 Zeichen der Zeile passen (Gerät IMG_5211/5212: x̄=2.3333333333, Sx=1.527525232; IMG_5221: a=1.6428571429, r²=0.994360902). Negative Werte mit dem kurzen hochgestellten Minus (40-178).
+  - Bilder 40-178 und 40-179: das Handbuch zeigt die letzte Ziffer von a, b und r abgeschnitten statt gerundet; die App hält sich ans Gerätefoto. Diese beiden Tests haben deshalb eine Toleranz von 120 bzw. 40 Pixeln.
+  - ∑ in den Statistiknamen (∑x, ∑xy …): eigenes Zeichen mit doppelten Balken, volle Zeichenhöhe (40-178). Das Summenzeichen der Vorlage `sum(` ist jetzt `\ue02a`.
+  - Aus der Ergebnisliste der Statistik führt `data` in den Listen-Bildschirm, Markierung auf L1(1) (39-171).
+- Klassischer Modus: `2π ◂▸ enter` und `√(2) ◂▸ enter` ergeben den Dezimalwert in einer Zeile (04-015, 05-021) – bestätigt die Regel »◂▸ in der Eingabe = andere Darstellung«.

@@ -245,8 +245,8 @@ describe('Tastenfolgen', () => {
   test('Statistik mit zwei Listen (HB S. 37–38, IMG_5211–5217)', () => {
     const c = calc('data data 4 1 enter 2 enter 4 enter right 3 enter 5 enter 8 enter 2nd mode 2nd data 3 down down down enter');
     expect(c.menu!.tabs).toEqual(['2-Var:L1,L2,1']);
-    expect(c.menu!.items[0]).toEqual(['n=3', '\ue019=2.333333333', 'Sx=1.527525232', 'σx=1.247219129', '\ue01a=5.333333333', 'Sy=2.516611478', 'σy=2.054804668',
-      '∑x=7', '∑x²=21', '∑y=16', '∑y²=98', '∑xy=45', 'a=1.6428571429', 'b=1.5', 'r²=0.9943609023' /* die letzte Ziffer liegt am Gerät hinter dem Bildrand */, 'r=0.997176465', "x'(", "y'(", 'minX=1', 'maxX=4', 'minY=3', 'maxY=8']);
+    expect(c.menu!.items[0]).toEqual(['n=3', '\ue019=2.3333333333', 'Sx=1.527525232', 'σx=1.247219129', '\ue01a=5.3333333333', 'Sy=2.516611478', 'σy=2.054804668',
+      '∑x=7', '∑x²=21', '∑y=16', '∑y²=98', '∑xy=45', 'a=1.6428571429', 'b=1.5', 'r²=0.994360902' /* die letzte Ziffer liegt am Gerät hinter dem Bildrand */, 'r=0.997176465', "x'(", "y'(", 'minX=1', 'maxX=4', 'minY=3', 'maxY=8']);
     keys(c, 'up up up up up enter 4 rpar enter'); expect(last(c)).toBe('8.071428571');   // y'(4) = a∗4+b
     keys(c, '2nd data 1 up up up up up up enter 8 rpar enter'); expect(last(c)).toBe('3.956521739'); // x'(8)
     keys(c, '2nd data 1 down down down down down down down down down down down down enter mul 14 enter'); expect(last(c)).toBe('23'); // a∗14: a ist intern genau 23/14
@@ -603,16 +603,16 @@ describe('Tastenfolgen', () => {
     const D = 'data data 4 1 enter 2 enter 4 enter right 3 enter 5 enter 8 enter 2nd mode ';
     const c = calc(D + '2nd data 4 down down down down enter');
     expect(c.menu!.tabs).toEqual(['a\ue01d+b:L1,L2,1']);
-    expect(c.menu!.items[0]).toEqual(['a=1.6428571429', 'b=1.5', 'r²=0.9943609023', 'r=0.997176465']); // IMG_5221, IMG_5222
-    keys(c, 'clear 2nd data 1'); expect(c.menu!.items[0].slice(0, 9)).toEqual(['a=1.6428571429', 'b=1.5', 'r²=0.9943609023', 'r=0.997176465', 'n=3', '\ue019=2.333333333', 'Sx=1.527525232', 'σx=1.247219129', '\ue01a=5.333333333']); // ȳ an 9. Stelle (HB S. 41)
+    expect(c.menu!.items[0]).toEqual(['a=1.6428571429', 'b=1.5', 'r²=0.994360902', 'r=0.997176465']); // IMG_5221, IMG_5222
+    keys(c, 'clear 2nd data 1'); expect(c.menu!.items[0].slice(0, 9)).toEqual(['a=1.6428571429', 'b=1.5', 'r²=0.994360902', 'r=0.997176465', 'n=3', '\ue019=2.3333333333', 'Sx=1.527525232', 'σx=1.247219129', '\ue01a=5.3333333333']); // ȳ an 9. Stelle (HB S. 41)
     // Beispiel 2 des Handbuchs: ExpReg für {0,1,2,3,4} und {10,14,23,35,48} (Bild 41-190)
     const e = calc('data data 4 0 enter 1 enter 2 enter 3 enter 4 enter right 10 enter 14 enter 23 enter 35 enter 48 enter 2nd mode 2nd data up up enter down down down down enter');
     expect(e.menu!.tabs).toEqual(['ab^\ue01d:L1,L2,1']);
-    expect(e.menu!.items[0]).toEqual(['a=9.8752598923', 'b=1.4998307325', 'r²=0.9948028114', 'r=0.9973980206']);
+    expect(e.menu!.items[0]).toEqual(['a=9.8752598923', 'b=1.4998307325', 'r²=0.994802811', 'r=0.9973980206']);
     const run = (n: string) => calc(D + '2nd data ' + n + ' down down down down enter').menu!.items[0];
     expect(run('5')).toEqual(['a=2.1428571429']);                                  // PropReg: Σxy/Σx² = 45/21
-    expect(run('7').slice(0, 3)).toEqual(['a=-0.166666667', 'b=2.5', 'c=0.6666666667']); // Parabel durch die drei Punkte
-    expect(run('6')).toEqual(['a=-6.285714286', 'b=9', 'r²=0.9097744361', 'r=-0.953820966']); // RecipReg (IMG_5226, IMG_5227)
+    expect(run('7').slice(0, 3)).toEqual(['a=⁻0.166666667', 'b=2.5', 'c=0.6666666667']); // Parabel durch die drei Punkte
+    expect(run('6')).toEqual(['a=⁻6.285714286', 'b=9', 'r²=0.909774436', 'r=⁻0.953820966']); // RecipReg (IMG_5226, IMG_5227)
     expect(run('9').slice(0, 2).map(t => t.slice(0, 9))).toEqual(['a=2.83333', 'b=3.60673']); // LnReg: unabhängig nachgerechnet
   });
   test('Überschreiben ist Standard, 2nd delete fügt ein', () => {

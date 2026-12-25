@@ -280,7 +280,7 @@ function nodeBox(n: Node, ctx: Ctx, cv: CursorView, depth: number, prev?: Box): 
       // Lage aus den Handbuch-Bildern 20-092 und 20-093: unten „x=Start“ (kursives x, eine Zeile höher als die Ziffern, 10 Spalten breit),
       // Zeichen und obere Grenze mittig darüber; die Klammern des Summanden sind so hoch wie sein Inhalt
       const lo = f(0, small), hi = f(1, small), body = f(2);
-      const sym = text(n.t === 'sum' ? '∑' : '∏', ctx);
+      const sym = text(n.t === 'sum' ? '\ue02a' : '∏', ctx); // Summenzeichen der Vorlage; das ∑ der Statistikwerte hat doppelte Balken (HB-Bild 40-178)
       const xv = text('\ue01f', 'small'), eq = text('=', small);
       const below: Box = { w: 18 + lo.w, asc: lo.asc, desc: lo.desc, draw: (fb, x, b) => { xv.draw(fb, x, b - 1); eq.draw(fb, x + 10, b - 1); lo.draw(fb, x + 18, b); } };
       const lim = Math.max(sym.w, below.w, hi.w);

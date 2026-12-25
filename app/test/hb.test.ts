@@ -339,6 +339,36 @@ const F: [string, string, number, string?][] = [
   ['17-076', '2 ee 5 enter mode down right enter clear enter clear frac 5 ee 3 down 2 ee 4 enter 2nd neg 2nd toggle enter', 0],
   ['11-041', '1 enter clear', 0, 'cursor'], // ▲ leuchtet: im Handbuch steht eine frühere Rechnung im Verlauf
   ['11-043', '1 enter clear 15 sto xvar', 0],
+  ['36-152', 'data data down down down', 0],
+  ['36-153', 'data data 4 45 down 55 down 55 down 55 enter', 0],
+  ['37-159', 'data data down down down', 0],
+  ['37-160', 'data data 4 45 down 55 down right 30 down 25 down', 0],
+  ['37-161', 'data data 4 45 down 55 down right 30 down 25 down 2nd mode 2nd data', 0],
+  ['38-164', 'data data 4 45 down 55 down right 30 down 25 enter 2nd mode 2nd data 3 down down down enter up up up up up up enter 45 rpar enter', 0],
+  ['38-165', 'data data down down down', 0],
+  ['38-166', 'data data 4 data right down down down down', 0],
+  ['38-167', 'data data 4 data right 5 12 down 13 down 10 down 11 down right 1 down dot 5 down 1 down dot 5 enter', 0],
+  ['38-168', 'data data 4 data right 5 12 down 13 down 10 down 11 down right 1 down dot 5 down 1 down dot 5 enter 2nd data', 0],
+  ['38-169', 'data data 4 data right 5 12 down 13 down 10 down 11 down right 1 down dot 5 down 1 down dot 5 enter 2nd data 2 down right right enter', 0],
+  ['39-170', 'data data 4 data right 5 12 down 13 down 10 down 11 down right 1 down dot 5 down 1 down dot 5 enter 2nd data 2 down right right enter enter', 0],
+  ['39-171', 'data data 4 data right 5 12 down 13 down 10 down 11 down right 1 down dot 5 down 1 down dot 5 enter 2nd data 2 down right right enter enter data down down down 15 enter', 0],
+  ['39-172', 'data data 4 data right 5 12 down 13 down 10 down 11 down right 1 down dot 5 down 1 down dot 5 enter 2nd data 2 down right right enter enter data down down down 15 enter 2nd data 2 down right right enter enter', 0],
+  ['39-173', 'data data down down down', 0],
+  ['40-174', 'data data 4 33 down 49 down 65 down 79 down right 5 dot 3 down 14 dot 45 down 20 dot 21 down 38 dot 45 enter', 0],
+  ['40-175', 'data data 4 33 down 49 down 65 down 79 down right 5 dot 3 down 14 dot 45 down 20 dot 21 down 38 dot 45 enter 2nd mode 2nd data', 0],
+  ['40-176', 'data data 4 33 down 49 down 65 down 79 down right 5 dot 3 down 14 dot 45 down 20 dot 21 down 38 dot 45 enter 2nd mode 2nd data 3 down down down', 0],
+  ['40-177', 'data data 4 33 down 49 down 65 down 79 down right 5 dot 3 down 14 dot 45 down 20 dot 21 down 38 dot 45 enter 2nd mode 2nd data 3 down down down enter', 0],
+  ['40-181', 'data data down down down', 0],
+  ['40-178', 'data data 4 33 down 49 down 65 down 79 down right 5 dot 3 down 14 dot 45 down 20 dot 21 down 38 dot 45 enter 2nd mode 2nd data 3 down down down enter down down down down down down down down down down down down down', 120], // letzte Ziffer von a und b: das Handbuch schneidet die Zahl am Bildrand ab, das Gerät rundet auf die Zeilenbreite (IMG_5221: a=1.6428571429)
+  ['40-179', 'data data 4 33 down 49 down 65 down 79 down right 5 dot 3 down 14 dot 45 down 20 dot 21 down 38 dot 45 enter 2nd mode 2nd data 3 down down down enter down down down down down down down down down down down down down down down down down', 40], // letzte Ziffer von r wie bei 40-178
+  ['40-180', 'data data 4 33 down 49 down 65 down 79 down right 5 dot 3 down 14 dot 45 down 20 dot 21 down 38 dot 45 enter 2nd mode 2nd data 3 down down down enter down down down down down down down down down down down down down down down down down enter 55 rpar enter', 0],
+  ['40-182', 'data data 4 1 down 2 down 3 down 4 down 5 down right 5 down 8 down 11 down 14 down 17 enter', 0],
+  ['41-186', 'data data 4', 0],
+  ['41-187', 'data data 4 0 down 1 down 2 down 3 down 4 down right 10 down 14 down 23 down 35 down 48 enter', 0],
+  ['42-195', 'data data down down down', 0],
+  ['69-340', '2nd 8 down down down down', 0],
+  ['44-208', '4 fact enter 52 fact fact 5 enter 8 fact fact fact 3 enter 5 sto 2nd fact 1 enter', 0],
+  ['44-209', '4 fact enter 52 fact fact 5 enter 8 fact fact fact 3 enter 5 sto 2nd fact 1 enter 2nd fact 1 enter', 0],
 ];
 const DUMP = process.env.HB_DUMP;
 describe('Pixelvergleich mit Handbuch-Bildern', () => {
