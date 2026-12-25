@@ -5,18 +5,35 @@ import { paint } from './lcd/render';
 import { KEYS, LABELS, NAV, VIEW } from './keypad/traced';
 import { load, save } from './machine/store';
 
+// als Home-Bildschirm-App gestartet: Mindestabstand unter der Statusleiste (siehe index.html)
+if ((navigator as unknown as { standalone?: boolean }).standalone || matchMedia('(display-mode: standalone)').matches) document.documentElement.classList.add('standalone');
 const calc = new Calc();
 load(calc);
 
 const lcd = document.getElementById('lcd') as HTMLCanvasElement;
 const st = (id: string) => document.getElementById(id)!;
-let blinkOff = false;
+// Blinken (Philipp 25.12., am Gerät gestoppt): zehnmal Aufleuchten in 9,5 s → Periode 1,056 s. Der Block erscheint schlagartig,
+// verblasst langsam und bleibt danach etwa 0,3 s weg. [offen: genaue Form des Verblassens – jetzt kurz voll, dann gleichmäßig]
+const BLINK_PERIOD = 9500 / 9, BLINK_GAP = 300, BLINK_ON = BLINK_PERIOD - BLINK_GAP, BLINK_HOLD = 200;
+let blinkStart = 0;
 let blinkTimer = 0;
+let lastAlpha = -1;
+/** Deckkraft des blinkenden Teils: 1 = voll sichtbar, 0 = weg */
+function blinkAlpha(now: number): number {
+  const t = (now - blinkStart) % BLINK_PERIOD;
+  if (t >= BLINK_ON) return 0;
+  if (t <= BLINK_HOLD) return 1;
+  return 1 - (t - BLINK_HOLD) / (BLINK_ON - BLINK_HOLD);
+}
 
 function draw() {
-  const { fb, status } = render(calc, blinkOff);
+  const alpha = Math.round(blinkAlpha(performance.now()) * 16) / 16;
+  lastAlpha = alpha;
+  // beide Zustände zeichnen; wo sie sich unterscheiden, wird überblendet
+  const { fb, status } = render(calc, false);
+  const off = alpha < 1 ? render(calc, true).fb : undefined;
   const scr = document.getElementById('screen')!, cs = getComputedStyle(scr);
-  paint(lcd, fb, undefined, scr.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
+  paint(lcd, fb, undefined, scr.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), off, alpha);
   st('s2nd').style.visibility = status.second ? 'visible' : 'hidden';
   st('sfix').style.visibility = status.fix ? 'visible' : 'hidden';
   st('sbase').textContent = status.base;
@@ -30,9 +47,14 @@ function draw() {
 }
 
 function restartBlink() {
-  blinkOff = false;
+  blinkStart = performance.now();
   clearInterval(blinkTimer);
-  blinkTimer = window.setInterval(() => { blinkOff = !blinkOff; draw(); }, 500); // [offen: Blinkrhythmus messen]
+  // etwa 25 Bilder je Sekunde; neu gezeichnet wird nur, wenn sich die Deckkraft ändert
+  blinkTimer = window.setInterval(() => {
+    if (document.hidden) return;
+    const a = Math.round(blinkAlpha(performance.now()) * 16) / 16;
+    if (a !== lastAlpha) draw();
+  }, 40);
 }
 
 let saveTimer = 0;

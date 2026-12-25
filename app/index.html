@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Rechner v2">
+<meta name="apple-mobile-web-app-title" content="TI-30X Pro">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#252527">
 <title>Rechner v2</title>
 <style>
@@ -13,13 +15,18 @@
     --body: #252527; --rim: #3a3a3d; --fnkey: #121213; --digit: #8f9297; --op: #535e6b; --k2nd: #a9c6ef; --lab: #a2c4ec;
     --nav: #59626c; --lcd: #aab39b;
     /* Gerätebreite: so breit wie möglich, Höhe darf nicht überlaufen (Seitenverhältnis ca. 1 : 1,9) */
-    --u: min(1vw, calc((100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 192));
+    /* oberer Rand: Statusleiste des iPhones. Als Home-Bildschirm-App meldet iOS hier teils 0, dann gilt der Mindestwert (IMG_6186) */
+    --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px);
+    --vh: 100vh;
+    --u: min(1vw, calc((var(--vh) - var(--st) - var(--sb)) / 194));
   }
+  @supports (height: 100dvh) { :root { --vh: 100dvh; } }
+  html.standalone { --st: max(env(safe-area-inset-top, 0px), 54px); }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; background: var(--body); overflow: hidden; touch-action: manipulation;
     -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
-  body { display: flex; justify-content: center; align-items: center; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+  body { display: flex; justify-content: center; align-items: center; padding: var(--st) 0 var(--sb); height: var(--vh); }
   #dev { width: calc(var(--u) * 100); }
   /* Display ohne schwarzen Rahmen: liegt mit runden Ecken im Gehäuse, weicher Schatten nach innen (oben etwas stärker) */
   #bezel { margin: 0 calc(var(--u) * 1.5) calc(var(--u) * 5); padding: calc(var(--u) * 1.5); }

@@ -5,7 +5,8 @@ export const DEFAULT_STYLE: LcdStyle = { bg: '#aab39b', on: '#141711', ghost: 'r
 
 /** Malt den Pixelpuffer auf ein Canvas, das die verfügbare Breite voll ausnutzt. Pixelkanten liegen immer auf
  *  ganzen Gerätepixeln (gestochen scharf); bei krummem Maßstab sind einzelne LCD-Pixel 1 Gerätepixel breiter. */
-export function paint(cv: HTMLCanvasElement, fb: FB, st: LcdStyle = DEFAULT_STYLE, availCss?: number) {
+/** off/alpha: zweiter Zustand (blinkender Teil ausgeblendet) und Deckkraft des ersten; unterschiedliche Pixel werden überblendet. */
+export function paint(cv: HTMLCanvasElement, fb: FB, st: LcdStyle = DEFAULT_STYLE, availCss?: number, off?: FB, alpha = 1) {
   const dpr = window.devicePixelRatio || 1;
   const cssW = availCss ?? (cv.clientWidth || W * 2);
   const pw = Math.max(W, Math.round(cssW * dpr)), s = pw / W; // Gerätepixel pro LCD-Pixel (darf krumm sein)
@@ -20,9 +21,16 @@ export function paint(cv: HTMLCanvasElement, fb: FB, st: LcdStyle = DEFAULT_STYL
   const ex: number[] = [], ey: number[] = [];
   for (let x = 0; x <= W; x++) ex.push(Math.round(x * s));
   for (let y = 0; y <= H; y++) ey.push(Math.round(y * s));
-  for (const on of [false, true]) {
-    g.fillStyle = on ? st.on : st.ghost;
+  // Pixel, die in beiden Zuständen gleich sind, voll oder als Schatten; die übrigen mit der Deckkraft ihres Zustands
+  const A = fb.px, B = off ? off.px : fb.px;
+  const pass: [string, number, (a: boolean, b: boolean) => boolean][] = [
+    [st.ghost, 1, (a, b) => !a && !b], [st.on, 1, (a, b) => a && b], [st.on, alpha, (a, b) => a && !b], [st.on, 1 - alpha, (a, b) => !a && b],
+  ];
+  for (const [color, al, test] of pass) {
+    if (al <= 0) continue;
+    g.fillStyle = color; g.globalAlpha = al;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++)
-      if (!!fb.px[y * W + x] === on) g.fillRect(ex[x], ey[y], ex[x + 1] - ex[x] - gap, ey[y + 1] - ey[y] - gap);
+      if (test(!!A[y * W + x], !!B[y * W + x])) g.fillRect(ex[x], ey[y], ex[x + 1] - ex[x] - gap, ey[y + 1] - ey[y] - gap);
   }
+  g.globalAlpha = 1;
 }
