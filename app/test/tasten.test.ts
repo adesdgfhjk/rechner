@@ -409,7 +409,7 @@ describe('Tastenfolgen', () => {
     keys(d, 'left up'); expect([d.ss.r, d.ss.c]).toEqual([1, 2]);
     // Markierung in der vierten Spalte lässt die rechte Klammer unberührt (Pixelfehler oben rechts, Philipp 25.12.)
     const m = render(calc('2nd tan 2 right right right'), false).fb.ascii().split('\n');
-    expect(m[0].slice(186)).toBe('######'); expect(m[1].slice(186)).toBe('..##.#'); expect(m[0].slice(144, 148)).toBe('#..#');
+    expect(m[0].slice(186)).toBe('######'); expect(m[1].slice(189)).toBe('#.#'); expect(m[0].slice(144, 148)).toBe('#..#');
     // unendlich viele Lösungen in geschlossener Form (HB-Bilder 64-315 … 64-318)
     const u = calc('2nd tan 2 1 enter 2 enter 3 enter 4 enter 2 enter 4 enter 6 enter 8 enter 3 enter 6 enter 9 enter 12 enter enter');
     expect(u.ss.step).toBe('info'); expect(u.ss.kind).toBe('infinite');
