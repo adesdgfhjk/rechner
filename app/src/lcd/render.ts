@@ -1,7 +1,7 @@
 import { FB, W, H } from './fb';
 
 export interface LcdStyle { bg: string; on: string; ghost: string; dot: number }
-export const DEFAULT_STYLE: LcdStyle = { bg: '#aab39b', on: '#141711', ghost: 'rgba(0,0,0,0.035)', dot: 0.9 };
+export const DEFAULT_STYLE: LcdStyle = { bg: '#aab39b', on: '#141711', ghost: 'rgba(0,0,0,0.012)', dot: 0.9 };
 
 /** Malt den Pixelpuffer auf ein Canvas, das die verfügbare Breite voll ausnutzt. Pixelkanten liegen immer auf
  *  ganzen Gerätepixeln (gestochen scharf); bei krummem Maßstab sind einzelne LCD-Pixel 1 Gerätepixel breiter. */
