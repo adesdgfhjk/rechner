@@ -175,6 +175,7 @@ addEventListener('keydown', e => {
   if (k) { e.preventDefault(); press(k); }
 });
 
+document.getElementById('dev')!.classList.add('ready');
 addEventListener('resize', draw);
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(calc); });
 restartBlink();

@@ -27,7 +27,9 @@
     -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
   body { display: flex; justify-content: center; align-items: center; padding: var(--st) 0 var(--sb); height: var(--vh); }
-  #dev { width: calc(var(--u) * 100); }
+  /* erst zeigen, wenn die Tasten aufgebaut sind – sonst steht beim Start kurz nur das Display da */
+  #dev { width: calc(var(--u) * 100); visibility: hidden; }
+  #dev.ready { visibility: visible; }
   /* Display ohne schwarzen Rahmen: liegt mit runden Ecken im Gehäuse, weicher Schatten nach innen (oben etwas stärker) */
   #bezel { margin: 0 calc(var(--u) * 1.5) calc(var(--u) * 5); padding: calc(var(--u) * 1.5); }
   #screen { position: relative; background: var(--lcd); border-radius: calc(var(--u) * 1.6); padding: 0 calc(var(--u) * 1) calc(var(--u) * 1.2); }

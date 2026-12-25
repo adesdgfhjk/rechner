@@ -119,3 +119,5 @@ Nachtrag 25.12. (Philipp, IMG_6186/6187):
 - Icon: aus der echten Oberfläche erzeugt (`app/tools/icon.py`): Anzeigefeld mit x² und Cursor mittig, darunter die ersten vier Tastenreihen.
 - Blinken, Stand 25.12. nachmittags (Philipp): Periode 1,066 s (gemessen 1,056 s; erst 5 % langsamer, dann 4 % schneller gewünscht), Erscheinen 0,07 s eingeblendet, Ausgehen 0,24 s weich; 0,3 s weg. Fehler behoben: unter dem ausgeblendeten Cursor fehlte der Pixelschatten, die Stelle wirkte heller.
 - Einschalten mit `on` dauert 0,4 s; `on` + `clear` im ausgeschalteten Zustand setzt zurück, ebenfalls nach 0,4 s (Philipp 25.12.).
+- Start: das Gerät wird erst eingeblendet, wenn die Tasten aufgebaut sind (`#dev.ready`); vorher stand kurz nur das Display da, weil es fest in der Seite steht und die Tasten erst vom Programm gezeichnet werden.
+- Icon: das alte Icon, Anzeige und 2nd-Farbe aktualisiert, auf 86 % verkleinert für Abstand zu den iOS-Rundungen (`app/tools/icon.py`).
