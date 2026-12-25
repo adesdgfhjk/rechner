@@ -276,7 +276,8 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
         ss.co.forEach((r, i) => r.forEach((v, j) => {
           const t = cell(v), top = 1 + 12 * i, edge = j === 3 ? 191 : 47 + 48 * j;
           drawText(fb, SMALL, t, edge - textWidth(SMALL, t), top);
-          if (!ss.btn && i === ss.r && j === ss.c) fb.invert(j === 3 ? 148 : 3 + 48 * j, top - 1, 43, 12); // [offen: Markierung der vierten Spalte]
+          // die Markierung endet an der letzten Spalte der Ziffer (63-308: 3…45, Ziffer bis 45); in der vierten Spalte also 147…189, die Klammer bleibt frei
+          if (!ss.btn && i === ss.r && j === ss.c) fb.invert(j === 3 ? 147 : 3 + 48 * j, top - 1, 43, 12); // [offen: vierte Spalte am Gerät prüfen]
         }));
       }
       const bw = drawWords(null, 'SOLVE', 0, 0), bx = 193 - bw;
