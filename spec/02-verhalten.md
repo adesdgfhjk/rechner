@@ -368,4 +368,5 @@ Quelle: Handbuch S. 61–64, Bilder 62-299 … 64-319 (alle 21 pixelgenau).
   - Die eingegebenen Werte stehen beim nächsten Aufruf wieder da; 2×2 und 3×3 haben getrennte Werte (bis zum Reset).
   - x+y=1, x+y=1 meldet `INFINITE SOLUTIONS`.
   - Polynom-Löser Grad 3: Auswahl `x` bei `STORE x1:` und danach `2nd quit` speichert nicht (x behält den alten Wert).
-- **[offen]** Tasten im Vorzeichenfeld (jetzt: `(-)` und `−` setzen Minus, `+` setzt Plus, jeweils weiter zum zweiten Wert; andere Eingaben gelten dem zweiten Wert) und sein Aussehen (jetzt 8 Spalten breit markiert, unten `+`/`-`); direkt getippter negativer zweiter Wert (jetzt wird er zu `- ( |b|)`); Wortlaut ohne Lösung (jetzt `NO SOLUTION`); Schreibweise der geschlossenen Form bei Brüchen; negativer erster Koeffizient (jetzt `(-2)x`).
+  - Vorzeichenfeld (IMG_6173–6176): das Zeichen ist 8 Spalten breit markiert, unten steht `Press [+] or [-]`. Nur die Tasten `+` und `−` wirken; `(-)` und Ziffern tun nichts, `enter` geht weiter zum zweiten Wert.
+- **[offen]** ob `+`/`−` im Vorzeichenfeld gleich zum zweiten Wert springen (jetzt ja, nach HB S. 62); direkt getippter negativer zweiter Wert (jetzt wird er zu `- ( |b|)`); Wortlaut ohne Lösung (jetzt `NO SOLUTION`); Schreibweise der geschlossenen Form bei Brüchen; negativer erster Koeffizient (jetzt `(-2)x`); Speichern bei Grad 3 mit `enter` auf QUIT.

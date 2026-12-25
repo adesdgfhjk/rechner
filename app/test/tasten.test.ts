@@ -392,10 +392,12 @@ describe('Tastenfolgen', () => {
   });
   test('Gleichungssysteme: 2nd tan (HB S. 61–64)', () => {
     // 2×2 mit Brüchen: x = 149/150, y = 3/25; die Lösungen stehen danach in x und y
-    // Tastenfolge des Handbuchs (S. 62): nach dem ersten Wert steht die Markierung auf dem Vorzeichen, enter geht weiter; (-) im Vorzeichenfeld setzt Minus
+    // Tastenfolge des Handbuchs (S. 62): nach dem ersten Wert steht die Markierung auf dem Vorzeichen, enter geht weiter; − im Vorzeichenfeld setzt Minus
     const c = calc('2nd tan enter 1 frac 3 enter');
     expect(c.ss.c).toBe(1); // Vorzeichenfeld (Philipp 25.12.)
-    keys(c, 'enter 2 frac 3 enter 37 frac 90 enter 2 frac 5 enter neg 1 frac 5 enter 28 frac 75 enter');
+    // im Vorzeichenfeld wirken nur + und − (IMG_6173–6175: „Press [+] or [-]“); (-) und Ziffern tun nichts
+    keys(c, 'neg 1'); expect(c.ss.c).toBe(1); expect(c.ss.sg[0]).toBe(false);
+    keys(c, 'enter 2 frac 3 enter 37 frac 90 enter 2 frac 5 enter sub 1 frac 5 enter 28 frac 75 enter');
     expect(c.ss.sg).toEqual([false, true]);
     expect(c.ss.btn).toBe(true);
     keys(c, 'enter'); expect(c.ss.step).toBe('sol'); expect(c.ssText(0)).toBe('149/150');

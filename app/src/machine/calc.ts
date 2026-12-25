@@ -1244,11 +1244,11 @@ export class Calc {
       if (second && !['neg', 'sq', 'pow', 'frac', 'lnlog', 'exp', 'pi', 'sin', 'cos', 'tan', '7'].includes(k)) return;
       const typing = !this.ed.isEmpty();
       if (n === 2 && ss.c === 1) {
-        // Vorzeichenfeld zwischen den Summanden (Philipp 25.12.: nach dem ersten Wert steht die Markierung auf „+“, erst das nächste enter
-        // führt zum zweiten Wert; HB S. 62: „1/3 enter enter“). [offen: Tasten im Feld – jetzt setzen (-) und − ein Minus, + ein Plus]
-        if (!second && (k === 'neg' || k === 'sub' || k === 'add')) { ss.sg[ss.r] = k !== 'add'; ss.c = 2; return; }
-        if (!second && !['enter', 'up', 'down', 'left', 'right', 'clear'].includes(k)) ss.c = 2; // Eingabe gilt dem zweiten Wert
-        else if (second) ss.c = 2;
+        // Vorzeichenfeld zwischen den Summanden (IMG_6173–6175): unten steht „Press [+] or [-]“; nur die Tasten + und − wirken,
+        // (-) und Ziffern nicht; enter und die Pfeile gehen weiter. [offen: ob + und − gleich zum zweiten Wert springen – nach HB S. 62 ja]
+        if (second) return;
+        if (k === 'sub' || k === 'add') { ss.sg[ss.r] = k === 'sub'; ss.c = 2; return; }
+        if (!['enter', 'up', 'down', 'left', 'right'].includes(k)) return;
       }
       if (!second && k === 'enter') {
         if (!this.ssCommit()) return;

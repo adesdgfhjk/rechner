@@ -265,7 +265,7 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
           drawText(fb, SMALL, '\ue026', 56, top); drawText(fb, SMALL, minus ? '-' : '+', 68, top);
           drawText(fb, SMALL, '\ue013', 77, top); drawText(fb, SMALL, t1, 127 - textWidth(SMALL, t1), top); drawText(fb, SMALL, '\ue014', 126, top);
           drawText(fb, SMALL, '\ue027', 133, top); drawText(fb, SMALL, '=', 141, top); drawText(fb, SMALL, t2, 192 - textWidth(SMALL, t2), top);
-          // Markierung: Klammerpaar samt Wert (62-300); rechte Seite vom Gleichheitszeichen bis zum Rand (IMG_6168); Vorzeichenfeld [offen: genaue Form]
+          // Markierung: Klammerpaar samt Wert (62-300); rechte Seite vom Gleichheitszeichen bis zum Rand (IMG_6168); Vorzeichenfeld 8 Spalten (IMG_6173)
           if (!ss.btn && i === ss.r) { const [hx, hw] = [[0, 55], [67, 8], [77, 55], [148, 44]][ss.c]; fb.invert(hx, top - 1, hw, 12); }
         });
       } else {
@@ -287,7 +287,7 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
       // unten der Wert der markierten Zelle oder die laufende Eingabe; auf SOLVE bleibt die Zeile leer (62-301)
       if (!ss.btn) {
         if (!c.ed.isEmpty()) { const b = layoutLine(c.ed.line, 'small', { cur: c.ed.cur, blinkOff, insert: c.ed.insert }); b.draw(fb, 1, 53 + b.asc); }
-        else { const v = c.ssCell(); drawText(fb, SMALL, v ? classicText(c.cellFull(v)) : ss.sg[ss.r] ? '-' : '+', 1, 53); } // [offen: Zeile unten im Vorzeichenfeld]
+        else { const v = c.ssCell(); if (v) drawText(fb, SMALL, classicText(c.cellFull(v)), 1, 53); else drawWords(fb, 'Press [+] or [-]', 1, 53); } // Hinweis im Vorzeichenfeld (IMG_6173)
       }
       return { fb, status };
     }
