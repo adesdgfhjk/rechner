@@ -22,6 +22,9 @@
   }
   @supports (height: 100dvh) { :root { --vh: 100dvh; } }
   html.standalone { --st: max(env(safe-area-inset-top, 0px), 54px); }
+  /* kein Querformat: liegt das iPhone quer, bleibt der Rechner im Hochformat stehen (um 90° zurückgedreht, app.ts setzt --rot) */
+  html.land { --vh: 100vw; --u: min(1vh, calc((100vw - 54px - 34px) / 194)); --st: 54px; --sb: 34px; }
+  html.land body { position: fixed; top: 50%; left: 50%; width: 100vh; height: 100vw; transform: translate(-50%, -50%) rotate(var(--rot, -90deg)); }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; background: var(--body); overflow: hidden; touch-action: manipulation;
     -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
@@ -32,13 +35,15 @@
   #dev.ready { visibility: visible; }
   /* Display ohne schwarzen Rahmen: liegt mit runden Ecken im Gehäuse, weicher Schatten nach innen (oben etwas stärker) */
   #bezel { margin: 0 calc(var(--u) * 1.5) calc(var(--u) * 5); padding: calc(var(--u) * 1.5); }
-  #screen { position: relative; background: var(--lcd); border-radius: calc(var(--u) * 1.6); padding: 0 calc(var(--u) * 1) calc(var(--u) * 1.2); }
+  /* Ränder des Glases um die Pixelfläche wie am Gerät (IMG_6198): je Seite etwa 13 Pixelbreiten, oben 14,4 Pixelzeilen
+     (darin die Statuszeile, deren Schrift 4,6 Zeilen über der Pixelfläche sitzt), unten 8,8. --px = Breite eines LCD-Pixels. */
+  #screen { --px: calc(var(--u) * 94 / 218); position: relative; background: var(--lcd); border-radius: calc(var(--u) * 1.6); padding: 0 calc(var(--px) * 13) calc(var(--px) * 8.8); }
   #screen::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
     box-shadow: inset 0 calc(var(--u) * .7) calc(var(--u) * 1.3) rgba(0,0,0,.26), inset 0 0 calc(var(--u) * 1) rgba(0,0,0,.14); }
-  #status { position: relative; height: calc(var(--u) * 4.5); font-weight: 700; font-size: calc(var(--u) * 2.7); color: #2a2b28; }
-  #status .lst { visibility: hidden; background: #2a2b28; color: var(--lcd); font-size: calc(var(--u) * 2.1); line-height: 1.15; padding: 0 calc(var(--u) * 0.45); border-radius: calc(var(--u) * 0.35); letter-spacing: 0; }
-  #status svg { height: calc(var(--u) * 3.2); display: block; fill: currentColor; margin-top: calc(var(--u) * -0.1); }
-  #status span { position: absolute; top: calc(var(--u) * 0.9); transform: translateX(-50%); letter-spacing: .02em; }
+  #status { position: relative; height: calc(var(--px) * 14.4); font-weight: 700; font-size: calc(var(--px) * 4.6); line-height: 1; color: #2a2b28; }
+  #status .lst { visibility: hidden; background: #2a2b28; color: var(--lcd); font-size: calc(var(--px) * 3.6); line-height: 1.15; padding: 0 calc(var(--px) * 0.8); border-radius: calc(var(--px) * 0.6); letter-spacing: 0; }
+  #status svg { height: calc(var(--px) * 5.4); display: block; fill: currentColor; margin-top: calc(var(--px) * -0.4); }
+  #status span { position: absolute; top: calc(var(--px) * 7.5); transform: translateX(-50%); letter-spacing: .02em; }
   #lcd { display: block; width: 100%; image-rendering: pixelated; }
   #keys { margin-top: calc(var(--u) * -3); }
   #keys svg { display: block; width: 100%; touch-action: none; }

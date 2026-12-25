@@ -100,7 +100,7 @@ export function layoutLine(l: Line, ctx: Ctx, cv: CursorView = null, depth = 0):
     if (depth === 0) return here && !here.blinkOff ? row([cursorBox(ctx, here)]) : empty(here ? 12 : 0);
     return placeholder(!!here, here?.blinkOff, ctx);
   }
-  // Klammerpaare, deren Inhalt unter die Zeile reicht (Bruch): beide Klammern so hoch wie der Inhalt (HB-Bilder 20-093, 24-111)
+  // Klammerpaare, deren Inhalt unter die Zeile reicht (Bruch): beide Klammern so hoch wie der Inhalt (HB-Bilder 20-093, 24-111, IMG_6198)
   const tall = new Map<number, { asc: number; desc: number }>();
   if (ctx === 'big' && !STYLE.classic) {
     const isOpen = (n: Node) => !is2D(n) && n.s.endsWith('(') && n.s !== '⦅', isClose = (n: Node) => !is2D(n) && n.s === ')';
@@ -110,7 +110,8 @@ export function layoutLine(l: Line, ctx: Ctx, cv: CursorView = null, depth = 0):
       else if (isClose(n) && stack.length) {
         const j = stack.pop()!, inner = l.slice(j + 1, i).map(m => nodeBox(m, ctx, null, depth));
         const asc = Math.max(0, ...inner.map(b => b.asc)), desc = Math.max(0, ...inner.map(b => b.desc));
-        if (desc > 0) { tall.set(j, { asc, desc }); tall.set(i, { asc, desc }); }
+        // auch ein Inhalt, der nur nach oben ragt (Exponent), streckt die Klammern (IMG_6198: (x²))
+        if (desc > 0 || asc > 14) { tall.set(j, { asc, desc }); tall.set(i, { asc, desc }); }
       }
     });
   }

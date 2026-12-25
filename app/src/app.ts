@@ -176,7 +176,22 @@ addEventListener('keydown', e => {
 });
 
 document.getElementById('dev')!.classList.add('ready');
-addEventListener('resize', draw);
+// Kein Querformat (Philipp 25.12.): quer gehalten wird die Seite um 90° zurückgedreht, der Rechner bleibt hochkant.
+// Neu gezeichnet wird nur, wenn sich die Fenstergröße wirklich geändert hat – sonst schaukelt sich die Größenanpassung auf.
+let lastSize = '';
+function fit() {
+  const land = innerWidth > innerHeight && matchMedia('(pointer: coarse)').matches;
+  const ang = (screen.orientation?.angle ?? (window as unknown as { orientation?: number }).orientation ?? 0) as number;
+  document.documentElement.classList.toggle('land', land);
+  document.documentElement.style.setProperty('--rot', ang === 270 || ang === -90 ? '90deg' : '-90deg');
+  const size = `${innerWidth}x${innerHeight}${land ? 'L' : ''}`;
+  if (size === lastSize) return;
+  lastSize = size;
+  requestAnimationFrame(draw);
+}
+addEventListener('resize', fit);
+addEventListener('orientationchange', () => setTimeout(fit, 60));
+fit();
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(calc); });
 restartBlink();
 draw();

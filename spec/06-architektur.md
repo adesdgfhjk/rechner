@@ -108,7 +108,7 @@ Erster Block (HB S. 19–23, 25 Bilder): 20 stimmen. Dabei korrigiert:
 Befunde aus dem ersten Block, behoben am 25.12. (alle fünf Bilder jetzt pixelgenau, Stand 245 von 340):
 - 21-094: `abs(` aus dem Menü NUM setzt im Modus MathPrint die Betragsstriche.
 - 20-092, 20-093: Summe und Produkt – Zeichen bleibt an seinem Platz, darunter `x=Start` mit kursivem x (eine Zeile höher als die Ziffern), Produktzeichen in der Form des Handbuchs, Klammern des Summanden in MathPrint-Form.
-- 24-111, 24-112, 20-093: Klammerpaare, deren Inhalt unter die Zeile reicht (Bruch), sind so hoch wie der Inhalt (`stretchParen` in `layout/box.ts`); das gilt für Funktionsklammern und einfache Klammern in der großen Zeile. [offen: Klammern um Inhalte, die nur nach oben ragen (Exponent) – jetzt normale Höhe]
+- 24-111, 24-112, 20-093: Klammerpaare, deren Inhalt unter die Zeile reicht (Bruch), sind so hoch wie der Inhalt (`stretchParen` in `layout/box.ts`); das gilt für Funktionsklammern und einfache Klammern in der großen Zeile. Auch ein Inhalt, der nur nach oben ragt (Exponent), streckt die Klammern (IMG_6198: `(x²)`).
 - Kleines x (Bruch, Grenzen) ist kursiv.
 
 Nachtrag 25.12. (Philipp, IMG_6186/6187):
@@ -123,3 +123,6 @@ Nachtrag 25.12. (Philipp, IMG_6186/6187):
 - Start: das Gerät wird erst eingeblendet, wenn die Tasten aufgebaut sind (`#dev.ready`); vorher stand kurz nur das Display da, weil es fest in der Seite steht und die Tasten erst vom Programm gezeichnet werden.
 - Icon: das alte Icon, Anzeige und 2nd-Farbe aktualisiert, auf 92 % verkleinert für Abstand zu den iOS-Rundungen (`app/tools/icon.py`).
 - Abgenommen am 25.12. (Philipp): Blinken mit Periode 1,038 s, Einblenden 0,11 s, Ausgehen 0,24 s, 0,3 s weg; Icon bei 92 %.
+- Display-Ränder nach IMG_6198 (25.12.): um die Pixelfläche liegen am Gerät je Seite rund 13 Pixelbreiten Glas, oben 14,4 Pixelzeilen (Statusschrift 4,6 Zeilen über der Pixelfläche, darüber freier Bereich), unten 8,8. Die App hatte 2 / 9,4 / 2,5; dadurch waren die LCD-Pixel rund 10 % zu groß im Verhältnis zum Glas. Umsetzung über `--px` in `index.html`. Werte aus einem Foto abgelesen (Parallaxe, ± 2 Pixel).
+- Größe insgesamt: die App nutzt die volle Breite des iPhones; das Tastenfeld ist damit etwa 7 % größer als am Gerät (Gerät 81 mm breit, Tastenfeld rund 76 % davon; iPhone rund 71,5 mm). Bewusst so belassen.
+- Kein Querformat: quer gehalten wird die Seite um 90° zurückgedreht (`html.land`, `fit()` in `app.ts`). Neu gezeichnet wird nur bei echter Größenänderung – vorher zeichnete jede Größenmeldung neu und die Anpassung schaukelte sich auf.
