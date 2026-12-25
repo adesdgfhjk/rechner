@@ -25,8 +25,8 @@ lit = [(x, y) for y, r in enumerate(fb) for x, c in enumerate(r) if c == '#']
 bx0, bx1 = min(x for x, _ in lit), max(x for x, _ in lit); by0, by1 = min(y for _, y in lit), max(y for _, y in lit)
 P = 7 * K; ox = (x0 + x1 - (bx1 - bx0 + 1) * P) // 2 - bx0 * P; oy = (y0 + y1 - (by1 - by0 + 1) * P) // 2 - by0 * P
 for x, y in lit: d.rectangle((ox + x * P, oy + y * P, ox + x * P + P - K - 1, oy + y * P + P - K - 1), fill=ON)
-# Abstand zu den von iOS gerundeten Ecken: die Grafik auf 86 % verkleinern, der Gehäuseverlauf füllt den Rand (Philipp 25.12.)
-F = 0.86; n = round(S * F); off = (S - n) // 2
+# Abstand zu den von iOS gerundeten Ecken: die Grafik auf 90 % verkleinern, der Gehäuseverlauf füllt den Rand (Philipp 25.12.)
+F = 0.90; n = round(S * F); off = (S - n) // 2
 bg = im.crop((6 * K, 0, 7 * K, S)).resize((S, S), Image.BILINEAR)
 small = im.resize((n, n), Image.LANCZOS)
 m = Image.new('L', (n, n), 0); ImageDraw.Draw(m).rectangle((10 * K, 10 * K, n - 10 * K, n - 10 * K), fill=255); m = m.filter(ImageFilter.GaussianBlur(6 * K))
