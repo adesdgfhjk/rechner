@@ -71,8 +71,8 @@ function flush() {
   st('sbusy').style.visibility = 'hidden';
   run(k);
 }
-// Einschalten dauert am Gerät etwa 0,5 s (Philipp 25.12.) – auch der Reset mit on + clear aus dem ausgeschalteten Zustand
-const ON_DELAY = 500;
+// Einschalten dauert einen Moment (Philipp 25.12.) – auch der Reset mit on + clear aus dem ausgeschalteten Zustand
+const ON_DELAY = 400; // erst 0,5 s, dann 0,4 s gewünscht (Philipp 25.12.)
 let onTimer = 0;
 function press(k: Key) {
   if (calc.off) {

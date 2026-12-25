@@ -118,4 +118,4 @@ Nachtrag 25.12. (Philipp, IMG_6186/6187):
 - `2nd on` (off): Anzeige und Statuszeile leer, nur `on` wirkt; nach dem Einschalten Hauptbildschirm, Verlauf und Speicher bleiben. [offen: ob eine angefangene Eingabe erhalten bleibt – jetzt nein]
 - Icon: aus der echten Oberfläche erzeugt (`app/tools/icon.py`): Anzeigefeld mit x² und Cursor mittig, darunter die ersten vier Tastenreihen.
 - Blinken, Stand 25.12. nachmittags (Philipp): Periode 1,066 s (gemessen 1,056 s; erst 5 % langsamer, dann 4 % schneller gewünscht), Erscheinen 0,07 s eingeblendet, Ausgehen 0,24 s weich; 0,3 s weg. Fehler behoben: unter dem ausgeblendeten Cursor fehlte der Pixelschatten, die Stelle wirkte heller.
-- Einschalten mit `on` dauert 0,5 s; `on` + `clear` im ausgeschalteten Zustand setzt zurück, ebenfalls nach 0,5 s (Philipp 25.12.).
+- Einschalten mit `on` dauert 0,4 s; `on` + `clear` im ausgeschalteten Zustand setzt zurück, ebenfalls nach 0,4 s (Philipp 25.12.).
