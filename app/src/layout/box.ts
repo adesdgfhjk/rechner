@@ -19,7 +19,8 @@ export const text = (s: string, ctx: Ctx, font?: Font): Box => {
   return { w: textWidth(f, s), asc: f.h, desc: 0, pad, draw: (fb, x, b) => { drawText(fb, f, s, x, b - f.h); } };
 };
 /** Variable x, y, e, i: in der großen Zeile die kursiven Sonderformen */
-export const variable = (s: string, ctx: Ctx): Box => text(s, ctx, ctx === 'big' && VAR.glyphs[s] ? VAR : undefined);
+// in kleiner Schrift (Bruch, Grenzen) ist das x ebenfalls kursiv (HB-Bild 20-093)
+export const variable = (s: string, ctx: Ctx): Box => (ctx === 'small' && s === 'x' ? text('\ue01f', 'small') : text(s, ctx, ctx === 'big' && VAR.glyphs[s] ? VAR : undefined));
 
 export const row = (items: Box[]): Box => ({
   w: items.reduce((a, b) => a + b.w, 0),
@@ -85,12 +86,15 @@ export const fnSup = (exp: Box): Box => ({ ...sup(exp, 4), w: exp.w + 3 });
  * Hohe Klammer um eine gemischte Zahl (wird bei enter automatisch gesetzt, HB S. 15, Bild 15-059):
  * 23 Zeilen hoch, 4 Zeilen Bogen oben und unten, dazwischen ein 3 px breiter Strich.
  */
-export const tallParen = (open: boolean): Box => ({
-  w: 12, asc: 19, desc: 4,
+/** Hohe Klammer um Inhalte, die über die Zeile hinausragen (Bruch): vier gebogene Zeilen oben und unten, dazwischen gerade.
+ *  Form aus den Handbuch-Bildern 20-093 und 24-111; reicht von der Oberkante bis zur Unterkante des Inhalts. */
+export const stretchParen = (open: boolean, asc: number, desc: number): Box => ({
+  w: 12, asc, desc,
   draw: (fb, x, b) => {
-    const top = b - 19;
+    const top = b - asc, h = asc + desc;
     // Spalten relativ zur linken Kante; Form der öffnenden Klammer, die schließende ist gespiegelt
-    const rows: [number, number][] = [[5, 3], [4, 2], [3, 3], [3, 2], ...Array(15).fill([2, 3]) as [number, number][], [3, 2], [3, 3], [4, 2], [6, 3]];
-    rows.forEach(([c, w], y) => { if (open) fb.fill(x + c, top + y, w, 1); else fb.fill(x + 10 - c - w + (y === 22 ? 1 : 0), top + y, w, 1); });
+    const rows: [number, number][] = [[5, 3], [4, 2], [3, 3], [3, 2], ...Array(h - 8).fill([2, 3]) as [number, number][], [3, 2], [3, 3], [4, 2], [6, 3]];
+    rows.forEach(([c, w], y) => { if (open) fb.fill(x + c, top + y, w, 1); else fb.fill(x + 10 - c - w + (y === h - 1 ? 1 : 0), top + y, w, 1); });
   },
 });
+export const tallParen = (open: boolean): Box => stretchParen(open, 19, 4);

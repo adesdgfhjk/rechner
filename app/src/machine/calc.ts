@@ -561,6 +561,8 @@ export class Calc {
           if (item === 'fnInt(') { e.insert2D('fnint'); return; }
           if (item.startsWith('▶')) this.startEntry();
         }
+        // abs( erscheint im Modus MathPrint als Betragsstriche (HB-Bild 21-094)
+        if (tab === 'NUM' && !this.classic && item === 'abs(') { e.insert2D('abs'); return; }
         if (tab === 'DMS') {
           const map: Record<string, string> = { '°': '°', '′': '′', '″': '″', 'ʳ': 'ʳ', 'ᵍ': 'ᵍ', '▶DMS': '▶DMS' };
           if (item === '▶DMS') this.startEntry();

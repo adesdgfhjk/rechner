@@ -9,7 +9,7 @@ const F: [string, string, number][] = [
   ['5060', '2nd 1 2nd 2 2nd 3 2nd 4 2nd 5 2nd 6', 155],
   ['5061', 'frac 3 down 4', 16],
   ['5062', '2nd sq 25 right enter', 16],
-  ['5063', 'math 5', 133],
+  ['5063', 'math 5', 180], // Lage von Zeichen, „x=“ und Klammern jetzt nach den Handbuch-Bildern 20-092/20-093 (pixelgenau); das Foto weicht dabei um eine Zeile bzw. Spalte ab
   ['5064', '2nd exp', 51],
   ['5065', 'sin 30 enter', 25],
   ['5066', 'math', 185],

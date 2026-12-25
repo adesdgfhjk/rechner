@@ -2,7 +2,7 @@
 import { constOf } from '../eval/consts';
 import { SQ_FLAT, INV_FLAT, INV_MAT } from '../editor/classic';
 import { FB } from '../lcd/fb';
-import { Box, Ctx, FONT, text, variable, frac, sup, fnSup, row, placeholder, cursor, MID, tallParen } from './box';
+import { Box, Ctx, FONT, text, variable, frac, sup, fnSup, row, placeholder, cursor, MID, tallParen, stretchParen } from './box';
 import { Line, Node, is2D, Cursor } from '../editor/model';
 
 export type CursorView = { cur: Cursor; blinkOff: boolean; insert: boolean; full?: boolean } | null;
@@ -100,9 +100,28 @@ export function layoutLine(l: Line, ctx: Ctx, cv: CursorView = null, depth = 0):
     if (depth === 0) return here && !here.blinkOff ? row([cursorBox(ctx, here)]) : empty(here ? 12 : 0);
     return placeholder(!!here, here?.blinkOff, ctx);
   }
+  // Klammerpaare, deren Inhalt unter die Zeile reicht (Bruch): beide Klammern so hoch wie der Inhalt (HB-Bilder 20-093, 24-111)
+  const tall = new Map<number, { asc: number; desc: number }>();
+  if (ctx === 'big' && !STYLE.classic) {
+    const isOpen = (n: Node) => !is2D(n) && n.s.endsWith('(') && n.s !== '⦅', isClose = (n: Node) => !is2D(n) && n.s === ')';
+    const stack: number[] = [];
+    l.forEach((n, i) => {
+      if (isOpen(n)) stack.push(i);
+      else if (isClose(n) && stack.length) {
+        const j = stack.pop()!, inner = l.slice(j + 1, i).map(m => nodeBox(m, ctx, null, depth));
+        const asc = Math.max(0, ...inner.map(b => b.asc)), desc = Math.max(0, ...inner.map(b => b.desc));
+        if (desc > 0) { tall.set(j, { asc, desc }); tall.set(i, { asc, desc }); }
+      }
+    });
+  }
   l.forEach((n, i) => {
     const inner = cv && cv.cur.path.length > depth && cv.cur.path[depth][0] === i ? cv : null;
     let b = nodeBox(n, ctx, inner, depth, items[items.length - 1]);
+    const t = tall.get(i);
+    if (t && !is2D(n)) {
+      if (n.s === ')') b = stretchParen(false, t.asc, t.desc);
+      else { const head = charBox(n.s, ctx); b = row([{ ...head, w: head.w - 12, draw: (fb, x, bb) => { const off = new FB(head.w, 64); head.draw(off, 0, 40); fb.blit(off, 0, 0, head.w - 12, 64, x, bb - 40); } }, stretchParen(true, t.asc, t.desc)]); }
+    }
     if (here && here.cur.pos === i && !is2D(n)) b = withCursor(b, ctx, here);
     if (here && here.cur.pos === i && is2D(n)) items.push(cursorBox(ctx, here));
     items.push(b);
@@ -216,18 +235,24 @@ function nodeBox(n: Node, ctx: Ctx, cv: CursorView, depth: number, prev?: Box): 
       };
     }
     case 'sum': case 'prod': {
+      // Lage aus den Handbuch-Bildern 20-092 und 20-093: unten „x=Start“ (kursives x, eine Zeile höher als die Ziffern, 10 Spalten breit),
+      // Zeichen und obere Grenze mittig darüber; die Klammern des Summanden sind so hoch wie sein Inhalt
       const lo = f(0, small), hi = f(1, small), body = f(2);
       const sym = text(n.t === 'sum' ? '∑' : '∏', ctx);
-      const below = row([variable('x', small), text('=', small), lo]);
+      const xv = text('\ue01f', 'small'), eq = text('=', small);
+      const below: Box = { w: 18 + lo.w, asc: lo.asc, desc: lo.desc, draw: (fb, x, b) => { xv.draw(fb, x, b - 1); eq.draw(fb, x + 10, b - 1); lo.draw(fb, x + 18, b); } };
       const lim = Math.max(sym.w, below.w, hi.w);
-      const tail = row([text('(', ctx), body, text(')', ctx)]);
+      // das Zeichen bleibt an seinem Platz; eine breitere untere Zeile (leeres Feld mit Cursor) wächst nach beiden Seiten (IMG_5063)
+      const d = Math.max(-2, 13 - Math.ceil(lim / 2));
+      const pa = Math.max(14, body.asc), pd = body.desc;
+      const tail = row(pd > 0 ? [stretchParen(true, pa, pd), body, stretchParen(false, pa, pd)] : [tx('(', ctx), body, tx(')', ctx)]);
       return {
-        w: lim + tail.w, asc: Math.max(tail.asc, sym.asc + hi.asc + 1), desc: Math.max(tail.desc, below.asc + 2),
+        w: d + lim + tail.w, asc: Math.max(tail.asc, sym.asc + hi.asc + 1), desc: Math.max(tail.desc, below.asc + 1),
         draw: (fb, x, b) => {
-          hi.draw(fb, x + Math.floor((lim - hi.w) / 2), b - sym.asc - 1);
-          sym.draw(fb, x + Math.floor((lim - sym.w) / 2), b);
-          below.draw(fb, x + Math.floor((lim - below.w) / 2), b + below.asc + 1);
-          tail.draw(fb, x + lim, b);
+          hi.draw(fb, x + d + Math.floor((lim - hi.w) / 2), b - sym.asc - 1);
+          sym.draw(fb, x + d + 1 + Math.floor((lim - sym.w) / 2), b);
+          below.draw(fb, x + d + 2 + Math.floor((lim - below.w) / 2), b + below.asc + 1);
+          tail.draw(fb, x + d + lim, b);
         },
       };
     }

@@ -105,10 +105,11 @@ Stand: 240 von 340 Handbuch-Bildern pixelgenau in `app/test/hb.test.ts`, 100 feh
 Erster Block (HB S. 19–23, 25 Bilder): 20 stimmen. Dabei korrigiert:
 - Modus-Bildschirm (22-100, 23-103, 23-106): mittlere Schrift statt kleiner, eine Spalte weiter links, Abstand vor Ziffern 6 statt 8 Spalten, Pfeil in der Form der Assistenten bei x = 185; kleines `i` unten schmaler.
 
-Befunde, noch nicht behoben (Tests stehen auskommentiert in `hb.test.ts`):
-- 21-094: `abs(` erscheint im Modus MathPrint als Betragsstriche `|…|`; die App schreibt `abs(…)`.
-- 20-092, 20-093: Summen- und Produktzeichen stehen 1–2 Spalten zu weit links.
-- 24-111, 24-112, 20-093: hohe Klammern um einen Bruch (`sin(π/6)`) haben im Handbuch eine kräftigere, höhere Form.
+Befunde aus dem ersten Block, behoben am 25.12. (alle fünf Bilder jetzt pixelgenau, Stand 245 von 340):
+- 21-094: `abs(` aus dem Menü NUM setzt im Modus MathPrint die Betragsstriche.
+- 20-092, 20-093: Summe und Produkt – Zeichen bleibt an seinem Platz, darunter `x=Start` mit kursivem x (eine Zeile höher als die Ziffern), Produktzeichen in der Form des Handbuchs, Klammern des Summanden in MathPrint-Form.
+- 24-111, 24-112, 20-093: Klammerpaare, deren Inhalt unter die Zeile reicht (Bruch), sind so hoch wie der Inhalt (`stretchParen` in `layout/box.ts`); das gilt für Funktionsklammern und einfache Klammern in der großen Zeile. [offen: Klammern um Inhalte, die nur nach oben ragen (Exponent) – jetzt normale Höhe]
+- Kleines x (Bruch, Grenzen) ist kursiv.
 
 Nachtrag 25.12. (Philipp, IMG_6186/6187):
 - Blinken: Periode 1,056 s (zehnmal Aufleuchten in 9,5 s gestoppt). Der blinkende Teil erscheint schlagartig, verblasst und bleibt rund 0,3 s weg. Umsetzung in `app.ts` (`blinkAlpha`) und `lcd/render.ts` (Überblenden zweier Zustände). Das Verblassen über die ganze Leuchtzeit wirkte unnatürlich; Kompromiss: voll sichtbar, in den letzten 0,16 s weich aus.
