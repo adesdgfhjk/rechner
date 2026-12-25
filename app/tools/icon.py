@@ -1,23 +1,28 @@
-# App-Icon aus der echten Oberfläche: python3 tools/icon.py → public/icon-512.png, public/icon-180.png
-# Braucht /tmp/appfull.png (Bildschirmfoto der gebauten App bei 402 × 874, vierfach) und /tmp/iconfb.txt (Anzeige nach x, x²).
-# Oben das Anzeigefeld mit x² und Cursor, mittig (Philipp 25.12.); darunter die ersten vier Tastenreihen, wie die App sie zeichnet.
+# App-Icon: das bisherige Icon (../icon-512.png) mit seinen Tasten, auf die neue Oberfläche gebracht (Philipp 25.12.):
+# Anzeigefeld ohne schwarzen Rahmen in der Displayfarbe der App, x² und Cursor in der Pixelschrift der App, 2nd-Taste im neuen Blau.
+# python3 tools/icon.py → public/icon-512.png, public/icon-180.png; braucht /tmp/iconfb.txt (Anzeige nach den Tasten x, x²)
 from PIL import Image, ImageDraw, ImageFilter
-S = 1024
-BODY, LCD, ON = (37, 37, 39), (170, 179, 155), (20, 23, 17)
-im = Image.new('RGB', (S, S), BODY)
-app = Image.open('/tmp/appfull.png').convert('RGB'); sc = app.width / 402
-keys = app.crop((0, int(219 * sc), app.width, int(476 * sc))); kh = round(keys.height * S / keys.width)
-keys = keys.resize((S, kh), Image.LANCZOS); ky = S - kh + 6
-im.paste(keys, (0, ky))
-x0, y0, x1, y1 = 34, 40, S - 34, ky - 4
-d = ImageDraw.Draw(im); d.rounded_rectangle((x0, y0, x1, y1), 30, fill=LCD)
-sh = Image.new('L', (S, S), 0); ImageDraw.Draw(sh).rounded_rectangle((x0, y0, x1, y1), 30, outline=255, width=14); sh = sh.filter(ImageFilter.GaussianBlur(12))
-mask = Image.new('L', (S, S), 0); ImageDraw.Draw(mask).rounded_rectangle((x0, y0, x1, y1), 30, fill=255)
-im.paste((0, 0, 0), (0, 0), Image.eval(Image.composite(sh, Image.new('L', (S, S), 0), mask), lambda v: v * 70 // 255))
+K = 4  # vierfach zeichnen, dann verkleinern
+old = Image.open('../icon-512.png').convert('RGB')
+# 2nd-Taste: altes Blau (120,160,203) → neues (169,198,239), Schattierung bleibt
+px = old.load()
+for y in range(230, 300):
+    for x in range(36, 130):
+        r, g, b = px[x, y]
+        if b - r > 35: px[x, y] = (min(255, r * 169 // 120), min(255, g * 198 // 160), min(255, b * 239 // 203))
+im = old.resize((512 * K, 512 * K), Image.LANCZOS); S = 512 * K
+LCD, ON = (170, 179, 155), (20, 23, 17)
+x0, y0, x1, y1 = 44 * K, 52 * K, 468 * K, 222 * K; R = 24 * K
+# Fläche des alten Rahmens mit der Gehäusefarbe schließen, darauf das neue Feld
+d = ImageDraw.Draw(im); d.rounded_rectangle((x0 - 2 * K, y0 - 2 * K, x1 + 2 * K, y1 + 2 * K), R, fill=(40, 40, 39))
+d.rounded_rectangle((x0, y0, x1, y1), R, fill=LCD)
+sh = Image.new('L', (S, S), 0); ImageDraw.Draw(sh).rounded_rectangle((x0, y0, x1, y1), R, outline=255, width=7 * K); sh = sh.filter(ImageFilter.GaussianBlur(5 * K))
+mask = Image.new('L', (S, S), 0); ImageDraw.Draw(mask).rounded_rectangle((x0, y0, x1, y1), R, fill=255)
+im.paste((0, 0, 0), (0, 0), Image.eval(Image.composite(sh, Image.new('L', (S, S), 0), mask), lambda v: v * 80 // 255))
 d = ImageDraw.Draw(im)
 fb = open('/tmp/iconfb.txt').read().split('\n')
 lit = [(x, y) for y, r in enumerate(fb) for x, c in enumerate(r) if c == '#']
 bx0, bx1 = min(x for x, _ in lit), max(x for x, _ in lit); by0, by1 = min(y for _, y in lit), max(y for _, y in lit)
-P = 15; ox = (x0 + x1 - (bx1 - bx0 + 1) * P) // 2 - bx0 * P; oy = (y0 + y1 - (by1 - by0 + 1) * P) // 2 - by0 * P
-for x, y in lit: d.rectangle((ox + x * P, oy + y * P, ox + x * P + P - 3, oy + y * P + P - 3), fill=ON)
+P = 7 * K; ox = (x0 + x1 - (bx1 - bx0 + 1) * P) // 2 - bx0 * P; oy = (y0 + y1 - (by1 - by0 + 1) * P) // 2 - by0 * P
+for x, y in lit: d.rectangle((ox + x * P, oy + y * P, ox + x * P + P - K - 1, oy + y * P + P - K - 1), fill=ON)
 for n in (512, 180): im.resize((n, n), Image.LANCZOS).save(f'public/icon-{n}.png')
