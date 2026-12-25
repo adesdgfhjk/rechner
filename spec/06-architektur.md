@@ -121,3 +121,4 @@ Nachtrag 25.12. (Philipp, IMG_6186/6187):
 - Einschalten mit `on` dauert 0,4 s; `on` + `clear` im ausgeschalteten Zustand setzt zurück, ebenfalls nach 0,4 s (Philipp 25.12.).
 - Start: das Gerät wird erst eingeblendet, wenn die Tasten aufgebaut sind (`#dev.ready`); vorher stand kurz nur das Display da, weil es fest in der Seite steht und die Tasten erst vom Programm gezeichnet werden.
 - Icon: das alte Icon, Anzeige und 2nd-Farbe aktualisiert, auf 92 % verkleinert für Abstand zu den iOS-Rundungen (`app/tools/icon.py`).
+- Abgenommen am 25.12. (Philipp): Blinken mit Periode 1,038 s, Einblenden 0,11 s, Ausgehen 0,24 s, 0,3 s weg; Icon bei 92 %.
