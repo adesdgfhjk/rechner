@@ -292,10 +292,18 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
       return { fb, status };
     }
     if (ss.step === 'info') {
-      // ohne Titel, mittig (HB-Bild 64-315) [offen: Wortlaut ohne Lösung]
-      const t = ss.kind === 'infinite' ? 'INFINITE SOLUTIONS' : 'NO SOLUTION', w = drawWords(null, t, 0, 0);
-      drawWords(fb, t, Math.floor((186 - w) / 2), 14); // mittig links der Pfeilspalte
+      // ohne Titel (HB-Bild 64-315)
+      drawWords(fb, 'INFINITE SOLUTIONS', 21, 14);
       arrows(true, true);
+      return { fb, status };
+    }
+    if (ss.step === 'again' && ss.kind === 'none') {
+      // keine Lösung (IMG_6182): „NO SOLUTION“ ohne Titel, unten SOLVE AGAIN und QUIT, nur der Pfeil nach oben [Spalte 62 aus dem Foto, ±1]
+      drawWords(fb, 'NO SOLUTION', 62, 14);
+      const aw = drawWords(fb, 'SOLVE A\ue020AIN', 1, 53), qw = drawWords(null, 'QUIT', 0, 0), qx = 193 - qw;
+      drawWords(fb, 'QUIT', qx, 53);
+      if (!blinkOff) { if (ss.again === 1) fb.invert(qx - 1, 52, qw, 12); else fb.invert(0, 52, aw, 12); }
+      arrows(true, false);
       return { fb, status };
     }
     fb.invert(0, 0, drawWords(fb, 'LINEAR SYSTEM SOLUTION', 1, 1), 12);

@@ -1210,6 +1210,8 @@ export class Calc {
         return t || '0';
       });
     }
+    // keine Lösung: eine Seite mit „NO SOLUTION“ und gleich SOLVE AGAIN / QUIT (IMG_6182)
+    if (res.kind === 'none') { ss.step = 'again'; return; }
     ss.step = 'info';
   }
   /** Text der Lösung i: exakt oder, nach ◀▶≈, dezimal */
@@ -1271,9 +1273,9 @@ export class Calc {
     }
     if (second) return;
     if (ss.step === 'info') {
-      // „INFINITE SOLUTIONS“ (HB-Bild 64-315) oder keine Lösung
+      // „INFINITE SOLUTIONS“ (HB-Bild 64-315)
       if (k === 'up') { ss.step = 'edit'; ss.btn = true; }
-      else if (k === 'down' || k === 'enter') { if (ss.kind === 'infinite') { ss.step = 'sol'; ss.si = 0; } else { ss.step = 'again'; ss.again = 0; } }
+      else if (k === 'down' || k === 'enter') { ss.step = 'sol'; ss.si = 0; }
       return;
     }
     if (ss.step === 'sol') {
@@ -1284,7 +1286,7 @@ export class Calc {
     }
     // Seite SOLVE AGAIN / QUIT (HB-Bild 62-306)
     if (k === 'left' || k === 'right') ss.again = 1 - ss.again;
-    else if (k === 'up') { if (ss.kind === 'none') ss.step = 'info'; else { ss.step = 'sol'; ss.si = n - 1; } }
+    else if (k === 'up') { if (ss.kind === 'none') { ss.step = 'edit'; ss.btn = true; } else { ss.step = 'sol'; ss.si = n - 1; } }
     else if (k === 'enter') { if (ss.again === 1) this.ssExit(); else this.openSys(); }
   }
 

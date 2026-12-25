@@ -397,6 +397,7 @@ describe('Tastenfolgen', () => {
     expect(c.ss.c).toBe(1); // Vorzeichenfeld (Philipp 25.12.)
     // im Vorzeichenfeld wirken nur + und − (IMG_6173–6175: „Press [+] or [-]“); (-) und Ziffern tun nichts
     keys(c, 'neg 1'); expect(c.ss.c).toBe(1); expect(c.ss.sg[0]).toBe(false);
+    { const t = calc('2nd tan 1 1 enter sub'); expect(t.ss.sg[0]).toBe(true); expect(t.ss.c).toBe(2); } // − setzt das Minus und springt zum zweiten Wert (IMG_6177)
     keys(c, 'enter 2 frac 3 enter 37 frac 90 enter 2 frac 5 enter sub 1 frac 5 enter 28 frac 75 enter');
     expect(c.ss.sg).toEqual([false, true]);
     expect(c.ss.btn).toBe(true);
@@ -425,7 +426,7 @@ describe('Tastenfolgen', () => {
     expect([0, 1, 2].map(i => v.ssText(i))).toEqual(['1-z', '2+z', 'z']);
     // keine Lösung: x+y=1, x+y=2
     const k = calc('2nd tan 1 1 enter enter 1 enter 1 enter 1 enter enter 1 enter 2 enter enter');
-    expect(k.ss.kind).toBe('none'); keys(k, 'enter'); expect(k.ss.step).toBe('again');
+    expect(k.ss.kind).toBe('none'); expect(k.ss.step).toBe('again'); // NO SOLUTION mit SOLVE AGAIN / QUIT auf einer Seite (IMG_6182)
     // SOLVE AGAIN führt zum Menü
     keys(k, 'enter'); expect(k.ss.step).toBe('menu');
     // die Werte stehen beim nächsten Aufruf wieder da (IMG_6171); das 3×3 hat eigene Werte

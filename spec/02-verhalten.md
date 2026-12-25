@@ -347,7 +347,8 @@ Quelle: Handbuch S. 60–61, Bilder 60-291 … 61-298 (alle 8 pixelgenau).
 - Seite STORE (Bild 61-297): ohne Titel; je Lösung `STORE x1:` mit `No x y z t` (ab x = 77, 103, 121, 137, 153), darunter `QuadEQ→:` mit `No f(x) g(x)` (ab 77, 103, 140); Schaltfläche STORE zwei Spalten weiter links als üblich.
 - Danach bei Grad 2 die Scheitelpunktform (Bild 61-298): Titel `FORM:  a(x−h)²+k=0`, Zeilen `a=`, `h=`, `k=`, unten `SOLVE AGAIN` (pulsiert, wenn gewählt) und `QUIT`. SOLVE AGAIN führt zum Menü, QUIT zum Hauptbildschirm.
 - Grad 3 am Gerät geprüft (IMG_6160–6164, 25.12.): x³−6x²+11x−6 liefert x1=3, x2=2, x3=1 (reelle Lösungen von groß nach klein). Die Seite STORE hat vier Zeilen (`STORE x1:` … `STORE x3:`, `CubicEQ→:`), darunter direkt `SOLVE AGAIN` und `QUIT`; eine Schaltfläche STORE und eine weitere Seite gibt es nicht. `▼` führt von der letzten Zeile auf SOLVE AGAIN.
-- **[offen]** Wann bei Grad 3 gespeichert wird (jetzt: mit `enter` auf SOLVE AGAIN oder QUIT, wie bei den Verteilungen); Reihenfolge bei komplexen Lösungen (jetzt reelle zuerst); ob `▼` im letzten Koeffizienten rechnet (jetzt ja).
+- Gespeichert wird bei Grad 3 mit `enter` auf QUIT (IMG_6185), nicht schon beim Auswählen (IMG_6166).
+- **[offen]** Reihenfolge bei komplexen Lösungen (jetzt reelle zuerst); ob `▼` im letzten Koeffizienten rechnet (jetzt ja).
 
 ## 2.27 Gleichungssysteme: `2nd` `tan` (Schritt 7e, 25.12.2026)
 
@@ -369,4 +370,7 @@ Quelle: Handbuch S. 61–64, Bilder 62-299 … 64-319 (alle 21 pixelgenau).
   - x+y=1, x+y=1 meldet `INFINITE SOLUTIONS`.
   - Polynom-Löser Grad 3: Auswahl `x` bei `STORE x1:` und danach `2nd quit` speichert nicht (x behält den alten Wert).
   - Vorzeichenfeld (IMG_6173–6176): das Zeichen ist 8 Spalten breit markiert, unten steht `Press [+] or [-]`. Nur die Tasten `+` und `−` wirken; `(-)` und Ziffern tun nichts, `enter` geht weiter zum zweiten Wert.
-- **[offen]** ob `+`/`−` im Vorzeichenfeld gleich zum zweiten Wert springen (jetzt ja, nach HB S. 62); direkt getippter negativer zweiter Wert (jetzt wird er zu `- ( |b|)`); Wortlaut ohne Lösung (jetzt `NO SOLUTION`); Schreibweise der geschlossenen Form bei Brüchen; negativer erster Koeffizient (jetzt `(-2)x`); Speichern bei Grad 3 mit `enter` auf QUIT.
+  - `−` im Vorzeichenfeld setzt das Minus und springt zum zweiten Wert (IMG_6177).
+  - Keine Lösung (IMG_6182): eine einzige Seite ohne Titel mit `NO SOLUTION` (Zeile 14, ab Spalte 62 ±1), unten `SOLVE AGAIN` und `QUIT`, nur der Pfeil nach oben.
+  - Polynom-Löser Grad 3: gespeichert wird mit `enter` auf `QUIT` (IMG_6185: x = 3).
+- **[offen]** direkt getippter negativer zweiter Wert (jetzt wird er zu `- ( |b|)`); Schreibweise der geschlossenen Form bei Brüchen; negativer erster Koeffizient (jetzt `(-2)x`); ob bei Grad 3 auch `enter` auf SOLVE AGAIN speichert (jetzt ja).
