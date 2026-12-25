@@ -422,6 +422,13 @@ describe('Tastenfolgen', () => {
     expect(n.t).toBe('fnintT'); expect(n.k[3].length).toBe(4);
     expect(last(calc('math 7 xvar sq add 5 xvar right right neg 1 right 1 ee neg 5 enter'))).toBe('3');
   });
+  test('Integral im Bogenmaß: ∫ x·sin(x) von 0 bis π zeigt π, in der nächsten Zeile (IMG_6241)', () => {
+    const c = calc('mode right enter clear 2nd exp 0 right pi right right xvar sin xvar rpar right enter');
+    expect(last(c)).toBe('π');
+    const a = render(c, true).fb.ascii().split('\n');
+    expect(a.slice(0, 36).every(r => !r.slice(170).includes('#'))).toBe(true); // rechts neben dem Integral steht nichts
+    expect(a.slice(38, 52).some(r => r.slice(176).includes('#'))).toBe(true); // π steht darunter rechts
+  });
   test('Integral im Bogenmaß: ∫ sin(x) von 0 bis π ergibt 2 (IMG_6239)', () => {
     expect(last(calc('mode right enter clear 2nd exp 0 right pi right right sin xvar rpar right enter'))).toBe('2');
   });

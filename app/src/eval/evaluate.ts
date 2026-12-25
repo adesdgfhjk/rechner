@@ -281,7 +281,14 @@ function evalR(n: Node, env: Env): Real {
     case 'fnint': {
       const lo = d(ev(n.lo)), hi = d(ev(n.hi));
       const f = (x: Dec) => d(withVar(env, n.v, R.dec(x.round(T.WP)), () => ev(n.f)));
-      return R.dec(integrate(f, lo, hi));
+      const v = integrate(f, lo, hi);
+      // Im Bogenmaß zeigt das Gerät ein Integral, das ein einfaches Vielfaches von π ist, als π an (IMG_6241: ∫₀^π x·sin(x) dx = π).
+      // [offen] Grenze der Nenner und ob das auch in DEG/GRAD gilt, ist nicht belegt.
+      if (env.angle === 'rad') {
+        const m = ratApprox(v.toNumber() / Math.PI, 12);
+        if (m) return R.pi(q(BigInt(m[0]), BigInt(m[1])));
+      }
+      return R.dec(v);
     }
   }
 }
@@ -568,15 +575,19 @@ export function run(p: Parsed, env: Env, mode: NumMode = DEFAULT_MODE): Result {
  */
 function rationalize(x: Real): Real | null {
   if (x.t !== 'd') return null;
-  const v = x.v.toNumber();
+  const f = ratApprox(x.v.toNumber(), 1000);
+  return f && f[1] !== 1 ? R.q(q(BigInt(f[0]), BigInt(f[1]))) : null;
+}
+/** Kettenbruch: Zähler und Nenner (Nenner höchstens maxDen), wenn der Bruch die Zahl auf 11 Stellen trifft */
+function ratApprox(v: number, maxDen: number): [number, number] | null {
   if (!isFinite(v) || Math.abs(v) >= 1e9 || v === 0) return null;
   const neg = v < 0, a = Math.abs(v);
   let h0 = 0, h1 = 1, k0 = 1, k1 = 0, r = a;
   for (let i = 0; i < 20; i++) {
     const f = Math.floor(r), h = f * h1 + h0, k = f * k1 + k0;
-    if (k > 1000) return null;
+    if (k > maxDen) return null;
     h0 = h1; h1 = h; k0 = k1; k1 = k;
-    if (Math.abs(a - h / k) <= 5e-12 * Math.max(1, a)) return k === 1 ? null : R.q(q(BigInt(neg ? -h : h), BigInt(k)));
+    if (Math.abs(a - h / k) <= 5e-12 * Math.max(1, a)) return [neg ? -h : h, k];
     if (r - f < 1e-13) return null;
     r = 1 / (r - f);
   }
