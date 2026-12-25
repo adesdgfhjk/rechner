@@ -500,7 +500,9 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
   let scroll = Math.max(0, tops[focus] + heights[focus] - H);
   if (selRow >= 0 && tops[selRow] < scroll) scroll = tops[selRow];
   rows.forEach((r, i) => { if (tops[i] - scroll + heights[i] > 0 && tops[i] - scroll < H) drawRow(fb, r, tops[i] - scroll); });
+  // Ist der Verlauf nach oben weggeschoben, bleibt die oberste Pixelzeile leer (HB-Bilder 26-123, 27-128, 27-129)
+  if (scroll > 0) fb.fill(0, 0, W, 1, 0);
   status.up = c.history.length > 0;
-  status.down = c.histSel !== null || (c.history.length > c.histHide && c.ed.isEmpty());
+  status.down = c.histSel !== null || (c.history.length > c.histHide && !(showCursor || !c.ed.isEmpty()));
   return { fb, status };
 }

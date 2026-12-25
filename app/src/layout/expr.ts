@@ -53,6 +53,7 @@ function stack(top: Box, bottom: Box, gap: number): { w: number; draw: (fb: FB, 
 // Darstellung der Zeichen-Knoten
 const SHOW: Record<string, string> = { '*': '∗', '∗': '∗', '-': '−', '~': '⁻', '/': '/', 'E': 'ᴇ', '→': '→', 'nCr': ' nCr ', 'nPr': ' nPr ', '10^(': '\ue012^(', '§a': 'a', '§b': 'b', '§c': 'c', '§d': 'd' }; // nCr/nPr mit Leerzeichen (HB-Bild 44-205)
 const SHOW_SMALL: Record<string, string> = { '~': '⁻', '-': '−' }; // Negation klein: 4 px breit, hoch gesetzt (HB-Bild 18-080)
+const INV_FN_X = 0, INV_FN_W = 12;
 const INVFN = /^(sin|cos|tan|sinh|cosh|tanh)⁻¹\($/;
 
 /** Darstellungsart der Ausdruckszeilen; wird vor dem Zeichnen gesetzt (machine/screen.ts) */
@@ -78,7 +79,12 @@ function charBox(s: string, ctx: Ctx): Box {
   if (/^[Ａ-Ｆ]$/.test(s)) return text(ctx === 'big' ? s : String.fromCharCode(s.charCodeAt(0) - 0xff21 + 65), ctx);
   if (/^[a-dtxyz]$/.test(s) || s === 'e' || s === 'i') return variable(s, ctx);
   const m = INVFN.exec(s);
-  if (m) return row([text(m[1], ctx), fnSup(text('⁻1', 'small')), tx('(', ctx)]);
+  if (m) {
+    // ⁻¹ am Funktionsnamen: Minus 4 breit, die kleine 1 direkt dahinter (HB-Bilder 25-117, 26-120, 27-126)
+    const one = text('1', 'small');
+    const inv: Box = { w: INV_FN_W, asc: 14, desc: 0, draw: (fb, x, b) => { fb.fill(x + INV_FN_X, b - 10, 4, 2); one.draw(fb, x + INV_FN_X + 4, b - 4); } };
+    return row([text(m[1], ctx), inv, tx('(', ctx)]);
+  }
   if (s === '²') return sup(text('2', 'small'), ctx === 'big' ? 10 : 6);
   if (s === '▶f↔d' && ctx === 'small') return text('\ue016', 'small'); // eigene Buchstabenformen in der Bearbeitungszeile (HB-Bild 49-227)
   if (s === SQ_FLAT) return text('²', 'big'); // CLASSIC: kleine 2 in der Zeile, ohne die Zeile zu erhöhen (HB-Bild 16-067)
