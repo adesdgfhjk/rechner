@@ -5,36 +5,36 @@ S = 2048  # doppelt so groß zeichnen, dann verkleinern
 BODY, LCD, ON = (37, 37, 39), (170, 179, 155), (20, 23, 17)
 FN, DIGIT, OP, K2, NAV = (18, 18, 19), (143, 146, 151), (83, 94, 107), (169, 198, 239), (89, 98, 108)
 im = Image.new('RGB', (S, S), BODY); d = ImageDraw.Draw(im)
-# Display
-x0, y0, x1, y1 = 150, 170, S - 150, 800
-d.rounded_rectangle((x0, y0, x1, y1), 56, fill=LCD)
+# Display: wie in der App oben über die ganze Breite, Inhalt aus der echten Anzeige (x mit Cursor im Exponenten)
+x0, y0, x1, y1 = 130, 150, S - 130, 610
+d.rounded_rectangle((x0, y0, x1, y1), 50, fill=LCD)
 sh = Image.new('L', (S, S), 0); ds = ImageDraw.Draw(sh)
-ds.rounded_rectangle((x0, y0, x1, y1), 56, outline=255, width=26); sh = sh.filter(ImageFilter.GaussianBlur(22))
-mask = Image.new('L', (S, S), 0); ImageDraw.Draw(mask).rounded_rectangle((x0, y0, x1, y1), 56, fill=255)
+ds.rounded_rectangle((x0, y0, x1, y1), 50, outline=255, width=24); sh = sh.filter(ImageFilter.GaussianBlur(20))
+mask = Image.new('L', (S, S), 0); ImageDraw.Draw(mask).rounded_rectangle((x0, y0, x1, y1), 50, fill=255)
 im.paste(Image.new('RGB', (S, S), (0, 0, 0)), (0, 0), Image.eval(Image.composite(sh, Image.new('L', (S, S), 0), mask), lambda v: v * 70 // 255))
 d = ImageDraw.Draw(im)
-# Pixelinhalt: kursives x, hochgestellte 2, Cursorblock
-V = json.load(open('src/font/var.json'))['glyphs']; B = json.load(open('src/font/big.json'))['glyphs']
-px = []
-for y, r in enumerate(V['x']['r']): px += [(x, 6 + y) for x, c in enumerate(r) if c == '#']
-for y, r in enumerate(B['²']['r']): px += [(10 + x, y) for x, c in enumerate(r) if c == '#']
-px += [(23 + x, 1 + y) for x in range(10) for y in range(14)]
-P = 44; ox = x0 + (x1 - x0 - 33 * P) // 2; oy = y0 + (y1 - y0 - 15 * P) // 2 - 4
-for x, y in px: d.rectangle((ox + x * P, oy + y * P, ox + x * P + P - 5, oy + y * P + P - 5), fill=ON)
-# Tasten: 4 Reihen, 5 Spalten; Steuerkreuz über zwei Spalten und zwei Reihen
-kx, ky, kw, kh, gx, gy = 170, 930, 290, 200, 65, 62
-rows = [[K2, FN, FN, None, None], [FN, FN, FN, None, None], [FN, DIGIT, DIGIT, DIGIT, OP], [FN, DIGIT, DIGIT, DIGIT, OP]]
-def key(box, col, r=44):
-    s = Image.new('L', (S, S), 0); ImageDraw.Draw(s).rounded_rectangle((box[0], box[1] + 14, box[2], box[3] + 18), r, fill=150)
-    im.paste((0, 0, 0), (0, 0), s.filter(ImageFilter.GaussianBlur(12)))
+# /tmp/iconfb.txt: Anzeige nach den Tasten x und x^□ (Ausschnitt 92 × 22 Pixel, also knapp die Hälfte der echten Breite)
+fb = open('/tmp/iconfb.txt').read().split('\n')
+P = 19; ox = x0 + 24; oy = y0 + 22
+for y in range(22):
+    for x in range(92):
+        if fb[y][x] == '#': d.rectangle((ox + x * P, oy + y * P, ox + x * P + P - 3, oy + y * P + P - 3), fill=ON)
+# Tasten wie auf dem Gerät: 2nd/mode/delete und Steuerkreuz, darunter eine ganz schwarze Reihe, dann rechts die Rechentasten,
+# ab der sechsten Reihe der Ziffernblock
+kx, ky, kw, kh, gx, gy = 150, 720, 290, 150, 75, 58
+rows = [[K2, FN, FN, None, None], [FN, FN, FN, None, None], [FN, FN, FN, FN, FN], [FN, FN, FN, FN, OP], [FN, FN, FN, FN, OP], [FN, DIGIT, DIGIT, DIGIT, OP]]
+def key(box, col, r=38):
+    s = Image.new('L', (S, S), 0); ImageDraw.Draw(s).rounded_rectangle((box[0], box[1] + 12, box[2], box[3] + 16), r, fill=150)
+    im.paste((0, 0, 0), (0, 0), s.filter(ImageFilter.GaussianBlur(10)))
     ImageDraw.Draw(im).rounded_rectangle(box, r, fill=col)
 for j, row in enumerate(rows):
     for i, col in enumerate(row):
         if col: key((kx + i * (kw + gx), ky + j * (kh + gy), kx + i * (kw + gx) + kw, ky + j * (kh + gy) + kh), col)
-nb = (kx + 3 * (kw + gx), ky, kx + 4 * (kw + gx) + kw, ky + kh + gy + kh); key(nb, NAV, 70)
-d = ImageDraw.Draw(im); cx, cy, t = (nb[0] + nb[2]) // 2, (nb[1] + nb[3]) // 2, 30
+nb = (kx + 3 * (kw + gx), ky, kx + 4 * (kw + gx) + kw, ky + kh + gy + kh); key(nb, NAV, 64)
+d = ImageDraw.Draw(im); cx, cy, t = (nb[0] + nb[2]) // 2, (nb[1] + nb[3]) // 2, 26
 for dx, dy in [(0, -1), (0, 1), (-1, 0), (1, 0)]:
-    ax, ay = cx + dx * 215, cy + dy * 150
+    ax, ay = cx + dx * 225, cy + dy * 120
     d.polygon([(ax + dx * t, ay + dy * t), (ax - dx * t * .6 + dy * t, ay - dy * t * .6 + dx * t), (ax - dx * t * .6 - dy * t, ay - dy * t * .6 - dx * t)], fill=(52, 58, 66))
 for n in (512, 180): im.resize((n, n), Image.LANCZOS).save(f'public/icon-{n}.png')
 im.resize((360, 360), Image.LANCZOS).save('/tmp/icon.png')
+im.resize((120, 120), Image.LANCZOS).save('/tmp/icon120.png')
