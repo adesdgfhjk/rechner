@@ -190,7 +190,7 @@ const FN_MAP: Record<string, string> = {
   'sin(': 'sin', 'cos(': 'cos', 'tan(': 'tan', 'sin⁻¹(': 'asin', 'cos⁻¹(': 'acos', 'tan⁻¹(': 'atan',
   'sinh(': 'sinh', 'cosh(': 'cosh', 'tanh(': 'tanh', 'sinh⁻¹(': 'asinh', 'cosh⁻¹(': 'acosh', 'tanh⁻¹(': 'atanh',
   'ln(': 'ln', 'log(': 'log', 'abs(': 'abs', 'round(': 'round', 'iPart(': 'iPart', 'fPart(': 'fPart', 'int(': 'int',
-  'det(': 'det', 'ref(': 'ref', 'rref(': 'rref', 'f(': 'ffn', 'g(': 'gfn', 'randint(': 'randint', "x'(": 'xprime', "y'(": 'yprime', 'angle(': 'angle', 'conj(': 'conj', 'real(': 'real', 'imag(': 'imag', 'not(': 'not', "2's(": 'twos', 'min(': 'min', 'max(': 'max', 'mod(': 'mod', 'lcm(': 'lcm', 'gcd(': 'gcd',
+  'det(': 'det', 'ref(': 'ref', 'rref(': 'rref', 'DotP(': 'dotp', 'CrossP(': 'crossp', 'norm(': 'norm', 'f(': 'ffn', 'g(': 'gfn', 'randint(': 'randint', "x'(": 'xprime', "y'(": 'yprime', 'angle(': 'angle', 'conj(': 'conj', 'real(': 'real', 'imag(': 'imag', 'not(': 'not', "2's(": 'twos', 'min(': 'min', 'max(': 'max', 'mod(': 'mod', 'lcm(': 'lcm', 'gcd(': 'gcd',
   'P▶Rx(': 'PRx', 'P▶Ry(': 'PRy', 'R▶Pr(': 'RPr', 'R▶Pθ(': 'RPt',
 };
 const POST: Record<string, Tok> = {
@@ -276,7 +276,7 @@ export function toTokens(l: Line): Tok[] {
       case 'ans': out.push({ k: 'ans' }); break;
       case 'nPr': case 'nCr': out.push({ k: 'inf', name: s }); break;
       default:
-        if (/^[a-dtxyz]$/.test(s) || s === 'rand' || /^L[123]$/.test(s) || /^\[(A|B|C|Ans|I2|I3)\]$/.test(s) || STAT_NAMES.includes(s)) out.push({ k: 'var', name: s }); // L1–L3: Listenname in einer Listenformel
+        if (/^[a-dtxyz]$/.test(s) || s === 'rand' || /^L[123]$/.test(s) || /^\[(A|B|C|Ans|I2|I3|u|v|w)\]$/.test(s) || STAT_NAMES.includes(s)) out.push({ k: 'var', name: s }); // L1–L3: Listenname in einer Listenformel
         else out.push({ k: 'op', v: '+' }); // unbekannt → Syntaxfehler über Parser provozieren
     }
   }

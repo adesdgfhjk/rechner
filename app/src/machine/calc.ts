@@ -4,7 +4,7 @@ import { SQ_FLAT, INV_FLAT, INV_MAT } from '../editor/classic';
 import { parse } from '../eval/parse';
 import { GROUPS, gridItems } from '../eval/units';
 import { CONSTS, constNode } from '../eval/consts';
-import type { Mat } from '../eval/matrix';
+import type { Mat, Vec } from '../eval/matrix';
 import { oneVar, twoVar, regression, REGS, binomPdf, binomCdf, poissonPdf, poissonCdf, normalPdf, normalCdf, invNormal, realOf, numOf, RegKind, STAT_NAMES } from '../eval/stats';
 import { run, newEnv, Env, Angle } from '../eval/evaluate';
 import { CalcError, ErrCode } from '../num/errors';
@@ -56,6 +56,8 @@ const MENUS: Record<string, { tabs: string[]; items: string[][]; tabX?: (number 
   },
   // 2nd math = matrix (HB S. 54–55, Bilder 55-256, 56-260, 56-266; IMG_5272, IMG_5273)
   matrix: { tabs: ['NAMES', 'MATH', 'EDIT'], tabX: [null, null, 132], items: [['[A]', '[B]', '[C]', '[Ans]', '[I2]', '[I3]'], ['Determinant', 'ᵀ Transpose', 'Inverse', 'ref reduced', 'rref reduced'], ['[A]', '[B]', '[C]']] },
+  // 2nd EE = vector (HB S. 56–57, Bild 58-269)
+  vector: { tabs: ['NAMES', 'MATH', 'EDIT'], tabX: [null, null, 132], items: [['[u]', '[v]', '[w]', '[Ans]'], ['DotProduct', 'CrossProduct', 'norm magnitude'], ['[u]', '[v]', '[w]']] },
   // Taste table (HB S. 51, Bild 53-250)
   ftable: { tabs: ['FUNCTION TABLE'], items: [['Add/Edit Func', 'f(', 'g(']] },
   reset: { tabs: ['RESET'], items: [['No', 'Yes']] },
@@ -280,6 +282,7 @@ export class Calc {
       case 'del': e.insert = !e.insert; return; // insert
       case 'data': return this.openMenu('statreg');
       case 'math': return this.openMenu('matrix');
+      case 'ee': return this.openMenu('vector');
       case 'table': return this.openExpr();
       case 'left': e.home(); return;
       case 'right': e.end(); return;
@@ -356,11 +359,14 @@ export class Calc {
       this.env.base = this.mode.base;
       this.env.cmode = this.mode.complex;
       const r = run(parse(toTokens(e.line)), this.env, this.numMode());
-      if (r.mat) {
-        // Matrix als Ergebnis: steht in [Ans] und erscheint im Matrix-Bildschirm (HB-Bild 56-263, IMG_5274) [offen: Eintrag im Protokoll]
+      if (r.mat || r.vec) {
+        // Matrix als Ergebnis: steht in [Ans] und erscheint im Matrix-Bildschirm (HB-Bild 56-263, IMG_5274);
+        // im Protokoll steht die Rechnung mit dem Ergebnis „[Ans]“ (IMG_6151)
+        this.history.push({ input: autoParens(clone(e.line)), value: R.int(0), text: '[Ans]' });
+        if (this.history.length > 30) this.history.shift();
         e.clear();
         this.idle = true;
-        return this.openMatrix('Ans', true);
+        return this.openMatrix('Ans', true, !!r.vec);
       }
       this.history.push({ input: autoParens(clone(e.line)), value: r.value, text: r.text });
       if (this.history.length > 30) this.history.shift();
@@ -421,11 +427,11 @@ export class Calc {
     let items = d.items;
     // recall: x=Wert … d=Wert in der eingestellten Notation (HB-Bilder S. 12, IMG 016-045/053)
     if (id === 'recall') items = ['xyztabcd'.split('').map(v => `${v}=${formatReal(this.env.vars[v], this.numMode())}`)];
-    // NAMES zeigt hinter definierten Matrizen die Größe: „[A] 2×2“ (IMG_5272); [Ans] nach HB S. 54 als „[Ans]=2×2“ [offen]
-    if (id === 'matrix') {
-      const dim = (n: string, sep: string) => { const m = this.mats[n]; return m ? `${n}${sep}${m.length}\ue022${m[0].length}` : n; }; // \ue022 = Malkreuz der Größenangabe, vom Foto IMG_5272 abgelesen
-      items = [[dim('[A]', ' '), dim('[B]', ' '), dim('[C]', ' '), dim('[Ans]', '='), '[I2]', '[I3]'], d.items[1], d.items[2]];
-    }
+    // NAMES und EDIT zeigen hinter definierten Matrizen die Größe: „[A] 2×2“, „[Ans] 2×2“ (IMG_5272, IMG_6147, IMG_6152)
+    // \ue022 = Malkreuz der Größenangabe, vom Foto IMG_5272 abgelesen; Vektoren nach HB S. 57 als „dim=n“ [offen: am Gerät prüfen]
+    const dim = (n: string) => { const m = this.mats[n], v = this.vecs[n]; return v ? `${n} dim=${v.length}` : m ? `${n} ${m.length}\ue022${m[0].length}` : n; };
+    if (id === 'matrix') items = [[dim('[A]'), dim('[B]'), dim('[C]'), dim('[Ans]'), '[I2]', '[I3]'], d.items[1], [dim('[A]'), dim('[B]'), dim('[C]')]];
+    if (id === 'vector') items = [[dim('[u]'), dim('[v]'), dim('[w]'), dim('[Ans]')], d.items[1], [dim('[u]'), dim('[v]'), dim('[w]')]];
     this.menu = { id, tabs: d.tabs, items, tab: 0, sel: 0, top: 0, tabX: d.tabX };
     this.screen = 'menu';
   }
@@ -482,6 +488,10 @@ export class Calc {
         // Verteilungen: bisher Binomialpdf und Binomialcdf mit LIST und ALL (HB S. 42–43); die übrigen folgen nach Fotos
         if (m.tab === 1) return this.openDist(item);
         return;
+      case 'vector':
+        if (m.tab === 0) { e.type(MENUS.vector.items[0][m.sel]); return; }
+        if (m.tab === 1) { e.type(['DotP(', 'CrossP(', 'norm('][m.sel]); return; }
+        return this.openVdim(['u', 'v', 'w'][m.sel]);
       case 'matrix':
         if (m.tab === 0) { e.type(MENUS.matrix.items[0][m.sel]); return; }
         if (m.tab === 1) { e.type(['det(', 'ᵀ', INV_MAT, 'ref(', 'rref('][m.sel]); return; } // ⁻¹ steht ohne Zeilenerhöhung (HB-Bild 56-264)
@@ -830,7 +840,17 @@ export class Calc {
   /** [A], [B], [C] und [Ans]; dieselbe Tabelle nutzt der Auswerter */
   get mats(): Record<string, Mat | undefined> { return (this.env.mats ??= {}); }
   /** Matrix-Bildschirm: Name ohne Klammern, markierte Zelle, nur ansehen (Ergebnis) oder bearbeiten */
-  mx: { name: string; r: number; c: number; view: boolean } = { name: 'A', r: 0, c: 0, view: false };
+  get vecs(): Record<string, Vec | undefined> { return (this.env.vecs ??= {}); }
+  /** vec: der Bildschirm zeigt einen Vektor (eine Zeile, unten „u2=…“, HB-Bild 58-271) */
+  mx: { name: string; r: number; c: number; view: boolean; vec?: boolean } = { name: 'A', r: 0, c: 0, view: false };
+  /** Dimension eines Vektors festlegen (HB-Bild 58-270) */
+  private openVdim(name: string) {
+    this.wizBack = 'home';
+    const v = this.vecs[`[${name}]`];
+    this.mx = { name, r: 0, c: 0, view: false, vec: true };
+    this.wiz = { id: 'vdim', title: `VECTOR [${name}]`, rows: [{ label: 'DIMENSION:', lx: 1, opts: ['1', '2', '3'], xs: [87, 101, 115], sel: v ? v.length - 1 : 0 }], button: 'VECTOR EDITOR', buttonDx: -1, focus: 0, cur: v ? v.length - 1 : 0 };
+    this.screen = 'wiz';
+  }
   private mxEdit = new Editor();
   /** Größe festlegen (HB-Bild 55-257): ROWS und COLUMNS je 1 2 3, Schaltfläche MATRIX EDITOR */
   private openMdim(name: string) {
@@ -840,15 +860,16 @@ export class Calc {
     this.wiz = { id: 'mdim', title: `MATRIX [${name}]`, rows: [R_('ROWS:', 27, m ? m.length - 1 : 0), R_('COLUMNS:', 1, m ? m[0].length - 1 : 0)], button: 'MATRIX EDITOR', tightButton: true, focus: 0, cur: m ? m.length - 1 : 0 };
     this.screen = 'wiz';
   }
-  private openMatrix(name: string, view: boolean) {
-    this.mx = { name, r: 0, c: 0, view };
+  private openMatrix(name: string, view: boolean, vec = false) {
+    this.mx = { name, r: 0, c: 0, view, vec };
     if (!this.wizEd) this.wizEd = this.ed;
     this.mxEdit = new Editor();
     this.ed = this.mxEdit;
     this.wiz = null;
     this.screen = 'matrix';
   }
-  mxMat(): Mat { return this.mats[`[${this.mx.name}]`]!; }
+  /** Zellen des Bildschirms; ein Vektor ist eine Zeile (dieselbe Liste, Änderungen wirken direkt) */
+  mxMat(): Mat { return this.mx.vec ? [this.vecs[`[${this.mx.name}]`]!] : this.mats[`[${this.mx.name}]`]!; }
   private mxExit() {
     if (this.wizEd) { this.ed = this.wizEd; this.wizEd = null; }
     this.ret = 'home';
@@ -873,6 +894,8 @@ export class Calc {
   private matrixKey(k: Key, second: boolean, wasMulti: { key: Key; idx: number } | null) {
     const x = this.mx, m = this.mxMat(), rows = m.length, cols = m[0].length;
     if (second && k === 'mode') { this.ed.clear(); return this.mxExit(); }
+    // Die Menüs matrix und vector lassen sich direkt aus dem Bildschirm öffnen (HB S. 57: [v] gleich nach [u] definieren)
+    if (second && (k === 'math' || k === 'ee')) { this.ed.clear(); this.mxExit(); return this.openMenu(k === 'math' ? 'matrix' : 'vector'); }
     if (x.view) {
       // Ergebnis: nur ansehen, Pfeile bewegen die Markierung
       if (second) return;
@@ -885,14 +908,23 @@ export class Calc {
     }
     if (second && !['neg', 'sq', 'pow', 'frac', 'lnlog', 'exp', 'pi', 'sin', 'cos', 'tan', '7'].includes(k)) return;
     const typing = !this.ed.isEmpty();
-    if (!second && (k === 'enter' || k === 'down' || k === 'up')) {
+    if (!second && k === 'enter') {
       if (!this.mxCommit()) return;
-      // ▼ und enter gehen zur nächsten Zelle in Leserichtung (HB S. 55: 1 ▼ 2 ▼ 3 ▼ 4 ▼ ergibt 1 2 / 3 4), ▲ zurück [offen: ▲]
-      const i = x.r * cols + x.c + (k === 'up' ? -1 : 1), j = Math.max(0, Math.min(rows * cols - 1, i));
+      // enter geht zur nächsten Zelle in Leserichtung und bleibt in der letzten stehen (IMG_6153, HB-Bild 56-259)
+      const j = Math.min(rows * cols - 1, x.r * cols + x.c + 1);
       x.r = Math.floor(j / cols); x.c = j % cols;
       return;
     }
-    if (!second && (k === 'left' || k === 'right') && !typing) { x.c = Math.max(0, Math.min(cols - 1, x.c + (k === 'right' ? 1 : -1))); return; }
+    // Pfeile bewegen die Markierung in ihre Richtung: ▼ von (1,1) nach (2,1) (IMG_6150). Das Handbuch (S. 55) nennt
+    // „1 ▼ 2 ▼ 3 ▼ 4 ▼“ für 1 2 / 3 4 – das passt nicht zum Gerät, das Gerät geht vor.
+    if (!second && (k === 'up' || k === 'down' || ((k === 'left' || k === 'right') && !typing))) {
+      if (!this.mxCommit()) return;
+      if (k === 'up') x.r = Math.max(0, x.r - 1);
+      if (k === 'down') x.r = Math.min(rows - 1, x.r + 1);
+      if (k === 'left') x.c = Math.max(0, x.c - 1);
+      if (k === 'right') x.c = Math.min(cols - 1, x.c + 1);
+      return;
+    }
     if (!second && k === 'clear') { this.ed.clear(); return; }
     if (['mode', 'math', 'data', 'table', 'toggle', 'sto', 'on'].includes(k)) return;
     this.homeKey(k, second, wasMulti);
@@ -1348,6 +1380,11 @@ export class Calc {
   }
   private wizDone() {
     const w = this.wiz!;
+    if (w.id === 'vdim') {
+      const n = w.rows[0].sel + 1, name = `[${this.mx.name}]`, old = this.vecs[name];
+      this.vecs[name] = Array.from({ length: n }, (_, i) => old?.[i] ?? R.int(0));
+      return this.openMatrix(this.mx.name, false, true);
+    }
     if (w.id === 'mdim') {
       // Größe übernehmen: vorhandene Werte bleiben, neue Zellen sind 0 [offen: Verhalten beim Verkleinern]
       const rows = w.rows[0].sel + 1, cols = w.rows[1].sel + 1, name = `[${this.mx.name}]`, old = this.mats[name];

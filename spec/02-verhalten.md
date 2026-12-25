@@ -302,9 +302,22 @@ Quellen: Handbuch S. 54–56, Bilder 55-256 … 56-268 (12 Bilder; 11 pixelgenau
 - MATH: `Determinant` → `det(`, `ᵀ Transpose` → `ᵀ`, `Inverse` → kleines `⁻¹` ohne Zeilenerhöhung (Bild 56-264), `ref reduced` → `ref(`, `rref reduced` → `rref(`.
 - EDIT: Matrix wählen → Größenseite (Bild 55-257): Titel `MATRIX [A]`, `ROWS:` und `COLUMNS:` je `1 2 3` (Optionen ab x = 71, 85, 99), Schaltfläche `MATRIX EDITOR` (invertiert ohne Rand oben und links). Vorgewählt ist die aktuelle Größe, sonst 1×1 (IMG_5271).
 - Matrix-Bildschirm (Bilder 56-259, 56-263, 56-265): Klammern in Spalte 0 und 2 + 63·Spaltenzahl, Zeilen ab 1 mit 13 Pixeln Abstand, Werte in kleiner Schrift rechtsbündig (Spaltenende 59 + 63·k), Markierung 55 breit ab 6 + 63·k. Unten `A(2,2)=Wert`. Beim Bearbeiten endet die Klammer eine Zeile früher und die Trennlinie liegt in Zeile 51; beim Ergebnis Zeile 50, und der Name `Ans(1,1)=` ist dunkel hinterlegt.
-- Bearbeiten: Wert tippen (einzeilige Eingabe wie im Listen-Bildschirm); `▼` und `enter` übernehmen und gehen zur nächsten Zelle in Leserichtung (Handbuch: `1 ▼ 2 ▼ 3 ▼ 4 ▼` ergibt 1 2 / 3 4). `2nd quit` zum Hauptbildschirm.
+- Bearbeiten: Wert tippen (einzeilige Eingabe wie im Listen-Bildschirm); `enter` übernimmt und geht zur nächsten Zelle in Leserichtung, die Pfeile übernehmen und bewegen in ihre Richtung. `2nd quit` zum Hauptbildschirm.
 - Rechnen: Matrix ± Matrix, Matrix × Matrix, Zahl × Matrix, −Matrix, Matrix², ganzzahlige Potenz, det, ᵀ, ⁻¹, ref, rref. Zellen sind reelle Zahlen, gerechnet wird exakt (Brüche bleiben Brüche: Inverse von 1 2 / 3 4 = −2 1 / 3⁄2 −1⁄2).
 - Ein Matrix-Ergebnis steht in `[Ans]` und erscheint sofort im Matrix-Bildschirm (IMG_5274); dort bewegen die Pfeile die Markierung, Eingaben sind gesperrt. Ein Zahlenergebnis (det) erscheint normal im Protokoll.
 - Fehler: `Dimension mismatch` (IMG_5275), `Undefined` (Matrix nicht definiert), `Singular matrix`, `Invalid data type` (Matrix in einer Zahlenfunktion, Division).
 - Matrizen bleiben gespeichert; Reset löscht sie.
-- **[offen]** Vierter Eintrag im Reiter EDIT (das Handbuch-Bild 55-256 zeigt `3↓`, also folgt noch etwas); Pfeile beim Bearbeiten (`▲`, `◀▶`); Aussehen einer 3×3-Matrix am Gerät; ob ein Matrix-Ergebnis einen Protokolleintrag erzeugt; Anzeige von `[Ans]` in NAMES (jetzt `[Ans]=2×2` nach Handbuch S. 54); `◀▶≈` in einer Zelle; Verhalten beim Verkleinern; Fehlertext bei nicht quadratischer Matrix (jetzt `Invalid Dimension`); Pivotwahl bei ref; das Malkreuz der Größenangabe ist vom Foto abgelesen.
+- Am Gerät geprüft (IMG_6147–6153, 25.12.2026): EDIT hat drei Einträge mit `3:` (das Handbuch-Bild 55-256 zeigt `3↓`, das Gerät geht vor) und zeigt wie NAMES die Größe. Pfeile bewegen die Markierung in ihre Richtung (`▼` von (1,1) nach (2,1)); `enter` geht in Leserichtung weiter. Die Tastenfolge `1 ▼ 2 ▼ 3 ▼ 4 ▼` aus dem Handbuch passt dazu nicht. Ein Matrix-Ergebnis erzeugt im Protokoll einen Eintrag mit dem Ergebnis `[Ans]`. NAMES zeigt `[Ans] 2×2`. Eine 3×3-Matrix füllt die Bildbreite, wie gebaut.
+- Die Menüs matrix und vector lassen sich direkt aus dem Matrix-Bildschirm öffnen (Handbuch S. 57).
+- **[offen]** `◀▶≈` in einer Zelle; Verhalten beim Verkleinern; Fehlertext bei nicht quadratischer Matrix (jetzt `Invalid Dimension`); Pivotwahl bei ref; das Malkreuz der Größenangabe ist vom Foto abgelesen.
+
+## 2.24 Vektoren (Schritt 7b, 25.12.2026)
+
+Quelle: Handbuch S. 56–59, Bilder 58-269 … 59-280 (12 Bilder; 11 pixelgenau, 58-269 mit 40 Pixeln Abweichung wegen `3↓`, wie bei den Matrizen).
+
+- `2nd` `EE` öffnet das Menü NAMES (`[u]`, `[v]`, `[w]`, `[Ans]`) / MATH (`DotProduct` → `DotP(`, `CrossProduct` → `CrossP(`, `norm magnitude` → `norm(`) / EDIT.
+- EDIT: Dimensionsseite (Bild 58-270): Titel `VECTOR [u]`, `DIMENSION: 1 2 3` (Optionen ab x = 87, 101, 115), Schaltfläche `VECTOR EDITOR` (eine Spalte weiter links als andere Schaltflächen).
+- Vektor-Bildschirm (Bilder 58-271, 58-275): wie eine Matrix mit einer Zeile; unten `u2=Wert`. Die Namen u, v, w haben dort eigene Buchstabenformen und laufen proportional (Index ab x = 11 bei u, 9 bei v). Ergebnis: `Ans1=` dunkel hinterlegt.
+- Rechnen: Vektor ± Vektor, Zahl × Vektor, Matrix × Vektor (Vektor als Spalte), DotP, CrossP, norm; exakt (norm([2 3]) = √13). `[Ans]` ist das letzte Matrix- oder Vektor-Ergebnis.
+- Fehler: `Dimension mismatch`, `Undefined`, `Invalid data type` (z. B. Vektor × Vektor).
+- **[offen]** Schreibweise der Dimension im Menü (jetzt `[u] dim=2` nach Handbuch S. 57); Buchstabenform des w im Vektor-Bildschirm (kein Bild, nach u und v gebildet); Kreuzprodukt zweidimensionaler Vektoren (jetzt mit z = 0 gerechnet, Ergebnis dreidimensional); `◀▶≈` in einer Zelle.

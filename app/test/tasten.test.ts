@@ -253,7 +253,7 @@ describe('Tastenfolgen', () => {
   });
   test('Matrizen (HB S. 54–56, IMG_5271–5275)', () => {
     // [A] = 1 2 / 3 4 anlegen: EDIT, Größe 2×2, Werte in Leserichtung
-    const A = '2nd math left enter right enter right enter enter 1 down 2 down 3 down 4 down 2nd mode ';
+    const A = '2nd math left enter right enter right enter enter 1 enter 2 enter 3 enter 4 enter 2nd mode ';
     const txt = (c: ReturnType<typeof calc>) => c.mxMat().map(r => r.map(v => c.cellText(v)).join(' ')).join(' / ');
     const c = calc(A);
     expect(c.screen).toBe('home');
@@ -261,9 +261,10 @@ describe('Tastenfolgen', () => {
     // NAMES zeigt die Größe (IMG_5272)
     keys(c, '2nd math'); expect(c.menu!.items[0].slice(0, 3)).toEqual(['[A] 2\ue0222', '[B]', '[C]']);
     // [A] enter: Ergebnis im Matrix-Bildschirm als Ans (IMG_5274); Pfeile bewegen die Markierung, Eingabe ist gesperrt
-    keys(c, '1 enter'); expect(c.screen).toBe('matrix'); expect(c.mx).toEqual({ name: 'Ans', r: 0, c: 0, view: true }); expect(txt(c)).toBe('1 2 / 3 4');
+    keys(c, '1 enter'); expect(c.screen).toBe('matrix'); expect(c.mx).toEqual({ name: 'Ans', r: 0, c: 0, view: true, vec: false }); expect(txt(c)).toBe('1 2 / 3 4');
     keys(c, 'down right 9 enter'); expect(c.mx.r).toBe(1); expect(c.mx.c).toBe(1); expect(txt(c)).toBe('1 2 / 3 4');
-    keys(c, '2nd mode'); expect(c.screen).toBe('home');
+    keys(c, '2nd mode'); expect(c.screen).toBe('home'); expect(last(c)).toBe('[Ans]'); // Protokolleintrag (IMG_6151)
+    keys(c, '2nd math'); expect(c.menu!.items[0][3]).toBe('[Ans] 2\ue0222'); expect(c.menu!.items[2][0]).toBe('[A] 2\ue0222'); keys(c, '2nd mode'); // IMG_6152, IMG_6147
     // Determinante, Transponierte, Inverse, rref (Bilder 56-261 … 56-268)
     keys(c, '2nd math right 1 2nd math 1 rpar enter'); expect(last(c)).toBe('-2');
     keys(c, '2nd math 1 2nd math right 2 enter'); expect(txt(c)).toBe('1 3 / 2 4');
@@ -285,10 +286,40 @@ describe('Tastenfolgen', () => {
     keys(c, '2nd math left 1'); expect(c.wiz!.rows.map(r => r.sel)).toEqual([1, 1]);
     keys(c, 'right enter enter enter'); expect(c.mx.view).toBe(false); expect(txt(c)).toBe('1 2 / 3 4 / 0 0');
     // ◀▶ in der Zeile, ▲ zurück in Leserichtung; Brucheingabe
-    keys(c, 'right'); expect(c.mx.c).toBe(1); keys(c, 'down up'); expect([c.mx.r, c.mx.c]).toEqual([0, 1]);
-    keys(c, '1 frac 4 enter'); expect(txt(c)).toBe('1 1/4 / 3 4 / 0 0'); expect([c.mx.r, c.mx.c]).toEqual([1, 0]);
+    keys(c, 'right'); expect(c.mx.c).toBe(1); keys(c, 'down'); expect([c.mx.r, c.mx.c]).toEqual([1, 1]); keys(c, 'up'); expect([c.mx.r, c.mx.c]).toEqual([0, 1]); // Pfeile in ihre Richtung (IMG_6150)
+    keys(c, '1 frac 4 enter'); expect(txt(c)).toBe('1 1/4 / 3 4 / 0 0'); expect([c.mx.r, c.mx.c]).toEqual([1, 0]); // enter: Leserichtung (IMG_6153)
     // Reset löscht die Matrizen
     keys(c, '2nd mode 2nd 0 2 2nd math'); expect(c.menu!.items[0][0]).toBe('[A]');
+  });
+  test('Vektoren (HB S. 56–59)', () => {
+    // [u] = [1/2 8], [v] = [2 3]; das Menü lässt sich direkt aus dem Vektor-Bildschirm öffnen
+    const UV = '2nd ee left enter right enter enter 1 frac 2 enter 8 enter 2nd ee left down enter right enter enter 2 enter 3 enter 2nd mode ';
+    const txt = (c: ReturnType<typeof calc>) => c.mxMat().map(r => r.map(v => c.cellText(v)).join(' ')).join(' / ');
+    const c = calc(UV);
+    expect(c.vecs['[u]']!.map(v => c.cellText(v))).toEqual(['1/2', '8']);
+    // [u]+[v] (Bild 58-275): Ergebnis als Ans im Vektor-Bildschirm, Protokolleintrag [Ans]
+    keys(c, '2nd ee 1 add 2nd ee 2 enter'); expect(c.screen).toBe('matrix'); expect(c.mx.vec).toBe(true); expect(txt(c)).toBe('5/2 11');
+    keys(c, '2nd mode'); expect(last(c)).toBe('[Ans]');
+    // DotP und norm (Bilder 58-278, 59-279)
+    keys(c, '2nd ee right 1 2nd ee 1 2nd dot 2nd ee 2 rpar enter'); expect(last(c)).toBe('25');
+    keys(c, '2nd ee right 3 2nd ee 2 rpar enter'); expect(last(c)).toBe('√13');
+    // Zahl × Vektor, Vektor − Vektor, [Ans] weiterverwenden
+    keys(c, '2 2nd ee 2 sub 2nd ee 1 enter'); expect(txt(c)).toBe('7/2 -2');
+    keys(c, '2nd mode 2nd ee 4 add 2nd ee 2 enter'); expect(txt(c)).toBe('11/2 1');
+    // Kreuzprodukt zweier zweidimensionaler Vektoren: z-Komponente 1/2·3 − 8·2
+    keys(c, '2nd mode 2nd ee right 2 2nd ee 1 2nd dot 2nd ee 2 rpar enter'); expect(txt(c)).toBe('0 0 -29/2');
+    keys(c, '2nd mode');
+    // Matrix × Vektor: Vektor als Spalte
+    keys(c, '2nd math left enter right enter right enter enter 1 enter 2 enter 3 enter 4 enter 2nd mode 2nd math 1 2nd ee 2 enter');
+    expect(c.mx.vec).toBe(true); expect(txt(c)).toBe('8 18');
+    keys(c, '2nd mode');
+    // Fehler: verschiedene Dimension, Vektor mal Vektor, nicht definiert
+    const err = (seq: string) => calc(UV + seq).error?.code;
+    expect(err('2nd ee left 3 right right enter enter 2nd mode 2nd ee 1 add 2nd ee 3 enter')).toBe('DIM_MISMATCH');
+    expect(err('2nd ee 1 mul 2nd ee 2 enter')).toBe('DATA_TYPE');
+    expect(err('2nd ee 3 enter')).toBe('UNDEFINED');
+    // Menü zeigt die Dimension [offen: Schreibweise am Gerät]
+    keys(c, '2nd ee'); expect(c.menu!.items[0][0]).toBe('[u] dim=2');
   });
   test('Ausdruck auswerten: 2nd table (HB S. 66–67)', () => {
     // 2x+z mit x = 1/4 und z = √27 (Bild 67-332); die Variablen behalten die Werte

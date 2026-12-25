@@ -179,10 +179,23 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
     }));
     fb.fill(0, rule, W, 1);
     // unten: Name(Zeile,Spalte)=Wert; bei Ergebnissen ist der Name dunkel hinterlegt (nicht änderbar)
-    const LX = x.name === 'Ans' ? [1, 9, 17] : [1], nx = x.name === 'Ans' ? 23 : 8, eq = nx + 34;
-    [...x.name].forEach((l, i) => drawText(fb, SMALL, l, LX[i], 53));
-    drawText(fb, SMALL, '\ue013', nx, 53); drawText(fb, SMALL, String(x.r + 1), nx + 7, 53); drawText(fb, SMALL, '\ue021', nx + 15, 53);
-    drawText(fb, SMALL, String(x.c + 1), nx + 20, 53); drawText(fb, SMALL, '\ue014', nx + 27, 53); drawText(fb, SMALL, '=', eq, 53);
+    const LX = x.name === 'Ans' ? [1, 9, 17] : [1], nx = x.name === 'Ans' ? 23 : 8;
+    // Vektornamen haben eigene Buchstabenformen und laufen proportional (58-271: u2=, 58-273: v2=)
+    const VN: Record<string, [string, number]> = { u: ['\ue023', 11], v: ['\ue024', 9], w: ['\ue025', 10] };
+    if (x.vec && VN[x.name]) drawText(fb, SMALL, VN[x.name][0], 1, 53);
+    else [...x.name].forEach((l, i) => drawText(fb, SMALL, l, LX[i], 53));
+    let eq: number;
+    if (x.vec) {
+      // Vektor: Name, Index, Gleichheitszeichen (HB-Bilder 58-271, 58-275)
+      const ix = VN[x.name] ? VN[x.name][1] : 24;
+      drawText(fb, SMALL, String(x.c + 1), ix, 53);
+      eq = ix + 8;
+      drawText(fb, SMALL, '=', eq, 53);
+    } else {
+      eq = nx + 34;
+      drawText(fb, SMALL, '\ue013', nx, 53); drawText(fb, SMALL, String(x.r + 1), nx + 7, 53); drawText(fb, SMALL, '\ue021', nx + 15, 53);
+      drawText(fb, SMALL, String(x.c + 1), nx + 20, 53); drawText(fb, SMALL, '\ue014', nx + 27, 53); drawText(fb, SMALL, '=', eq, 53);
+    }
     if (x.view) fb.invert(0, 52, eq + 7, 12);
     const vx = eq + 8;
     if (!c.ed.isEmpty()) { const b = layoutLine(c.ed.line, 'small', { cur: c.ed.cur, blinkOff, insert: c.ed.insert }); b.draw(fb, vx, 53 + b.asc); }

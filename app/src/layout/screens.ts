@@ -92,7 +92,7 @@ export function drawWords(fb: FB | null, s: string, x: number, top: number): num
 export type WizRow = { label: string; lx: number; opts: string[]; xs: number[]; sel: number };
 /** Eingabefeld eines Assistenten: Beschriftung ab lx, Inhalt als Zeichenfolge ab x = 73 */
 export type WizField = { label: string; lx: number; text: string[] };
-export type Wizard = { id: string; title: string; rows: WizRow[]; info?: string; foot?: string; more?: boolean; fields?: WizField[]; /** Feldseite mit Titel: Inhalt direkt hinter der Beschriftung, Cursor 8 breit (HB-Bild 43-199) */ inline?: boolean; /** Cursor steht als Block auf dem ersten Zeichen des Feldes (IMG_5235) */ curStart?: boolean; /** invertierter Hinweis unten links (IMG_5235: 0≤n≤49) */ hint?: string; /** Zeile der ersten Auswahlzeile, falls nicht direkt unter Titel/Info */ rowTop?: number; /** Zeile des Infotexts, falls nicht direkt unter dem Titel (IMG_5249) */ infoTop?: number; /** Fußzeile ist eine zweite Schaltfläche (IMG_5234: SOLVE AGAIN) */ footBtn?: boolean; button: string; /** Schaltfläche ohne Rand oben und links (HB-Bild 55-258) */ tightButton?: boolean; focus: number; cur: number };
+export type Wizard = { id: string; title: string; rows: WizRow[]; info?: string; foot?: string; more?: boolean; fields?: WizField[]; /** Feldseite mit Titel: Inhalt direkt hinter der Beschriftung, Cursor 8 breit (HB-Bild 43-199) */ inline?: boolean; /** Cursor steht als Block auf dem ersten Zeichen des Feldes (IMG_5235) */ curStart?: boolean; /** invertierter Hinweis unten links (IMG_5235: 0≤n≤49) */ hint?: string; /** Zeile der ersten Auswahlzeile, falls nicht direkt unter Titel/Info */ rowTop?: number; /** Zeile des Infotexts, falls nicht direkt unter dem Titel (IMG_5249) */ infoTop?: number; /** Fußzeile ist eine zweite Schaltfläche (IMG_5234: SOLVE AGAIN) */ footBtn?: boolean; button: string; /** Schaltfläche ohne Rand oben und links (HB-Bild 55-258) */ tightButton?: boolean; /** Schaltfläche um so viele Spalten verschoben (HB-Bild 58-270: −1) */ buttonDx?: number; focus: number; cur: number };
 
 /**
  * Assistent des Dateneditors: Titel invertiert, Auswahlzeilen, Schaltfläche rechts unten.
@@ -151,7 +151,7 @@ export function drawWizard(fb: FB, w: Wizard, blinkOff: boolean) {
     top += 13;
   });
   if (!w.button) return;
-  const bw = drawWords(null, w.button, 0, 0), bx = 193 - bw;
+  const bw = drawWords(null, w.button, 0, 0), bx = 193 - bw + (w.buttonDx ?? 0);
   drawWords(fb, w.button, bx, 53);
   if (w.focus === w.rows.length + (w.footBtn ? 1 : 0)) { if (w.tightButton) fb.invert(bx, 53, bw - 1, 11); else fb.invert(bx - 1, 52, bw, 12); }
 }

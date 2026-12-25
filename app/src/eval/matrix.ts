@@ -1,13 +1,16 @@
 // Matrizen (HB S. 54–56): Rechnen mit [A], [B], [C], [Ans], [I2], [I3].
 // Eigener kleiner Auswerter über dem Syntaxbaum; alles ohne Matrix geht an den Zahlen-Auswerter.
-import { Real, R, ZERO, ONE, add, sub, mul, div, neg, isZero, toDec, cmp } from '../num/real';
+import { Real, R, ZERO, ONE, add, sub, mul, div, neg, isZero, toDec, cmp, sqrt } from '../num/real';
 import { CalcError } from '../num/errors';
 import type { Node } from './parse';
 
 export type Mat = Real[][];
-export type MVal = { m: Mat } | { s: Real };
+/** Vektor [u], [v], [w] (HB S. 56–58) */
+export type Vec = Real[];
+export type MVal = { m: Mat } | { v: Vec } | { s: Real };
+export const VEC_NAMES = ['[u]', '[v]', '[w]'];
 export const MAT_NAMES = ['[A]', '[B]', '[C]', '[Ans]', '[I2]', '[I3]'];
-export const isMatName = (s: string) => MAT_NAMES.includes(s);
+export const isMatName = (s: string) => MAT_NAMES.includes(s) || VEC_NAMES.includes(s);
 export const identity = (n: number): Mat => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? ONE : ZERO)));
 
 /** enthält der Ausdruck einen Matrixnamen oder eine Matrixfunktion? */
@@ -17,7 +20,7 @@ export function hasMat(n: Node): boolean {
     if (found || !x || typeof x !== 'object') return;
     const o = x as Record<string, unknown>;
     if (o.k === 'var' && isMatName(o.name as string)) { found = true; return; }
-    if (o.k === 'fn' && ['det', 'ref', 'rref'].includes(o.name as string)) { found = true; return; }
+    if (o.k === 'fn' && ['det', 'ref', 'rref', 'dotp', 'crossp', 'norm'].includes(o.name as string)) { found = true; return; }
     if (o.k === 'post' && o.name === 'T') { found = true; return; }
     for (const v of Object.values(o)) { if (Array.isArray(v)) v.forEach(walk); else walk(v); }
   };
@@ -78,25 +81,45 @@ export function inverse(a: Mat): Mat {
   return rowReduce(aug, true).map(r => r.slice(n));
 }
 
-export type MatEnv = { mats: Record<string, Mat | undefined>; scalar: (n: Node) => Real };
+export type MatEnv = { mats: Record<string, Mat | undefined>; vecs: Record<string, Vec | undefined>; scalar: (n: Node) => Real };
 
 export function evalMat(n: Node, env: MatEnv): MVal {
   const ev = (x: Node) => evalMat(x, env);
   const M = (v: MVal): Mat => { if ('m' in v) return v.m; throw new CalcError('DATA_TYPE'); };
+  const S = (v: MVal): Real => { if ('s' in v) return v.s; throw new CalcError('DATA_TYPE'); };
   switch (n.k) {
     case 'var':
       if (isMatName(n.name)) {
         if (n.name === '[I2]') return { m: identity(2) };
         if (n.name === '[I3]') return { m: identity(3) };
+        if (VEC_NAMES.includes(n.name)) { const v = env.vecs[n.name]; if (!v) throw new CalcError('UNDEFINED'); return { v }; }
+        // [Ans] ist das letzte Matrix- oder Vektor-Ergebnis
+        if (n.name === '[Ans]' && env.vecs['[Ans]']) return { v: env.vecs['[Ans]'] };
         const m = env.mats[n.name];
         if (!m) throw new CalcError('UNDEFINED');
         return { m };
       }
       break;
-    case 'neg': { const a = ev(n.a); return 'm' in a ? { m: a.m.map(r => r.map(neg)) } : { s: neg(a.s) }; }
+    case 'neg': { const a = ev(n.a); return 'm' in a ? { m: a.m.map(r => r.map(neg)) } : 'v' in a ? { v: a.v.map(neg) } : { s: neg(a.s) }; }
     case 'bin': {
       if (!hasMat(n.a) && !hasMat(n.b)) break;
       const a = ev(n.a), b = ev(n.b), am = 'm' in a, bm = 'm' in b;
+      if ('v' in a || 'v' in b) {
+        // Vektor ± Vektor, Zahl × Vektor, Matrix × Vektor (Vektor als Spalte)
+        if ('v' in a && 'v' in b) {
+          if (n.op !== '+' && n.op !== '-') throw new CalcError('DATA_TYPE');
+          if (a.v.length !== b.v.length) throw new CalcError('DIM_MISMATCH');
+          return { v: a.v.map((x, i) => (n.op === '+' ? add : sub)(x, b.v[i])) };
+        }
+        if (n.op !== '*') throw new CalcError('DATA_TYPE');
+        if ('m' in a && 'v' in b) {
+          if (a.m[0].length !== b.v.length) throw new CalcError('DIM_MISMATCH');
+          return { v: a.m.map(r => r.reduce<Real>((s, x, k) => add(s, mul(x, b.v[k])), ZERO)) };
+        }
+        if ('m' in a || 'm' in b) throw new CalcError('DATA_TYPE');
+        const sc = ('s' in a ? a : b) as { s: Real }, vec = ('v' in a ? a : b) as { v: Vec };
+        return { v: vec.v.map(x => mul(x, sc.s)) };
+      }
       if (!am && !bm) {
         const A = (a as { s: Real }).s, B = (b as { s: Real }).s;
         return { s: n.op === '+' ? add(A, B) : n.op === '-' ? sub(A, B) : n.op === '*' ? mul(A, B) : n.op === '/' || n.op === 'div' ? div(A, B) : (() => { throw new CalcError('DATA_TYPE'); })() };
@@ -115,6 +138,7 @@ export function evalMat(n: Node, env: MatEnv): MVal {
     case 'post': {
       if (!hasMat(n.a)) { if (n.name === 'T') throw new CalcError('DATA_TYPE'); break; }
       const a = ev(n.a);
+      if ('v' in a) throw new CalcError('DATA_TYPE');
       if (!('m' in a)) return { s: env.scalar({ ...n, a: { k: 'val', v: a.s } }) };
       if (n.name === 'T') return { m: transpose(a.m) };
       if (n.name === 'inv') return { m: inverse(a.m) };
@@ -124,7 +148,7 @@ export function evalMat(n: Node, env: MatEnv): MVal {
     case 'pow': {
       if (!hasMat(n.a) && !hasMat(n.b)) break;
       const a = ev(n.a), b = ev(n.b);
-      if ('m' in b) throw new CalcError('DATA_TYPE');
+      if ('m' in b || 'v' in b || 'v' in a) throw new CalcError('DATA_TYPE');
       if (!('m' in a)) return { s: env.scalar({ k: 'pow', a: { k: 'val', v: a.s }, b: { k: 'val', v: b.s } }) };
       // ganzzahlige Potenz einer quadratischen Matrix
       const k = Number(toDec(b.s).toString());
@@ -141,12 +165,27 @@ export function evalMat(n: Node, env: MatEnv): MVal {
         if (n.name === 'det') return { s: det(a) };
         return { m: rowReduce(a, n.name === 'rref') };
       }
+      if (['dotp', 'crossp', 'norm'].includes(n.name)) {
+        const V = (x: Node): Vec => { const v = ev(x); if ('v' in v) return v.v; throw new CalcError('DATA_TYPE'); };
+        if (n.name === 'norm') {
+          if (n.args.length !== 1) throw new CalcError('ARGUMENT');
+          return { s: sqrt(V(n.args[0]).reduce<Real>((s, x) => add(s, mul(x, x)), ZERO)) };
+        }
+        if (n.args.length !== 2) throw new CalcError('ARGUMENT');
+        const a = V(n.args[0]), b = V(n.args[1]);
+        if (a.length !== b.length) throw new CalcError('DIM_MISMATCH');
+        if (n.name === 'dotp') return { s: a.reduce<Real>((s, x, i) => add(s, mul(x, b[i])), ZERO) };
+        // Kreuzprodukt: zweidimensionale Vektoren gelten als Vektoren mit z = 0 [offen: am Gerät prüfen]
+        if (a.length < 2) throw new CalcError('INVALID_DIM');
+        const [a1, a2, a3] = [a[0], a[1], a[2] ?? ZERO], [b1, b2, b3] = [b[0], b[1], b[2] ?? ZERO];
+        return { v: [sub(mul(a2, b3), mul(a3, b2)), sub(mul(a3, b1), mul(a1, b3)), sub(mul(a1, b2), mul(a2, b1))] };
+      }
       break;
   }
   // alles andere ist eine Zahlenrechnung; eine Matrix darin ist ein falscher Datentyp
   if (hasMat(n)) {
     // Zahlenfunktion mit Matrixausdruck, der eine Zahl liefert (z. B. sin(det([A]))): Teilausdrücke vorab ausrechnen
-    const sub_ = (x: Node): Node => { if (!hasMat(x)) return x; const v = ev(x); if ('m' in v) throw new CalcError('DATA_TYPE'); return { k: 'val', v: v.s }; };
+    const sub_ = (x: Node): Node => { if (!hasMat(x)) return x; const v = ev(x); if (!('s' in v)) throw new CalcError('DATA_TYPE'); return { k: 'val', v: v.s }; };
     if (n.k === 'fn') return { s: env.scalar({ ...n, args: n.args.map(sub_) }) };
     throw new CalcError('DATA_TYPE');
   }
