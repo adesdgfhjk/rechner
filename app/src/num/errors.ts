@@ -2,6 +2,8 @@
 export const ERR_TEXT = {
   ARGUMENT: ['Argument'],
   BAD_GUESS: ['Bad Guess'],
+  NO_SOLUTION: ['No solution', 'found'], // [offen: Fehlertext des numerischen Lösers am Gerät]
+  NO_EQUATION: ['Equation', 'required'], // [offen]
   BREAK: ['Break'],
   DIM_MISMATCH: ['Dimension', 'mismatch'],
   DIV0: ['Division', 'by 0'],
@@ -16,7 +18,7 @@ export const ERR_TEXT = {
   SIGMA: ['Enter sigma>0'], // HB S. 67
   INPUT_REAL: ['Input', 'must be Real'],
   DATA_TYPE: ['Invalid', 'data type'],
-  INVALID_DIM: ['Invalid Dimension'],
+  INVALID_DIM: ['Invalid', 'dimension'], // IMG_6156
   INVALID_FUNC: ['Invalid', 'function'],
   LIST_DIM: ['List Dimension', '1≤dim(list)≤50'], // IMG_5200
   MEMORY: ['Memory limit', 'reached'],

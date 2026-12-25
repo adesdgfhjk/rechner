@@ -173,7 +173,8 @@ export function evalMat(n: Node, env: MatEnv): MVal {
         }
         if (n.args.length !== 2) throw new CalcError('ARGUMENT');
         const a = V(n.args[0]), b = V(n.args[1]);
-        if (a.length !== b.length) throw new CalcError('DIM_MISMATCH');
+        // CrossP mit dim 1 und dim 2 meldet am Gerät „Invalid dimension“ (IMG_6156)
+        if (a.length !== b.length) throw new CalcError(n.name === 'crossp' ? 'INVALID_DIM' : 'DIM_MISMATCH');
         if (n.name === 'dotp') return { s: a.reduce<Real>((s, x, i) => add(s, mul(x, b[i])), ZERO) };
         // Kreuzprodukt: zweidimensionale Vektoren gelten als Vektoren mit z = 0 [offen: am Gerät prüfen]
         if (a.length < 2) throw new CalcError('INVALID_DIM');

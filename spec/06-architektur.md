@@ -91,3 +91,5 @@ Offen vor 7a (Fotos angefragt): Menü NAMES mit Dimensionsanzeige, Anzeige einer
 Stand 14.12. abends: 7a gebaut (02, 2.23), neuer Rechenkern `eval/matrix.ts`. Als Nächstes 7b Vektoren.
 
 Stand 25.12.: 7a nach Gerätefotos korrigiert, 7b Vektoren gebaut (02, 2.24). Als Nächstes 7c num-solv.
+
+Stand 25.12. mittags: 7b nach Fotos bestätigt, 7c num-solv gebaut (02, 2.25; `eval/solve.ts`). Als Nächstes 7d poly-solv.

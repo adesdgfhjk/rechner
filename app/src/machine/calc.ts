@@ -5,11 +5,12 @@ import { parse } from '../eval/parse';
 import { GROUPS, gridItems } from '../eval/units';
 import { CONSTS, constNode } from '../eval/consts';
 import type { Mat, Vec } from '../eval/matrix';
+import { solve1, nearFraction } from '../eval/solve';
 import { oneVar, twoVar, regression, REGS, binomPdf, binomCdf, poissonPdf, poissonCdf, normalPdf, normalCdf, invNormal, realOf, numOf, RegKind, STAT_NAMES } from '../eval/stats';
 import { run, newEnv, Env, Angle } from '../eval/evaluate';
 import { CalcError, ErrCode } from '../num/errors';
 import { NumMode } from '../num/format';
-import { Real, toDec, R, isExact, cmp, add, mul, sign, asInt } from '../num/real';
+import { Real, toDec, R, isExact, cmp, add, sub, mul, div, sign, asInt, isZero as isZeroReal } from '../num/real';
 import type { Wizard, WizRow } from '../layout/screens';
 import { drawWords } from '../layout/screens';
 import { formatReal, DEFAULT_MODE as FLOAT } from '../num/format';
@@ -29,7 +30,7 @@ export const DEFAULT_MODE: Mode = { angle: 'deg', notation: 'normal', fix: null,
 
 export type Entry = { input: Line; value: Real; text: string; approx?: boolean; toggled?: boolean; n?: number }; // n: Zähler der gespeicherten Operation
 export type Menu = { id: string; tabs: string[]; items: string[][]; tab: number; sel: number; top: number; tabX?: (number | null)[] };
-export type Screen = 'home' | 'mode' | 'menu' | 'grid' | 'setop' | 'msg' | 'error' | 'splash' | 'data' | 'wiz' | 'func' | 'table' | 'expr' | 'matrix';
+export type Screen = 'home' | 'mode' | 'menu' | 'grid' | 'setop' | 'msg' | 'error' | 'splash' | 'data' | 'wiz' | 'func' | 'table' | 'expr' | 'matrix' | 'nsolv';
 
 // Mehrfachtasten (HB S. 5)
 type Variant = { c?: string; d2?: Kind2D };
@@ -143,7 +144,7 @@ export class Calc {
     if (k === '2nd') { this.second = !second; return; }
     // Mehrfachtaste fortsetzen?
     const m = this.variants(k);
-    if (m && !second && this.multi?.key === k && ['home', 'data', 'wiz', 'func', 'table', 'expr', 'matrix'].includes(this.screen)) {
+    if (m && !second && this.multi?.key === k && ['home', 'data', 'wiz', 'func', 'table', 'expr', 'matrix', 'nsolv'].includes(this.screen)) {
       const prev = m[this.multi.idx];
       this.multi.idx = (this.multi.idx + 1) % m.length;
       const v = m[this.multi.idx];
@@ -176,6 +177,7 @@ export class Calc {
       case 'data': return this.dataKey(k, second, wasMulti);
       case 'wiz': return this.wizKey(k, second);
       case 'matrix': return this.matrixKey(k, second, wasMulti);
+      case 'nsolv': return this.nsolvKey(k, second);
       case 'expr': return this.exprKey(k, second);
       case 'func': return this.funcKey(k, second);
       case 'table': return this.tableKey(k, second, wasMulti);
@@ -283,6 +285,7 @@ export class Calc {
       case 'data': return this.openMenu('statreg');
       case 'math': return this.openMenu('matrix');
       case 'ee': return this.openMenu('vector');
+      case 'sin': return this.openNsolv();
       case 'table': return this.openExpr();
       case 'left': e.home(); return;
       case 'right': e.end(); return;
@@ -774,6 +777,7 @@ export class Calc {
     // clear schließt den Assistenten nicht (Philipp 13.12.); 2nd quit führt zum Listen-Bildschirm [offen: Ziel von quit]
     if (second && k === 'mode') return w.id === 'tset' ? this.tableExit() : this.wizExit();
     if (w.id === 'seq2') return this.seqKey(k, second);
+    if (w.id === 'nsel' || w.id === 'nbnd') return this.nsolvWizKey(k, second);
     if (w.id === 'tset') return this.tsetKey(k, second);
     if (w.id === 'dist2') return this.distKey(k, second);
     if (second || k === 'clear') return;
@@ -928,6 +932,174 @@ export class Calc {
     if (!second && k === 'clear') { this.ed.clear(); return; }
     if (['mode', 'math', 'data', 'table', 'toggle', 'sto', 'on'].includes(k)) return;
     this.homeKey(k, second, wasMulti);
+  }
+
+  // ---------- Numerischer Gleichungslöser: 2nd sin (HB S. 59–60, Bilder 59-281 … 60-290) ----------
+  /** Gleichung als ein Knoten mit linker und rechter Seite; bleibt bis zum Reset erhalten */
+  nsEq = eqnEditor();
+  /** Seite: Gleichung, Variable i, Lösung */
+  ns: { step: 'eq' | 'var' | 'sol'; vars: string[]; vi: number; target: number; fresh: boolean; sol?: { value: Real; exact: boolean; showExact: boolean; diff: string } } = { step: 'eq', vars: [], vi: 0, target: 0, fresh: false };
+  private nsVarEds: Editor[] = [];
+  private nsBnd: Editor[] = [edOf('~1E99'), edOf('1E99')];
+  private openNsolv() {
+    if (!this.wizEd) this.wizEd = this.ed;
+    this.ns = { step: 'eq', vars: [], vi: 0, target: 0, fresh: false };
+    this.ed = this.nsEq;
+    this.wiz = null;
+    this.screen = 'nsolv';
+  }
+  private nsExit() {
+    if (this.wizEd) { this.ed = this.wizEd; this.wizEd = null; }
+    this.wiz = null;
+    this.ret = 'home';
+    this.screen = 'home';
+  }
+  private nsSides(): [Line, Line] { const n = this.nsEq.line[0] as { k: Line[] }; return [n.k[0], n.k[1]]; }
+  private nsVarPage(i: number) {
+    this.ns.step = 'var'; this.ns.vi = i;
+    this.ed = this.nsVarEds[i];
+    this.ed.end();
+    this.ns.fresh = true; // die erste Eingabe ersetzt den angezeigten Wert (HB S. 59: 1⁄2 wird direkt getippt)
+    this.wiz = null;
+    this.screen = 'nsolv';
+  }
+  /** Wert der Variablenseite speichern; false bei Fehler */
+  private nsStore(): boolean {
+    try {
+      this.env.base = this.mode.base;
+      this.env.cmode = this.mode.complex;
+      const v = run(parse(toTokens(clone(this.ed.line))), this.env, this.numMode()).value;
+      if (v.t === 'cx') throw new CalcError('INPUT_REAL');
+      this.env.vars[this.ns.vars[this.ns.vi]] = v;
+      return true;
+    } catch (err) {
+      if (err instanceof CalcError) { this.nsExit(); this.error = { code: err.code }; this.screen = 'error'; return false; }
+      throw err;
+    }
+  }
+  /** Seite SELECT SOLUTION VAR (HB-Bild 60-287): die Auswahl wandert mit dem Cursor */
+  private nsSelPage() {
+    this.ed = this.wizEd ?? this.ed;
+    const xs: number[] = []; let x = 83;
+    for (const v of this.ns.vars) { xs.push(x); x += drawWords(null, v, 0, 0) + 3; }
+    this.wizBack = 'home';
+    this.wiz = { id: 'nsel', title: 'SELECT SOLUTION VAR', rows: [{ label: 'SOLVE FOR:', lx: 1, opts: this.ns.vars, xs, sel: this.ns.target }], more: true, button: '', focus: 0, cur: this.ns.target };
+    this.screen = 'wiz';
+  }
+  /** Seite ENTER SOLUTION BOUNDS (HB-Bild 60-288) */
+  private nsBndPage(f: number) {
+    if (f < 2) { if (this.ed !== this.nsBnd[f]) this.seqFresh = !this.nsBnd[f].isEmpty(); this.ed = this.nsBnd[f]; }
+    const show = (e: Editor) => e.line.map(n => (is2D(n) ? '?' : ({ '~': '⁻', '∗': '*' } as Record<string, string>)[n.s] ?? n.s));
+    this.wiz = {
+      id: 'nbnd', title: 'ENTER SOLUTION BOUNDS', info: 'SOLVE ON [LOWER,UPPER]:', fieldTop: 27, inline: true, curStart: this.seqFresh, rows: [],
+      fields: [{ label: 'LOWER=', lx: 9, text: show(this.nsBnd[0]) }, { label: 'UPPER=', lx: 9, text: show(this.nsBnd[1]) }], button: 'SOLVE', focus: f, cur: 0,
+    };
+    this.screen = 'wiz';
+  }
+  private nsolvWizKey(k: Key, second: boolean) {
+    const w = this.wiz!;
+    if (second && k === 'mode') return this.nsExit();
+    if (w.id === 'nsel') {
+      if (second) return;
+      const row = w.rows[0], n = row.opts.length;
+      if (k === 'left' || k === 'right') { w.cur = (w.cur + (k === 'right' ? 1 : n - 1)) % n; row.sel = w.cur; this.ns.target = w.cur; return; }
+      if (k === 'enter' || k === 'down') return this.nsBndPage(0);
+      if (k === 'up') return this.nsVarPage(this.ns.vars.length - 1);
+      return;
+    }
+    const f = w.focus;
+    if (f === 2) {
+      if (second) return;
+      if (k === 'up') return this.nsBndPage(1);
+      if (k === 'enter') return this.nsSolve();
+      return;
+    }
+    if (!second && (k === 'enter' || k === 'down')) return this.nsBndPage(f + 1);
+    if (!second && k === 'up') return f > 0 ? this.nsBndPage(0) : this.nsSelPage();
+    if (!second && k === 'clear') { this.ed.clear(); this.seqFresh = false; return this.nsBndPage(f); }
+    if (['mode', 'math', 'data', 'table', 'toggle', 'sto', 'on'].includes(k) || (second && ['0', 'mul', 'rpar', 'xvar', 'sto', 'up', 'down', 'fact', '8', '9', 'pi', 'lpar'].includes(k))) return;
+    if (this.seqFresh && !['left', 'right', 'del', '2nd'].includes(k)) this.ed.clear();
+    this.seqFresh = false;
+    this.homeKey(k, second, null);
+    this.nsBndPage(f);
+  }
+  private nsolvKey(k: Key, second: boolean) {
+    const ns = this.ns;
+    if (second && k === 'mode') return this.nsExit();
+    if (ns.step === 'sol') {
+      if (second) return;
+      const s = ns.sol!;
+      if (k === 'toggle' && s.exact) s.showExact = !s.showExact; // ◀▶≈ schaltet zwischen Dezimalzahl und Bruch (HB-Bild 60-290)
+      else if (k === 'up') this.nsBndPage(2);
+      else if (k === 'down' || k === 'enter') this.openNsolv(); // [offen: was nach der Lösung folgt]
+      else if (k === 'clear') this.nsExit();
+      return;
+    }
+    if (ns.step === 'eq') {
+      if (!second && (k === 'enter' || k === 'down')) {
+        const [l, r] = this.nsSides();
+        if (!l.length || !r.length) return;
+        const used: string[] = [];
+        const walk = (ln: Line) => ln.forEach(n => { if (is2D(n)) n.k.forEach(walk); else if (n.s.length === 1 && 'xyztabcd'.includes(n.s) && !used.includes(n.s)) used.push(n.s); });
+        walk(l); walk(r);
+        if (!used.length) return; // ohne Variable gibt es nichts zu lösen [offen: Meldung am Gerät]
+        ns.vars = used; ns.target = 0;
+        this.nsVarEds = used.map(v => { const e = new Editor(), val = this.env.vars[v]; e.load(this.toLine(isExact(val) ? formatReal(val, this.numMode()) : fullDec(val))); return e; });
+        return this.nsVarPage(0);
+      }
+      if (!second && k === 'up') return;
+      if (!second && k === 'clear') { this.nsEq = eqnEditor(); this.ed = this.nsEq; return; }
+      if (['mode', 'math', 'data', 'table', 'toggle', 'sto', 'on'].includes(k) || (second && ['0', 'mul', 'rpar', 'sto', 'up', 'down', 'fact', '8', '9', 'lpar', 'sin', 'cos', 'tan'].includes(k))) return;
+      // Der Cursor bleibt in der Gleichung: der Knoten lässt sich weder verlassen noch löschen
+      const before = { line: clone(this.ed.line), cur: { path: this.ed.cur.path.map(p => [...p] as [number, number]), pos: this.ed.cur.pos } };
+      this.homeKey(k, second, null);
+      const okShape = this.ed.line.length === 1 && is2D(this.ed.line[0]) && this.ed.line[0].t === 'eqn';
+      if (!okShape || this.ed.cur.path.length === 0) { this.ed.line = before.line; this.ed.cur = before.cur; }
+      return;
+    }
+    // Variablenseite
+    if (!second && (k === 'enter' || k === 'down')) {
+      if (!this.nsStore()) return;
+      return ns.vi < ns.vars.length - 1 ? this.nsVarPage(ns.vi + 1) : this.nsSelPage();
+    }
+    if (!second && k === 'up') { if (ns.vi > 0) return this.nsVarPage(ns.vi - 1); ns.step = 'eq'; this.ed = this.nsEq; return; }
+    if (!second && k === 'clear') { this.ed.clear(); ns.fresh = false; return; }
+    if (['mode', 'math', 'data', 'table', 'toggle', 'sto', 'on'].includes(k) || (second && ['0', 'mul', 'rpar', 'sto', 'up', 'down', 'fact', '8', '9', 'lpar', 'sin', 'cos', 'tan'].includes(k))) return;
+    if (ns.fresh && !['left', 'right', 'del', '2nd'].includes(k)) this.ed.clear();
+    ns.fresh = false;
+    this.homeKey(k, second, null);
+  }
+  /** Gleichung nach der gewählten Variablen lösen (HB-Bild 60-289) */
+  private nsSolve() {
+    const name = this.ns.vars[this.ns.target], [l, r] = this.nsSides(), old = this.env.vars[name];
+    this.ed = this.wizEd ?? this.ed;
+    try {
+      this.env.base = this.mode.base;
+      this.env.cmode = this.mode.complex;
+      const pl = parse(toTokens(clone(l))), pr = parse(toTokens(clone(r)));
+      const val = (e: Editor) => { const v = run(parse(toTokens(clone(e.line))), this.env, this.numMode()).value; if (v.t === 'cx') throw new CalcError('INPUT_REAL'); return numOf(v); };
+      const lo = val(this.nsBnd[0]), hi = val(this.nsBnd[1]);
+      if (lo > hi) throw new CalcError('BOUNDS');
+      // Differenz linke − rechte Seite an der Stelle v; exakt, solange v exakt ist
+      const diff = (v: Real): Real => { this.env.vars[name] = v; const a = run(pl, this.env, this.numMode()).value, b = run(pr, this.env, this.numMode()).value; if (a.t === 'cx' || b.t === 'cx') throw new CalcError('DOMAIN'); return sub(a, b); };
+      const f = (x: number) => { try { return numOf(diff(realOf(x))); } catch (err) { if (err instanceof CalcError) return NaN; throw err; } };
+      const x = solve1(f, numOf(old), lo, hi);
+      if (x === null) throw new CalcError('NO_SOLUTION');
+      // Lösung, die ein Bruch mit kleinem Nenner ist und die Gleichung genau erfüllt, wird als Bruch gespeichert (HB-Bild 60-290: 149⁄24)
+      let value: Real = realOf(x), exact = false;
+      const fr = nearFraction(x);
+      if (fr) { try { const cand = div(R.int(fr[0]), R.int(fr[1])); if (isZeroReal(diff(cand))) { value = cand; exact = true; } } catch (err) { if (!(err instanceof CalcError)) throw err; } }
+      const d = diff(value);
+      this.env.vars[name] = value;
+      this.ns.sol = { value, exact: exact && !/^-?\d+$/.test(formatReal(value, this.numMode())), showExact: false, diff: formatReal(R.dec(toDec(d)), this.numMode()) };
+      this.ns.step = 'sol';
+      this.wiz = null;
+      this.screen = 'nsolv';
+    } catch (err) {
+      this.env.vars[name] = old;
+      if (err instanceof CalcError) { this.nsExit(); this.error = { code: err.code }; this.screen = 'error'; return; }
+      throw err;
+    }
   }
 
   // ---------- Ausdruck auswerten: 2nd table (HB S. 66–67, Bilder 67-328 … 67-336) ----------
@@ -1541,6 +1713,8 @@ export class Calc {
     this.ret = 'home';
     this.lists = [[], [], []];
     this.distVals = {};
+    this.nsEq = eqnEditor();
+    this.nsBnd = [edOf('~1E99'), edOf('1E99')];
     this.exprEd = new Editor();
     this.funcEds = [new Editor(), new Editor()];
     this.tblEds = [edOf('0'), edOf('1')];
@@ -1636,6 +1810,8 @@ export function coefText(v: Real): string {
   return t;
 }
 
+/** leere Gleichung des numerischen Lösers, Cursor in der linken Seite */
+function eqnEditor(): Editor { const e = new Editor(); e.line = [{ t: 'eqn', k: [[], []] }]; e.cur = { path: [[0, 0]], pos: 0 }; return e; }
 /** Editor mit vorbelegtem Text */
 function edOf(t: string): Editor { const e = new Editor(); for (const c of t) e.type(c); return e; }
 /**

@@ -158,6 +158,7 @@ function nodeBox(n: Node, ctx: Ctx, cv: CursorView, depth: number, prev?: Box): 
   const small: Ctx = 'small';
   switch (n.t) {
     case 'frac': return frac(f(0, small), f(1, small), ctx);
+    case 'eqn': return row([f(0), text('=', ctx), f(1)]); // HB-Bild 59-281
     case 'mixed': return row([f(0), frac(f(1, small), f(2, small), ctx)]);
     case 'sqrt': return sqrtBox(f(0), ctx);
     case 'root': return sqrtBox(f(1), ctx, f(0, small));

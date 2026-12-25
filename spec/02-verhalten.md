@@ -320,4 +320,17 @@ Quelle: Handbuch S. 56–59, Bilder 58-269 … 59-280 (12 Bilder; 11 pixelgenau,
 - Vektor-Bildschirm (Bilder 58-271, 58-275): wie eine Matrix mit einer Zeile; unten `u2=Wert`. Die Namen u, v, w haben dort eigene Buchstabenformen und laufen proportional (Index ab x = 11 bei u, 9 bei v). Ergebnis: `Ans1=` dunkel hinterlegt.
 - Rechnen: Vektor ± Vektor, Zahl × Vektor, Matrix × Vektor (Vektor als Spalte), DotP, CrossP, norm; exakt (norm([2 3]) = √13). `[Ans]` ist das letzte Matrix- oder Vektor-Ergebnis.
 - Fehler: `Dimension mismatch`, `Undefined`, `Invalid data type` (z. B. Vektor × Vektor).
-- **[offen]** Schreibweise der Dimension im Menü (jetzt `[u] dim=2` nach Handbuch S. 57); Buchstabenform des w im Vektor-Bildschirm (kein Bild, nach u und v gebildet); Kreuzprodukt zweidimensionaler Vektoren (jetzt mit z = 0 gerechnet, Ergebnis dreidimensional); `◀▶≈` in einer Zelle.
+- Am Gerät geprüft (IMG_6154–6156): Das Menü zeigt `[u] dim=1`; das w im Vektor-Bildschirm ist 10 Pixel breit (Index ab x = 13) und nach der Nahaufnahme gezeichnet; `CrossP` mit Vektoren verschiedener Dimension meldet `Invalid dimension` (zwei Zeilen, kleines d).
+- **[offen]** Kreuzprodukt zweier zweidimensionaler Vektoren (jetzt mit z = 0 gerechnet, Ergebnis dreidimensional); `◀▶≈` in einer Zelle.
+
+## 2.25 Numerischer Gleichungslöser: `2nd` `sin` (Schritt 7c, 25.12.2026)
+
+Quelle: Handbuch S. 59–60, Bilder 59-281 … 60-290 (alle 10 pixelgenau).
+
+- Gleichungsseite (Bild 59-281): zwei gepunktete Felder mit `=` dazwischen, beginnend in Spalte 2; darunter `Enter equation` / `to solve.`, solange beide Seiten leer sind; Pfeil ▼. Die Gleichung ist ein fester Knoten mit linker und rechter Seite: `▶` am Ende der linken Seite springt nach rechts, der Cursor kann die Gleichung nicht verlassen, `clear` leert beide Seiten. Die Gleichung bleibt bis zum Reset gespeichert.
+- `enter`/`▼`: für jede Variable in der Reihenfolge ihres Auftretens eine Seite `EDIT VARIABLE IF NEEDED` mit `x=Wert` (Bild 59-284, Inhalt ab Zeile 13). Die erste Eingabe ersetzt den angezeigten Wert. `enter` speichert und geht weiter, `▲` zurück.
+- Danach `SELECT SOLUTION VAR` (Bild 60-287): `SOLVE FOR:` und die Variablen ab x = 83 mit 3 Pixeln Abstand; die Auswahl wandert mit dem Cursor; `enter`/`▼` weiter.
+- `ENTER SOLUTION BOUNDS` (Bild 60-288): Textzeile `SOLVE ON [LOWER,UPPER]:`, Felder `LOWER=` und `UPPER=` ab x = 9 (Vorbelegung ⁻1E99 und 1E99), Schaltfläche SOLVE.
+- Lösungsseite (Bilder 60-289, 60-290): Titel `NUMERIC SOLVER SOLUTION`, `b=Wert` in großer Schrift mit fester Grundlinie (Ziffern in den Zeilen 23–36), 13 Stellen, reicht bis an den Bildrand; unten `LEFT-RIGHT=` und die Differenz beider Seiten. `◀▶≈` schaltet auf den Bruch um, wenn die Lösung ein Bruch mit kleinem Nenner ist, der die Gleichung genau erfüllt. Die Lösung steht danach in der Variablen.
+- Verfahren (`eval/solve.ts`): Sekantenschritte vom Startwert (dem gespeicherten Wert der Lösungsvariablen), sonst Suche nach einem Vorzeichenwechsel in wachsenden Schritten innerhalb der Grenzen, dann Regula falsi. Das Verfahren des Geräts ist nicht dokumentiert; bei mehreren Lösungen kann die App eine andere finden als das Gerät.
+- **[offen]** Was nach der Lösungsseite folgt (`enter`/`▼` führen jetzt zurück zur Gleichung, `▲` zu den Grenzen); Fehlermeldung, wenn keine Lösung gefunden wird (jetzt `No solution found`); Gleichung ohne Variable oder mit leerer Seite (jetzt bleibt `enter` wirkungslos); LEFT-RIGHT bei nicht exakter Lösung (App rechnet mit 14 Stellen).

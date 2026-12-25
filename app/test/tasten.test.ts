@@ -318,8 +318,38 @@ describe('Tastenfolgen', () => {
     expect(err('2nd ee left 3 right right enter enter 2nd mode 2nd ee 1 add 2nd ee 3 enter')).toBe('DIM_MISMATCH');
     expect(err('2nd ee 1 mul 2nd ee 2 enter')).toBe('DATA_TYPE');
     expect(err('2nd ee 3 enter')).toBe('UNDEFINED');
-    // Menü zeigt die Dimension [offen: Schreibweise am Gerät]
+    expect(err('2nd ee left 3 right right enter enter 2nd mode 2nd ee right 2 2nd ee 1 2nd dot 2nd ee 3 rpar enter')).toBe('INVALID_DIM'); // IMG_6156
+    // Menü zeigt die Dimension (IMG_6155)
     keys(c, '2nd ee'); expect(c.menu!.items[0][0]).toBe('[u] dim=2');
+  });
+  test('Numerischer Gleichungslöser: 2nd sin (HB S. 59–60)', () => {
+    // ½x²−5a = 6x−b mit x = 1/2, a = 2/3, Startwert b = 1/4: b = 149/24 (Bilder 60-289, 60-290)
+    const E = '2nd sin 1 frac 2 right xvar sq sub 5 xvar xvar xvar xvar xvar right right 6 xvar sub xvar xvar xvar xvar xvar xvar ';
+    const c = calc(E + 'enter 1 frac 2 right enter 2 frac 3 right enter 1 frac 4 right enter');
+    expect(c.wiz!.id).toBe('nsel'); expect(c.wiz!.rows[0].opts).toEqual(['x', 'a', 'b']); // Reihenfolge des Auftretens
+    keys(c, 'right right enter'); expect(c.wiz!.id).toBe('nbnd'); expect(c.wiz!.fields!.map(f => f.label + f.text.join(''))).toEqual(['LOWER=⁻1E99', 'UPPER=1E99']);
+    keys(c, 'down down enter');
+    expect(c.screen).toBe('nsolv'); expect(c.ns.step).toBe('sol'); expect(c.ns.sol!.diff).toBe('0'); expect(c.ns.sol!.exact).toBe(true);
+    expect(c.valueText(c.ns.sol!.value)).toBe('149/24');
+    keys(c, 'toggle'); expect(c.ns.sol!.showExact).toBe(true);
+    // die Variablen behalten ihre Werte, auch die Lösung
+    keys(c, '2nd mode xvar xvar xvar xvar xvar xvar enter'); expect(last(c)).toBe('149/24');
+    keys(c, 'xvar enter'); expect(last(c)).toBe('1/2');
+    // die Gleichung bleibt gespeichert; clear leert sie
+    keys(c, '2nd sin enter'); expect(c.ns.step).toBe('var'); expect(c.ns.vars).toEqual(['x', 'a', 'b']);
+    keys(c, 'up clear enter'); expect(c.ns.step).toBe('eq'); // leere Gleichung: enter bleibt auf der Seite
+    keys(c, '2nd mode'); expect(c.screen).toBe('home');
+    // x² = 2: Startwert 1 → positive Lösung; mit Grenzen [−10, 0] die negative
+    const Q = '2nd sin xvar sq right 2 enter ';
+    const p = calc(Q + '1 enter enter down down enter');
+    expect(c.valueText.call(p, p.ns.sol!.value)).toBe('1.414213562373'); expect(p.ns.sol!.exact).toBe(false);
+    const n = calc(Q + '1 enter enter neg 10 enter 0 enter enter');
+    expect(n.valueText(n.ns.sol!.value)).toBe('-1.414213562373');
+    // keine Lösung: x² = −1; Grenzen vertauscht
+    expect(calc('2nd sin xvar sq right neg 1 enter 1 enter enter down down enter').error!.code).toBe('NO_SOLUTION');
+    expect(calc(Q + '1 enter enter 5 enter 0 enter enter').error!.code).toBe('BOUNDS');
+    // der Cursor lässt sich nicht aus der Gleichung bewegen, die Gleichung nicht löschen
+    const g = calc('2nd sin left left del del right right right right'); expect(g.nsEq.line.length).toBe(1); expect(g.nsEq.cur.path.length).toBe(1);
   });
   test('Ausdruck auswerten: 2nd table (HB S. 66–67)', () => {
     // 2x+z mit x = 1/4 und z = √27 (Bild 67-332); die Variablen behalten die Werte

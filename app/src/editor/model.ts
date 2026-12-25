@@ -6,13 +6,13 @@ import { CLASSIC, CTok, SQ_FLAT, INV_FLAT, INV_MAT, foldClassic } from './classi
 import { isUnit } from '../eval/units';
 import { constOf } from '../eval/consts';
 
-export type Kind2D = 'frac' | 'mixed' | 'sqrt' | 'root' | 'pow' | 'exp10' | 'expE' | 'logb' | 'abs' | 'nderiv' | 'fnint' | 'sum' | 'prod';
+export type Kind2D = 'frac' | 'mixed' | 'sqrt' | 'root' | 'pow' | 'exp10' | 'expE' | 'logb' | 'abs' | 'nderiv' | 'fnint' | 'sum' | 'prod' | 'eqn'; // eqn = Gleichung des numerischen Lösers: linke Seite = rechte Seite
 export type Node = { t: 'c'; s: string } | { t: Kind2D; k: Line[] };
 export type Line = Node[];
 export type Cursor = { path: [number, number][]; pos: number };
 
 export const FIELDS: Record<Kind2D, number> = {
-  frac: 2, mixed: 3, sqrt: 1, root: 2, pow: 1, exp10: 1, expE: 1, logb: 2, abs: 1, nderiv: 2, fnint: 3, sum: 3, prod: 3,
+  frac: 2, mixed: 3, sqrt: 1, root: 2, pow: 1, exp10: 1, expE: 1, logb: 2, abs: 1, nderiv: 2, fnint: 3, sum: 3, prod: 3, eqn: 2,
 };
 export const MAX_DEPTH = 4; // HB S. 1
 

@@ -3,7 +3,9 @@ import { FB, W, H } from '../lcd/fb';
 import { BIG, SMALL, textWidth, drawText } from '../lcd/font';
 import { Box, row, text, variable } from '../layout/box';
 import { layoutLine, resultBox, classicText, STYLE } from '../layout/expr';
-import { drawMenu, drawMode, drawGrid, drawWizard } from '../layout/screens';
+import { drawMenu, drawMode, drawGrid, drawWizard, drawWords } from '../layout/screens';
+import { formatReal } from '../num/format';
+import { R, toDec } from '../num/real';
 import { GROUPS, gridShow } from '../eval/units';
 import { Calc, MODE_ROWS, textToLine } from './calc';
 import { ERR_TEXT } from '../num/errors';
@@ -129,26 +131,45 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
     }
     return { fb, status };
   }
-  if (c.screen === 'func' || c.screen === 'expr') {
-    const ex = c.screen === 'expr';
+  if (c.screen === 'func' || c.screen === 'expr' || c.screen === 'nsolv') {
+    const ex = c.screen === 'expr', ns = c.screen === 'nsolv' ? c.ns : null;
     // Funktion eingeben (HB-Bilder 52-243, 54-253): „f(x)=“ und die Rechenzeile in großer Schrift, Pfeile rechts
     // die Klammern von „f(x)“ sind die geraden der Textschrift, nicht die schiefen der Rechenzeile
     // Ausdruck auswerten (HB-Bilder 67-328 … 67-335): „Expr=“ bzw. „x=“ davor, gleiche Zeile und Pfeile
-    const keep = STYLE.classic; if (!ex) STYLE.classic = true;
+    // Numerischer Löser (HB-Bilder 59-281 … 60-290): Gleichung ohne Vorsatz; Variablen- und Lösungsseite mit Titelzeile
+    const keep = STYLE.classic; if (!ex && !ns) STYLE.classic = true;
     // „Expr=“ ist reiner Text (gerades x), die Variablennamen stehen wie in der Rechenzeile
-    const pre = ex && c.exprStep < 0 ? text('Expr=', 'big') : layoutLine(textToLine(ex ? c.exprVars[c.exprStep] + '=' : c.funcIdx === 0 ? 'f(x)=' : 'g(x)='), 'big');
+    const preText = ns ? (ns.step === 'eq' ? '' : ns.vars[ns.step === 'sol' ? ns.target : ns.vi] + '=') : ex ? c.exprVars[c.exprStep] + '=' : c.funcIdx === 0 ? 'f(x)=' : 'g(x)=';
+    const pre = ex && c.exprStep < 0 ? text('Expr=', 'big') : preText ? layoutLine(textToLine(preText), 'big') : text('', 'big');
     STYLE.classic = keep;
     if (ex && c.exprStep < 0 && c.ed.isEmpty()) drawText(fb, BIG, 'Enter Expression', 1, 33);
-    const b = layoutLine(c.ed.line, 'big', { cur: c.ed.cur, blinkOff, insert: c.ed.insert });
-    const asc = Math.max(pre.asc, b.asc), base = 1 + asc, x0 = 1 + pre.w;
+    let top = 0, b: Box;
+    if (ns && ns.step !== 'eq') {
+      const title = ns.step === 'var' ? 'EDIT VARIABLE IF NEEDED' : 'NUMERIC SOLVER SOLUTION';
+      fb.invert(0, 0, drawWords(fb, title, 1, 1), 12);
+      top = ns.step === 'sol' ? 22 : 12; // die Lösung steht in der Bildmitte (HB-Bild 60-289)
+    }
+    if (ns && ns.step === 'eq') {
+      const eq = c.ed.line[0] as { k: unknown[][] };
+      if (!eq.k[0].length && !eq.k[1].length) { drawText(fb, BIG, 'Enter equation', 1, 33); drawText(fb, BIG, 'to solve.', 1, 49); }
+    }
+    if (ns && ns.step === 'sol') {
+      // Lösung: Dezimalzahl mit 13 Stellen oder, nach ◀▶≈, der Bruch; darunter LEFT-RIGHT
+      const sol = ns.sol!;
+      b = sol.showExact ? layoutLine(textToLine(formatReal(sol.value, c.numMode())), 'big') : resultBox(c.valueText(R.dec(toDec(sol.value))));
+      drawWords(fb, 'LEFT-RI\ue020HT=' + sol.diff.replace('-', '⁻'), 1, 53);
+    } else b = layoutLine(c.ed.line, 'big', { cur: c.ed.cur, blinkOff, insert: c.ed.insert });
+    // die Gleichung beginnt eine Spalte weiter rechts als die anderen Zeilen (HB-Bild 59-281)
+    // Lösungsseite: die Grundlinie bleibt fest, ein Bruch ragt nach oben und unten darüber hinaus (HB-Bild 60-290)
+    const asc = Math.max(pre.asc, b.asc), base = ns?.step === 'sol' ? 37 : top + 1 + asc, x0 = (ns?.step === 'eq' ? 2 : 1) + pre.w;
     pre.draw(fb, 1, base);
     const view = 176 - x0; // rechts bleiben der Marker ▶ und die Pfeilspalte frei (HB-Bild 42-192)
-    if (x0 + b.w - 1 <= 184) b.draw(fb, x0, base);
+    if (x0 + b.w - 1 <= 184 || ns?.step === 'sol') b.draw(fb, x0, base); // die Lösung reicht bis an den Bildrand, ohne Marker
     else {
       const h = asc + Math.max(pre.desc, b.desc) + 2, off = new FB(b.w + 24, h);
       b.draw(off, 0, 1 + asc);
       const sx = Math.max(0, Math.min(b.w - view, cursorX(c) - view + 14));
-      fb.blit(off, sx, 0, view, h, x0, 0);
+      fb.blit(off, sx, 0, view, h, x0, top);
       // links abgeschnitten: gespiegeltes Dreieck direkt hinter „f(x)=“ (IMG_5267) [offen: genaue Pixel]
       if (sx > 0) {
         for (let y = base - 17; y <= base - 4; y++) for (let x = x0; x < x0 + 9; x++) fb.set(x, y, 0);
@@ -161,7 +182,7 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
       }
     }
     const arrow = ['..##..', '.####.', '######', '######', '..##..', '..##..', '..##..', '..##..', '..##..', '..##..'];
-    const upArrow = !(ex && c.exprStep < 0); // die Seite „Expr=“ hat nur den Pfeil nach unten
+    const upArrow = !(ex && c.exprStep < 0) && !(ns && ns.step === 'eq'); // die Seiten „Expr=“ und Gleichung haben nur den Pfeil nach unten
     arrow.forEach((row, y) => { for (let i = 0; i < 6; i++) if (row[i] === '#') { if (upArrow) fb.set(185 + i, 1 + y); fb.set(185 + i, 62 - y); } });
     return { fb, status };
   }
@@ -181,7 +202,7 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
     // unten: Name(Zeile,Spalte)=Wert; bei Ergebnissen ist der Name dunkel hinterlegt (nicht änderbar)
     const LX = x.name === 'Ans' ? [1, 9, 17] : [1], nx = x.name === 'Ans' ? 23 : 8;
     // Vektornamen haben eigene Buchstabenformen und laufen proportional (58-271: u2=, 58-273: v2=)
-    const VN: Record<string, [string, number]> = { u: ['\ue023', 11], v: ['\ue024', 9], w: ['\ue025', 10] };
+    const VN: Record<string, [string, number]> = { u: ['\ue023', 11], v: ['\ue024', 9], w: ['\ue025', 13] }; // w nach Nahaufnahme IMG_6154
     if (x.vec && VN[x.name]) drawText(fb, SMALL, VN[x.name][0], 1, 53);
     else [...x.name].forEach((l, i) => drawText(fb, SMALL, l, LX[i], 53));
     let eq: number;
