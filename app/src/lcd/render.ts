@@ -24,7 +24,8 @@ export function paint(cv: HTMLCanvasElement, fb: FB, st: LcdStyle = DEFAULT_STYL
   // Pixel, die in beiden Zuständen gleich sind, voll oder als Schatten; die übrigen mit der Deckkraft ihres Zustands
   const A = fb.px, B = off ? off.px : fb.px;
   const pass: [string, number, (a: boolean, b: boolean) => boolean][] = [
-    [st.ghost, 1, (a, b) => !a && !b], [st.on, 1, (a, b) => a && b], [st.on, alpha, (a, b) => a && !b], [st.on, 1 - alpha, (a, b) => !a && b],
+    // der Schatten liegt unter jedem nicht voll dunklen Pixel – auch unter dem ausgeblendeten Cursor (sonst wirkt die Stelle heller)
+    [st.ghost, 1, (a, b) => !(a && b)], [st.on, 1, (a, b) => a && b], [st.on, alpha, (a, b) => a && !b], [st.on, 1 - alpha, (a, b) => !a && b],
   ];
   for (const [color, al, test] of pass) {
     if (al <= 0) continue;

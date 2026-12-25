@@ -117,3 +117,5 @@ Nachtrag 25.12. (Philipp, IMG_6186/6187):
 - `clear`: der Cursor verschwindet und ist 0,5 s später wieder da (Philipp 25.12.); danach läuft das Blinken neu an.
 - `2nd on` (off): Anzeige und Statuszeile leer, nur `on` wirkt; nach dem Einschalten Hauptbildschirm, Verlauf und Speicher bleiben. [offen: ob eine angefangene Eingabe erhalten bleibt – jetzt nein]
 - Icon: aus der echten Oberfläche erzeugt (`app/tools/icon.py`): Anzeigefeld mit x² und Cursor mittig, darunter die ersten vier Tastenreihen.
+- Blinken, Stand 25.12. nachmittags (Philipp): Periode 5 % länger als gemessen (1,108 s), Erscheinen 0,07 s eingeblendet, Ausgehen 0,24 s weich; 0,3 s weg. Fehler behoben: unter dem ausgeblendeten Cursor fehlte der Pixelschatten, die Stelle wirkte heller.
+- Einschalten mit `on` dauert 0,5 s; `on` + `clear` im ausgeschalteten Zustand setzt zurück, ebenfalls nach 0,5 s (Philipp 25.12.).
