@@ -377,7 +377,12 @@ describe('Tastenfolgen', () => {
     const w = calc('2nd cos 1 1 enter 0 enter neg 2 enter'); expect(roots(w)).toEqual(['√2', '-√2']);
     keys(w, 'toggle'); expect(w.psRootText(0)).toBe('1.414213562');
     // Grad 3: x³−6x²+11x−6 → 1, 2, 3 (exakt); x³−2 → eine reelle, zwei komplexe Lösungen
-    const k = calc('2nd cos 2 1 enter neg 6 enter 11 enter neg 6 enter'); expect(roots(k).sort()).toEqual(['1', '2', '3']);
+    const k = calc('2nd cos 2 1 enter neg 6 enter 11 enter neg 6 enter'); expect(roots(k)).toEqual(['3', '2', '1']); // Reihenfolge wie am Gerät (IMG_6160–6162)
+    // Grad 3: Seite STORE mit vier Zeilen, darunter SOLVE AGAIN und QUIT statt der Schaltfläche STORE (IMG_6163, IMG_6164)
+    keys(k, 'down down down'); expect(k.wiz!.rows.map(r => r.label)).toEqual(['STORE x1:', 'STORE x2:', 'STORE x3:', 'CubicEQ→:']); expect(k.wiz!.button).toBe('QUIT');
+    keys(k, 'right enter down down down'); expect(k.wiz!.focus).toBe(4); // x1 → x gewählt, ▼ bis SOLVE AGAIN
+    keys(k, 'right'); expect(k.wiz!.focus).toBe(5); keys(k, 'enter'); expect(k.screen).toBe('home');
+    keys(k, 'xvar enter'); expect(last(k)).toBe('3');
     const k2 = calc('2nd cos 2 1 enter 0 enter 0 enter neg 2 enter'); expect(k2.psRootText(0)).toBe('1.25992105'); expect(k2.ps.roots.slice(1).every(v => v.t === 'cx')).toBe(true);
     // a = 0: Fehler (HB S. 69)
     expect(calc('2nd cos 1 0 enter 1 enter 1 enter').error!.code).toBe('HIGHEST_DEG');

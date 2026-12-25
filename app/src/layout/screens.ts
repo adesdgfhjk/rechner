@@ -92,7 +92,7 @@ export function drawWords(fb: FB | null, s: string, x: number, top: number): num
 export type WizRow = { label: string; lx: number; opts: string[]; xs: number[]; sel: number };
 /** Eingabefeld eines Assistenten: Beschriftung ab lx, Inhalt als Zeichenfolge ab x = 73 */
 export type WizField = { label: string; lx: number; text: string[] };
-export type Wizard = { id: string; title: string; rows: WizRow[]; info?: string; foot?: string; more?: boolean; fields?: WizField[]; /** Feldseite mit Titel: Inhalt direkt hinter der Beschriftung, Cursor 8 breit (HB-Bild 43-199) */ inline?: boolean; /** Cursor steht als Block auf dem ersten Zeichen des Feldes (IMG_5235) */ curStart?: boolean; /** invertierter Hinweis unten links (IMG_5235: 0≤n≤49) */ hint?: string; /** Zeile der ersten Auswahlzeile, falls nicht direkt unter Titel/Info */ rowTop?: number; /** Zeile des Infotexts, falls nicht direkt unter dem Titel (IMG_5249) */ infoTop?: number; /** Fußzeile ist eine zweite Schaltfläche (IMG_5234: SOLVE AGAIN) */ footBtn?: boolean; button: string; /** Schaltfläche ohne Rand oben und links (HB-Bild 55-258) */ tightButton?: boolean; /** erste Feldzeile, falls über den Feldern noch eine Textzeile steht (HB-Bild 60-288) */ fieldTop?: number; /** Schaltfläche um so viele Spalten verschoben (HB-Bild 58-270: −1) */ buttonDx?: number; focus: number; cur: number };
+export type Wizard = { id: string; title: string; rows: WizRow[]; info?: string; foot?: string; more?: boolean; fields?: WizField[]; /** Feldseite mit Titel: Inhalt direkt hinter der Beschriftung, Cursor 8 breit (HB-Bild 43-199) */ inline?: boolean; /** Cursor steht als Block auf dem ersten Zeichen des Feldes (IMG_5235) */ curStart?: boolean; /** invertierter Hinweis unten links (IMG_5235: 0≤n≤49) */ hint?: string; /** Zeile der ersten Auswahlzeile, falls nicht direkt unter Titel/Info */ rowTop?: number; /** Zeile des Infotexts, falls nicht direkt unter dem Titel (IMG_5249) */ infoTop?: number; /** Fußzeile ist eine zweite Schaltfläche (IMG_5234: SOLVE AGAIN) */ footBtn?: boolean; /** Fußzeile beginnt bei dieser Spalte */ footX?: number; /** gewählte Schaltfläche der Fußzeile pulsiert */ footBlink?: boolean; button: string; /** Schaltfläche ohne Rand oben und links (HB-Bild 55-258) */ tightButton?: boolean; /** erste Feldzeile, falls über den Feldern noch eine Textzeile steht (HB-Bild 60-288) */ fieldTop?: number; /** Schaltfläche um so viele Spalten verschoben (HB-Bild 58-270: −1) */ buttonDx?: number; focus: number; cur: number };
 
 /**
  * Assistent des Dateneditors: Titel invertiert, Auswahlzeilen, Schaltfläche rechts unten.
@@ -135,7 +135,7 @@ export function drawWizard(fb: FB, w: Wizard, blinkOff: boolean) {
   }
   const tw = drawWords(fb, w.title, 1, 1);
   fb.invert(0, 0, tw, 12);
-  if (w.foot) { const fw = drawWords(fb, w.foot, w.title ? 1 : 2, 53); if (w.footBtn && w.focus === w.rows.length) fb.invert(0, 52, fw, 12); } // Formelzeile der Regression beginnt bei x = 2 (HB-Bild 41-184)
+  if (w.foot) { const fw = drawWords(fb, w.foot, w.footX ?? (w.title ? 1 : 2), 53); if (w.footBtn && w.focus === w.rows.length && !(w.footBlink && blinkOff)) fb.invert(0, 52, fw, 12); } // Formelzeile der Regression beginnt bei x = 2 (HB-Bild 41-184)
   if (w.more) arrow.forEach((row, y) => { for (let i = 0; i < 6; i++) if (row[i] === '#') fb.set(185 + i, 62 - y); }); // Textbreite enthält schon den Abstand nach dem letzten Zeichen
   const up = ['..##..', '.####.', '######', '######', '..##..', '..##..', '..##..', '..##..', '..##..', '..##..'];
   up.forEach((row, y) => { for (let i = 0; i < 6; i++) if (row[i] === '#') fb.set(185 + i, 1 + y); });
@@ -154,6 +154,6 @@ export function drawWizard(fb: FB, w: Wizard, blinkOff: boolean) {
   if (!w.button) return;
   const bw = drawWords(null, w.button, 0, 0), bx = 193 - bw + (w.buttonDx ?? 0);
   drawWords(fb, w.button, bx, 53);
-  if (w.focus === w.rows.length + (w.footBtn ? 1 : 0)) { if (w.tightButton) fb.invert(bx, 53, bw - 1, 11); else fb.invert(bx - 1, 52, bw, 12); }
+  if (w.focus === w.rows.length + (w.footBtn ? 1 : 0) && !(w.footBlink && blinkOff)) { if (w.tightButton) fb.invert(bx, 53, bw - 1, 11); else fb.invert(bx - 1, 52, bw, 12); }
 }
 

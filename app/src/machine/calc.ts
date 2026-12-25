@@ -782,6 +782,25 @@ export class Calc {
     if (w.id === 'seq2') return this.seqKey(k, second);
     if (w.id === 'pstore' && !second && k === 'up' && w.focus === 0) { this.wiz = null; this.ps.step = 'root'; this.ps.ri = this.ps.roots.length - 1; this.screen = 'poly'; return; }
     if (w.id === 'pstore' && second && k === 'mode') return this.psExit();
+    if (w.id === 'pstore' && w.footBtn && !second) {
+      // Grad 3: unter den Zeilen stehen SOLVE AGAIN und QUIT nebeneinander; gespeichert wird mit enter auf einer der beiden (wie bei den Verteilungen)
+      const n = w.rows.length, row = w.rows[w.focus];
+      if (w.focus < n) {
+        if (k === 'left') w.cur = (w.cur + row.opts.length - 1) % row.opts.length;
+        if (k === 'right') w.cur = (w.cur + 1) % row.opts.length;
+        if (k === 'enter') row.sel = w.cur;
+        if (k === 'enter' || k === 'down') { w.focus++; w.cur = w.focus < n ? w.rows[w.focus].sel : 0; }
+        if (k === 'up') { w.focus--; w.cur = w.rows[w.focus].sel; }
+        return;
+      }
+      if (k === 'left' || k === 'right') { w.focus = 2 * n + 1 - w.focus; return; }
+      if (k === 'up') { w.focus = n - 1; w.cur = w.rows[n - 1].sel; return; }
+      if (k !== 'enter') return;
+      const quit = w.focus === n + 1;
+      this.psSave(w);
+      this.wiz = null;
+      return quit ? this.psExit() : this.openPoly();
+    }
     if (w.id === 'nsel' || w.id === 'nbnd') return this.nsolvWizKey(k, second);
     if (w.id === 'tset') return this.tsetKey(k, second);
     if (w.id === 'dist2') return this.distKey(k, second);
@@ -1175,12 +1194,21 @@ export class Calc {
     }
   }
   /** Seite STORE (HB-Bild 61-297): je Lösung eine Zeile, darunter die Zeile für f(x)/g(x) */
+  /** Auswahl der Seite STORE ausführen: Lösungen in Variablen, Polynom in f(x)/g(x) */
+  private psSave(w: Wizard) {
+    const ps = this.ps, n = ps.roots.length;
+    ps.roots.forEach((v, i) => { const name = w.rows[i].opts[w.rows[i].sel]; if (name !== 'No') this.env.vars[name] = v; });
+    const eq = w.rows[n].sel;
+    if (eq) this.funcEds[eq - 1].load(regLine(ps.deg === 2 ? 'quad' : 'cubic', ps.co.map(v => (isExact(v) ? formatReal(v, this.numMode()) : fullDec(v)))));
+  }
   private psStorePage() {
     const ps = this.ps;
     const rows: WizRow[] = ps.roots.map((_, i) => ({ label: `STORE x${i + 1}:`, lx: 1, opts: ['No', 'x', 'y', 'z', 't'], xs: [77, 103, 121, 137, 153], sel: 0 }));
     rows.push({ label: ps.deg === 2 ? 'QuadEQ→:' : 'CubicEQ→:', lx: 1, opts: ['No', 'f(x)', 'g(x)'], xs: [77, 103, 140], sel: 0 });
     this.wizBack = 'home';
-    this.wiz = { id: 'pstore', title: '', rows, button: 'STORE', buttonDx: -2, focus: 0, cur: 0 };
+    // Grad 3 (IMG_6163/6164): vier Zeilen, darunter gleich SOLVE AGAIN und QUIT, keine Schaltfläche STORE
+    this.wiz = ps.deg === 2 ? { id: 'pstore', title: '', rows, button: 'STORE', buttonDx: -2, focus: 0, cur: 0 }
+      : { id: 'pstore', title: '', rows, foot: 'SOLVE A\ue020AIN', footBtn: true, footX: 1, footBlink: true, button: 'QUIT', focus: 0, cur: 0 };
     this.screen = 'wiz';
   }
   private polyKey(k: Key, second: boolean) {
@@ -1695,10 +1723,8 @@ export class Calc {
     }
     if (w.id === 'pstore') {
       // Lösungen in Variablen und das Polynom in f(x)/g(x) speichern (HB-Bild 61-297)
-      const ps = this.ps, n = ps.roots.length;
-      ps.roots.forEach((v, i) => { const name = w.rows[i].opts[w.rows[i].sel]; if (name !== 'No') this.env.vars[name] = v; });
-      const eq = w.rows[n].sel;
-      if (eq) this.funcEds[eq - 1].load(regLine(ps.deg === 2 ? 'quad' : 'cubic', ps.co.map(v => (isExact(v) ? formatReal(v, this.numMode()) : fullDec(v)))));
+      const ps = this.ps;
+      this.psSave(w);
       this.wiz = null;
       ps.step = 'form'; ps.again = 0;
       this.screen = 'poly';

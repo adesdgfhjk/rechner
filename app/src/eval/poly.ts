@@ -35,12 +35,17 @@ export function cubicRoots(a: Real, b: Real, c: Real, d: Real): Real[] {
     const x = div(R.int(fr[0]), R.int(fr[1]));
     if (isZero(add(mul(add(mul(add(mul(a, x), b), x), c), x), d))) {
       const b2 = add(b, mul(a, x)), c2 = add(c, mul(b2, x));
-      return [x, ...quadRoots(a, b2, c2)];
+      return order([x, ...quadRoots(a, b2, c2)]);
     }
   }
   const x = R.dec(toDec(real14(r))), b2 = B + A * r, c2 = C + b2 * r;
   const q = quadRoots(real14(A), real14(b2), real14(c2)).map(v => (v.t === 'cx' ? v : R.dec(toDec(v))));
-  return [x, ...q];
+  return order([x, ...q]);
+}
+/** Reihenfolge bei Grad 3: reelle Lösungen von groß nach klein (Gerät: 3, 2, 1 – IMG_6160–6162), komplexe danach */
+function order(v: Real[]): Real[] {
+  const re = v.filter(x => x.t !== 'cx').sort((p, q) => num(q) - num(p));
+  return [...re, ...v.filter(x => x.t === 'cx')];
 }
 const real14 = (x: number): Real => realOf(x);
 /** Scheitelpunktform a(x−h)²+k (HB-Bild 61-298) */
