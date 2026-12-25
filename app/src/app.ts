@@ -31,7 +31,15 @@ function setFixed() {
   root.setProperty('--u', Math.min(sw / 100, (long - st - sb) / 199) + 'px');
   return true;
 }
-if (fixedApp) { setFixed(); document.documentElement.classList.add('fixed'); }
+if (fixedApp) {
+  setFixed(); document.documentElement.classList.add('fixed');
+  // Das iPhone ändert die Fensterhöhe kurz nach dem Start (874 → 812 oder 812 → 874), nicht immer mit einem resize-Ereignis
+  // (IMG_6216: volle Größe gerechnet, Fenster dann kürzer → unten abgeschnitten). Deshalb zu festen Zeitpunkten nachmessen;
+  // das ergibt höchstens einzelne Korrekturen, kein Zappeln.
+  const recheck = () => { if (setFixed()) { lastSize = ''; fit(); } };
+  for (const t of [300, 1000, 2500, 5000]) window.setTimeout(recheck, t);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) window.setTimeout(recheck, 300); });
+}
 const calc = new Calc();
 load(calc);
 

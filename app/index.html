@@ -26,6 +26,9 @@
   html.land { --vh: 100vw; --u: min(1vh, calc((100vw - 54px - 34px) / 199)); --st: 54px; --sb: 34px; }
   html.land body { position: fixed; top: 50%; left: 50%; width: var(--sw, 100vh); height: var(--sh, 100vw); transform: translate(-50%, -50%) rotate(var(--rot, -90deg)); }
   /* Home-Bildschirm-App auf dem iPhone: feste Maße aus der Bildschirmgröße (app.ts), unabhängig von Fenstermeldungen */
+  /* iOS 26, Home-Bildschirm-App mit durchscheinender Statusleiste: das Fenster ist um die Höhe der Statusleiste zu kurz (812 statt
+     874 pt, IMG_6216/6217; WebKit-Fehler 301108). Eine Wurzel mit 100vh statt 100 % lässt es nach dem Start auf volle Höhe wachsen. */
+  @media (display-mode: standalone) { html { height: 100vh; } }
   html.fixed body { position: fixed; top: 0; left: 0; width: var(--sw); height: var(--sh); }
   html.fixed.land body { top: calc(var(--sw) / 2); left: calc(var(--sh) / 2); }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
