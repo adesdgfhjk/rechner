@@ -22,6 +22,11 @@ function topInset() {
   d.remove();
   return v;
 }
+declare const __BUILD__: string;
+// Messprotokoll für die Größenfindung der Home-Bildschirm-App; Anzeige: fünfmal schnell auf das Display tippen
+const T0 = performance.now();
+const diag: string[] = [];
+const note = (what: string) => { if (diag.length < 40) diag.push(`${Math.round(performance.now() - T0)} ms  ${what}  Fenster ${innerWidth}x${innerHeight}`); };
 const SIZE_KEY = 'rechner-v2-fenster';
 /** gemeldete nutzbare lange Fensterseite in CSS-Pixeln */
 function measureLong() {
@@ -61,11 +66,13 @@ function recheckFixed() {
   const long = measureLong(), key = long + '/' + sawTopInset;
   if (key === fixedKey) {
     pendingKey = '';
+    note(`bestätigt ${long}`);
     try { localStorage.setItem(SIZE_KEY, JSON.stringify({ sw: screen.width, sh: screen.height, long, inset: sawTopInset })); } catch { /* ohne Speicher geht es auch */ }
     return false;
   }
-  if (key !== pendingKey) { pendingKey = key; return false; }
+  if (key !== pendingKey) { pendingKey = key; note(`abweichend ${long}, warte auf Bestätigung`); return false; }
   pendingKey = '';
+  note(`übernehme ${long}`);
   applyFixed(long);
   return true;
 }
@@ -77,6 +84,7 @@ if (fixedApp) {
     const m = JSON.parse(localStorage.getItem(SIZE_KEY) ?? 'null');
     if (m && m.sw === screen.width && m.sh === screen.height && typeof m.long === 'number') { start = m.long; if (m.inset) sawTopInset = true; }
   } catch { /* ohne Speicher geht es auch */ }
+  note(`Start: gemerkt ${localStorage.getItem(SIZE_KEY) ?? 'nichts'}, gemessen ${measureLong()}, nehme ${start}, Abstand oben ${topInset()}`);
   applyFixed(start);
   document.documentElement.classList.add('fixed');
   const recheck = () => { if (recheckFixed()) { lastSize = ''; fit(); } };
@@ -252,6 +260,25 @@ addEventListener('keydown', e => {
 });
 
 document.getElementById('dev')!.classList.add('ready');
+note('sichtbar');
+window.addEventListener('resize', () => note('resize'));
+{
+  let taps: number[] = [];
+  document.getElementById('screen')!.addEventListener('pointerdown', () => {
+    const now = performance.now();
+    taps = taps.filter(t => now - t < 2000); taps.push(now);
+    if (taps.length < 5) return;
+    taps = [];
+    const st = document.documentElement.style;
+    const box = document.createElement('pre');
+    box.style.cssText = 'position:fixed;left:0;right:0;bottom:0;margin:0;padding:10px;z-index:9;background:#fff;color:#000;font:10px/1.35 ui-monospace,Menlo,monospace;white-space:pre-wrap;max-height:70%;overflow:auto';
+    box.textContent = [`Stand ${__BUILD__}`, `Bildschirm ${screen.width}x${screen.height}, Home-Bildschirm-App: ${fixedApp}`,
+      `u ${st.getPropertyValue('--u')}, oben ${st.getPropertyValue('--st')}, unten ${st.getPropertyValue('--sb')}, Höhe ${st.getPropertyValue('--sh')}`,
+      `gemerkt ${localStorage.getItem(SIZE_KEY)}`, ...diag, '(antippen schließt)'].join('\n');
+    box.addEventListener('pointerdown', e => { e.stopPropagation(); box.remove(); });
+    document.body.appendChild(box);
+  });
+}
 // Kein Querformat (Philipp 25.12.): quer gehalten wird die Seite um 90° zurückgedreht, der Rechner bleibt hochkant.
 // Neu gezeichnet wird nur, wenn sich die Fenstergröße wirklich geändert hat – sonst schaukelt sich die Größenanpassung auf.
 let lastSize = '';
