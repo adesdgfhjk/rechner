@@ -22,17 +22,20 @@ function topInset() {
   d.remove();
   return v;
 }
-/** feste Maße setzen; long = nutzbare lange Seite des Fensters in CSS-Pixeln */
-function setFixed() {
-  const sw = Math.min(screen.width, screen.height), sh = Math.max(screen.width, screen.height);
+const SIZE_KEY = 'rechner-v2-fenster';
+/** gemeldete nutzbare lange Fensterseite in CSS-Pixeln */
+function measureLong() {
+  const sh = Math.max(screen.width, screen.height);
   // Das Fenster der Home-Bildschirm-App ist auf Philipps iPhone (iOS 27.4 Beta, wie für iOS 26 gemeldet: WebKit 301108) 812 statt
-  // 874 pt hoch. Deshalb zählt die gemeldete Fensterhöhe, nicht die Bildschirmhöhe (IMG_6214 … IMG_6219).
+  // 874 pt hoch. Deshalb zählt die gemeldete Fensterhöhe, nicht die Bildschirmhöhe (IMG_6214 … IMG_6221).
   const win = Math.max(innerWidth, innerHeight);
-  const long = win > sh * 0.6 && win <= sh ? win : sh;
   if (topInset() > 0) sawTopInset = true;
-  const key = long + '/' + sawTopInset;
-  if (key === fixedKey) return false;
-  fixedKey = key;
+  return win > sh * 0.6 && win <= sh ? win : sh;
+}
+/** feste Maße setzen */
+function applyFixed(long: number) {
+  const sw = Math.min(screen.width, screen.height), sh = Math.max(screen.width, screen.height);
+  fixedKey = long + '/' + sawTopInset;
   const tall = sh / sw > 2; // Geräte ohne Home-Taste
   let st: number, sb: number;
   if (sawTopInset) {
@@ -48,16 +51,37 @@ function setFixed() {
   root.setProperty('--st', st + 'px'); root.setProperty('--sb', sb + 'px');
   root.setProperty('--vh', long + 'px');
   root.setProperty('--u', Math.min(sw / 100, (long - st - sb) / 199) + 'px');
+}
+let pendingKey = '';
+/**
+ * Nachmessen. Ein abweichender Wert wird erst übernommen, wenn zwei Messungen nacheinander ihn zeigen – das iPhone meldet beim
+ * Öffnen kurz die volle Bildschirmhöhe, bevor der richtige Wert kommt. Ein bestätigter Wert wird gemerkt.
+ */
+function recheckFixed() {
+  const long = measureLong(), key = long + '/' + sawTopInset;
+  if (key === fixedKey) {
+    pendingKey = '';
+    try { localStorage.setItem(SIZE_KEY, JSON.stringify({ sw: screen.width, sh: screen.height, long, inset: sawTopInset })); } catch { /* ohne Speicher geht es auch */ }
+    return false;
+  }
+  if (key !== pendingKey) { pendingKey = key; return false; }
+  pendingKey = '';
+  applyFixed(long);
   return true;
 }
 if (fixedApp) {
-  setFixed(); document.documentElement.classList.add('fixed');
-  // Das iPhone ändert die Fensterhöhe kurz nach dem Start (874 → 812 oder 812 → 874), nicht immer mit einem resize-Ereignis
-  // (IMG_6216: volle Größe gerechnet, Fenster dann kürzer → unten abgeschnitten). Deshalb zu festen Zeitpunkten nachmessen;
-  // das ergibt höchstens einzelne Korrekturen, kein Zappeln.
-  const recheck = () => { if (setFixed()) { lastSize = ''; fit(); } };
-  for (const t of [300, 1000, 2500, 5000]) window.setTimeout(recheck, t);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) window.setTimeout(recheck, 300); });
+  // Start: mit der beim letzten Mal bestätigten Größe beginnen. Ohne sie rechnete die App beim Öffnen kurz mit der vollen
+  // Bildschirmhöhe und sprang nach einem Sekundenbruchteil auf die richtige Größe (Philipp 25.12.: »zu arg reingezoomt«).
+  let start = measureLong();
+  try {
+    const m = JSON.parse(localStorage.getItem(SIZE_KEY) ?? 'null');
+    if (m && m.sw === screen.width && m.sh === screen.height && typeof m.long === 'number') { start = m.long; if (m.inset) sawTopInset = true; }
+  } catch { /* ohne Speicher geht es auch */ }
+  applyFixed(start);
+  document.documentElement.classList.add('fixed');
+  const recheck = () => { if (recheckFixed()) { lastSize = ''; fit(); } };
+  for (const t of [300, 600, 1000, 2500, 5000]) window.setTimeout(recheck, t);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { window.setTimeout(recheck, 300); window.setTimeout(recheck, 600); } });
 }
 const calc = new Calc();
 load(calc);
@@ -246,7 +270,13 @@ function fit() {
 // Größenmeldungen sammeln: höchstens eine Anpassung je 150 ms
 let fitTimer = 0;
 // als Home-Bildschirm-App: erst wenn die Fenstermaße 400 ms lang ruhig sind, die festen Maße einmal nachziehen
-const fitSoon = () => { clearTimeout(fitTimer); fitTimer = window.setTimeout(() => { if (fixedApp && setFixed()) lastSize = ''; fit(); }, fixedApp ? 400 : 150); };
+const fitSoon = () => {
+  clearTimeout(fitTimer);
+  if (!fixedApp) { fitTimer = window.setTimeout(fit, 150); return; }
+  // Home-Bildschirm-App: erst wenn die Fenstermaße ruhig sind, zweimal nachmessen (ein neuer Wert braucht zwei gleiche Messungen)
+  const again = () => { if (recheckFixed()) lastSize = ''; fit(); };
+  fitTimer = window.setTimeout(() => { again(); fitTimer = window.setTimeout(again, 300); }, 400);
+};
 addEventListener('resize', fitSoon);
 addEventListener('orientationchange', fitSoon);
 fit();
