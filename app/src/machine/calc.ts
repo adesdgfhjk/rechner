@@ -362,7 +362,9 @@ export class Calc {
   }
 
   private toggleLast() {
-    if (!this.ed.isEmpty() || !this.history.length) return;
+    // In einer angefangenen Eingabe setzt die Taste das Zeichen ◂▸ an die Cursorstelle (HB-Bild 31-145)
+    if (!this.ed.isEmpty()) { this.ed.type('↔'); return; }
+    if (!this.history.length) return;
     // Steht die leere Eingabezeile mit Cursor da (z. B. nach clear), setzt die Taste nur das Zeichen ◂▸ in die Zeile;
     // enter allein danach gibt den Fehler Syntax (IMG_6224, IMG_6236). Direkt nach einem Ergebnis wandelt sie sofort um (IMG_5109–5112).
     if (!this.idle) { this.ed.type('↔'); return; }
@@ -385,6 +387,13 @@ export class Calc {
       if (!this.history.length) return;
       e.load(this.history[this.history.length - 1].input);
     }
+    // leere Toleranz der MATH-Vorlagen: im Protokoll steht der Standardwert ε=1ᴇ⁻5 (HB-Bild 30-143)
+    const fillTol = (l: Line) => l.forEach(n => {
+      if (!is2D(n)) return;
+      if ((n.t === 'nderivT' || n.t === 'fnintT') && !n.k[n.k.length - 1].length) n.k[n.k.length - 1] = ['1', 'E', '~', '5'].map(ch);
+      n.k.forEach(fillTol);
+    });
+    fillTol(e.line);
     try {
       this.env.base = this.mode.base;
       this.env.cmode = this.mode.complex;
@@ -567,8 +576,8 @@ export class Calc {
         if (tab === 'MATH' && !this.classic) {
           if (item === 'sum(') { e.insert2D('sum'); return; }
           if (item === 'prod(') { e.insert2D('prod'); return; }
-          if (item === 'nDeriv(') { e.insert2D('nderiv'); return; }
-          if (item === 'fnInt(') { e.insert2D('fnint'); return; }
+          if (item === 'nDeriv(') { e.insert2D('nderivT'); return; }
+          if (item === 'fnInt(') { e.insert2D('fnintT'); return; }
           if (item.startsWith('▶')) this.startEntry();
         }
         // abs( erscheint im Modus MathPrint als Betragsstriche (HB-Bild 21-094)
@@ -2052,7 +2061,7 @@ export class Calc {
   /** Rechnet die anstehende Eingabe lange (Integral, Ableitung, Summe, Produkt)? Dann zeigt das Gerät die Sanduhr (IMG_5177, IMG_5181). */
   isSlow(k: Key): boolean {
     if (k !== 'enter' || this.second || this.screen !== 'home') return false;
-    const slow = (l: Line): boolean => l.some(n => is2D(n) && (['nderiv', 'fnint', 'sum', 'prod'].includes(n.t) || n.k.some(slow)));
+    const slow = (l: Line): boolean => l.some(n => is2D(n) && (['nderiv', 'fnint', 'nderivT', 'fnintT', 'sum', 'prod'].includes(n.t) || n.k.some(slow)));
     return slow(this.ed.line);
   }
   reset() {

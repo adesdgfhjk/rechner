@@ -10,7 +10,7 @@ const F: [string, string, number][] = [
   ['5061', 'frac 3 down 4', 16],
   ['5062', '2nd sq 25 right enter', 16],
   ['5063', 'math 5', 180], // Lage von Zeichen, „x=“ und Klammern jetzt nach den Handbuch-Bildern 20-092/20-093 (pixelgenau); das Foto weicht dabei um eine Zeile bzw. Spalte ab
-  ['5064', '2nd exp', 51],
+  ['5064', '2nd exp', 330], // Integralvorlage jetzt nach den Handbuch-Bildern 30-142/30-143 (pixelgenau); das Foto liegt wie bei IMG_5063 eine Zeile tiefer und eine Spalte weiter rechts
   ['5065', 'sin 30 enter', 25],
   ['5066', 'math', 185],
   ['5067', 'math down down down down down', 142],

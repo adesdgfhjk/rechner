@@ -410,6 +410,18 @@ describe('Tastenfolgen', () => {
     keys(c, 'enter'); expect(c.screen).toBe('error'); expect(c.error?.code).toBe('SYNTAX'); expect(c.history.length).toBe(1);
     const d = calc('2nd sq 8 enter toggle'); expect(d.history.length).toBe(2); // direkt nach dem Ergebnis: sofort
   });
+  test('◂▸≈ in einer angefangenen Eingabe: Zeichen einfügen, Ergebnis in der anderen Darstellung (HB-Bilder 31-145, 31-146)', () => {
+    expect(last(calc('2nd exp neg 2 right 0 right neg xvar sq add 4 right toggle enter'))).toBe('16/3');
+    expect(last(calc('1 frac 4 right toggle enter'))).toBe('0.25');
+    expect(last(calc('0 dot 75 toggle enter'))).toBe('3/4');
+  });
+  test('MATH 7/8: Ableitung und Integral mit Toleranzfeld; leer = 1ᴇ⁻5 im Protokoll (HB-Bilder 29-139, 30-143)', () => {
+    const c = calc('math 8 0 right 3 right xvar pow 5 enter');
+    expect(last(c)).toBe('121.5');
+    const n = c.history[0].input[0] as { t: string; k: unknown[][] };
+    expect(n.t).toBe('fnintT'); expect(n.k[3].length).toBe(4);
+    expect(last(calc('math 7 xvar sq add 5 xvar right right neg 1 right 1 ee neg 5 enter'))).toBe('3');
+  });
   test('Ausschalten: 2nd on (off)', () => {
     const c = calc('1 add 1 enter 5 2nd on');
     expect(c.off).toBe(true);

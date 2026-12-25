@@ -2,7 +2,7 @@
 // verschachtelte Folgen. Spezifikation 02, 2.2 und 03, 3.3.
 
 export type PostName = 'sq' | 'inv' | 'fact' | 'pct' | 'deg' | 'min' | 'sec' | 'rad' | 'grad' | 'T'; // T = transponiert (nur Matrizen)
-export type ConvName = 'mixed' | 'fd' | 'dms' | 'pfactor' | `u:${string}` | 'c:polar' | 'c:rect' | 'b:hex' | 'b:bin' | 'b:dec' | 'b:oct'; // u:<Umrechnung>, z. B. u:°F▶°C
+export type ConvName = 'mixed' | 'fd' | 'tg' | 'dms' | 'pfactor' | `u:${string}` | 'c:polar' | 'c:rect' | 'b:hex' | 'b:bin' | 'b:dec' | 'b:oct'; // u:<Umrechnung>, z. B. u:°F▶°C
 
 export type Tok =
   | { k: 'num'; s: string } // Ziffern, Punkt, E-Exponent (Minus als ~)

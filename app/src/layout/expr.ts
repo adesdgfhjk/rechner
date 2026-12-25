@@ -55,6 +55,12 @@ function stack(top: Box, bottom: Box, gap: number): { w: number; draw: (fb: FB, 
 const SHOW: Record<string, string> = { '*': '∗', '∗': '∗', '-': '−', '~': '⁻', '/': '/', 'E': 'ᴇ', '→': '→', 'nCr': ' nCr ', 'nPr': ' nPr ', '10^(': '\ue012^(', '§a': 'a', '§b': 'b', '§c': 'c', '§d': 'd' }; // nCr/nPr mit Leerzeichen (HB-Bild 44-205)
 const SHOW_SMALL: Record<string, string> = { '~': '⁻', '-': '−' }; // Negation klein: 4 px breit, hoch gesetzt (HB-Bild 18-080)
 const INV_FN_X = 0, INV_FN_W = 12;
+const NDERIV_DW = 22, NDERIV_BAR = 0, NDERIV_GAP = 6;
+/** », ε=…« hinter Ableitung und Integral aus dem MATH-Menü: Komma der mittleren Schrift */
+const tolLabel = (tol: Box): Box => {
+  const c = text(',', 'small', MEDIUM), e = text('ε=', 'small');
+  return { w: c.w + e.w + tol.w, asc: 10, desc: 0, draw: (fb, x, b) => { c.draw(fb, x, b); e.draw(fb, x + c.w, b); tol.draw(fb, x + c.w + e.w, b); } };
+};
 const INVFN = /^(sin|cos|tan|sinh|cosh|tanh)⁻¹\($/;
 
 /** Darstellungsart der Ausdruckszeilen; wird vor dem Zeichnen gesetzt (machine/screen.ts) */
@@ -226,36 +232,45 @@ function nodeBox(n: Node, ctx: Ctx, cv: CursorView, depth: number, prev?: Box): 
         },
       };
     }
-    case 'nderiv': {
-      const d = frac(text('d', small), text('dx', small), ctx);
+    case 'nderiv': case 'nderivT': {
+      // HB-Bilder 29-139, 30-141: d über dx in der mittleren Schrift (x kursiv), Strich 20 breit; Klammern 20 Zeilen hoch;
+      // senkrechter Strich 2 breit, dahinter klein »x=Stelle«
       const body = f(0), at = f(1, small);
-      const xEq = row([variable('x', small), text('=', small), at]);
-      const inner = row([text('(', ctx), body, text(')', ctx)]);
+      // MATH-Vorlage: dahinter », ε=Toleranz« (HB-Bild 29-139)
+      const xEq = row([text('x', 'small', MEDIUM), text('=', small), at, ...(n.t === 'nderivT' ? [tolLabel(f(2, small))] : [])]);
+      const pa = Math.max(20, body.asc), pd = body.desc;
+      const inner = row([stretchParen(true, pa, pd), body, stretchParen(false, pa, pd)]);
+      const dx = text('dx', 'small', MEDIUM), dd = text('d', 'small', MEDIUM);
+      const DW = NDERIV_DW;
       return {
-        w: d.w + inner.w + 3 + xEq.w, asc: Math.max(d.asc, inner.asc), desc: Math.max(d.desc, inner.desc, 4),
+        w: DW + inner.w + NDERIV_GAP + xEq.w, asc: Math.max(20, inner.asc), desc: Math.max(inner.desc, 4),
         draw: (fb, x, b) => {
-          d.draw(fb, x, b); inner.draw(fb, x + d.w, b);
-          const bx = x + d.w + inner.w + 1;
-          vline(fb, bx, b - Math.max(inner.asc, 14), b + 3);
-          xEq.draw(fb, bx + 2, b + 4);
+          dd.draw(fb, x + 7, b - 9); fb.fill(x, b - 8, 20, 1); dx.draw(fb, x + 2, b + 4);
+          inner.draw(fb, x + DW, b);
+          const bx = x + DW + inner.w + NDERIV_BAR;
+          fb.fill(bx, b - 14, 2, 18);
+          xEq.draw(fb, x + DW + inner.w + NDERIV_GAP, b + 4);
         },
       };
     }
-    case 'fnint': {
-      // IMG_5064: ∫ 2 px dick von b−23 bis b+8, oben Haken nach rechts, unten nach links, Knick an der Grundlinie;
-      // Grenzen 12 px rechts vom linken Rand, Integrand in Klammern
+    case 'fnint': case 'fnintT': {
+      // HB-Bilder 30-142, 30-143: ∫ 2 px stark, reicht von 10 Zeilen über dem Integranden bis 9 Zeilen unter die Grundlinie;
+      // obere Grenze oben bündig, untere unter der Grundlinie; Klammern so hoch wie der Integrand
       const lo = f(0, small), hi = f(1, small), body = f(2);
-      const tail = row([text('(', ctx), body, text(')', ctx), text('d', ctx), variable('x', ctx)]);
-      const lw = Math.max(lo.w, hi.w, 10);
+      const tall = body.asc > 14 || body.desc > 0;
+      const tail = row([tall ? stretchParen(true, body.asc, body.desc) : text('\ue010', ctx), body, tall ? stretchParen(false, body.asc, body.desc) : text('\ue011', ctx),
+        text('d', ctx), variable('x', ctx), ...(n.t === 'fnintT' ? [tolLabel(f(3, small))] : [])]);
+      const lw = Math.max(lo.w, hi.w, 8), H = Math.max(tail.asc, 14) + 10;
       return {
-        w: 13 + lw + tail.w, asc: Math.max(tail.asc, 25), desc: Math.max(tail.desc, 10),
+        w: 12 + lw + tail.w + 4, asc: H, desc: Math.max(tail.desc, 10), // hinter dx 4 Spalten frei (HB-Bilder 31-145, 31-146)
         draw: (fb, x, b) => {
-          fb.fill(x + 6, b - 24, 2, 1); fb.fill(x + 5, b - 23, 4, 1); fb.fill(x + 7, b - 22, 3, 1);
-          fb.fill(x + 4, b - 22, 2, 29);
-          fb.fill(x + 1, b + 6, 2, 1); fb.fill(x + 1, b + 7, 4, 1); fb.fill(x + 2, b + 8, 2, 1);
-          hi.draw(fb, x + 13, b - 14);
-          lo.draw(fb, x + 13, b + lo.asc);
-          tail.draw(fb, x + 13 + lw, b);
+          const top = b - H;
+          fb.fill(x + 6, top, 2, 1); fb.fill(x + 5, top + 1, 4, 1); fb.fill(x + 7, top + 2, 2, 1);
+          fb.fill(x + 4, top + 2, 2, b + 6 - top);
+          fb.fill(x + 1, b + 7, 2, 1); fb.fill(x + 1, b + 8, 4, 1); fb.fill(x + 2, b + 9, 2, 1);
+          hi.draw(fb, x + 12, top + 10);
+          lo.draw(fb, x + 12, b + 10);
+          tail.draw(fb, x + 12 + lw, b);
         },
       };
     }

@@ -550,11 +550,37 @@ export function run(p: Parsed, env: Env, mode: NumMode = DEFAULT_MODE): Result {
     } else if (c === 'fd') {
       value = isExact(value) ? R.dec(toDec(value)) : value;
       text = formatReal(value, mode);
+    } else if (c === 'tg') {
+      // ◂▸ am Ende der Eingabe: die andere Darstellung – exakt → dezimal, dezimal → Bruch, wenn einer passt (HB-Bild 31-146: 16/3)
+      if (isCx(value)) throw new CalcError('DATA_TYPE');
+      value = isExact(value) ? R.dec(toDec(value)) : rationalize(value) ?? value;
+      text = formatReal(value, mode);
     }
   }
   if (p.sto === 'rand') seed(env, value); else if (p.sto) env.vars[p.sto] = value;
   env.ans = value;
   return { value, text };
+}
+
+/**
+ * Dezimalzahl als Bruch, wenn ein Bruch mit Nenner bis 1000 sie auf 11 Stellen trifft (Kettenbruch).
+ * [offen] Die Nennergrenze des Geräts ist nicht belegt.
+ */
+function rationalize(x: Real): Real | null {
+  if (x.t !== 'd') return null;
+  const v = x.v.toNumber();
+  if (!isFinite(v) || Math.abs(v) >= 1e9 || v === 0) return null;
+  const neg = v < 0, a = Math.abs(v);
+  let h0 = 0, h1 = 1, k0 = 1, k1 = 0, r = a;
+  for (let i = 0; i < 20; i++) {
+    const f = Math.floor(r), h = f * h1 + h0, k = f * k1 + k0;
+    if (k > 1000) return null;
+    h0 = h1; h1 = h; k0 = k1; k1 = k;
+    if (Math.abs(a - h / k) <= 5e-12 * Math.max(1, a)) return k === 1 ? null : R.q(q(BigInt(neg ? -h : h), BigInt(k)));
+    if (r - f < 1e-13) return null;
+    r = 1 / (r - f);
+  }
+  return null;
 }
 
 /** Testhilfe: Textschreibweise auswerten. */

@@ -6,13 +6,13 @@ import { CLASSIC, CTok, SQ_FLAT, INV_FLAT, INV_MAT, foldClassic } from './classi
 import { isUnit } from '../eval/units';
 import { constOf } from '../eval/consts';
 
-export type Kind2D = 'frac' | 'mixed' | 'sqrt' | 'root' | 'pow' | 'exp10' | 'expE' | 'logb' | 'abs' | 'nderiv' | 'fnint' | 'sum' | 'prod' | 'eqn'; // eqn = Gleichung des numerischen Lösers: linke Seite = rechte Seite
+export type Kind2D = 'frac' | 'mixed' | 'sqrt' | 'root' | 'pow' | 'exp10' | 'expE' | 'logb' | 'abs' | 'nderiv' | 'fnint' | 'nderivT' | 'fnintT' | 'sum' | 'prod' | 'eqn'; // eqn = Gleichung des numerischen Lösers: linke Seite = rechte Seite
 export type Node = { t: 'c'; s: string } | { t: Kind2D; k: Line[] };
 export type Line = Node[];
 export type Cursor = { path: [number, number][]; pos: number };
 
 export const FIELDS: Record<Kind2D, number> = {
-  frac: 2, mixed: 3, sqrt: 1, root: 2, pow: 1, exp10: 1, expE: 1, logb: 2, abs: 1, nderiv: 2, fnint: 3, sum: 3, prod: 3, eqn: 2,
+  frac: 2, mixed: 3, sqrt: 1, root: 2, pow: 1, exp10: 1, expE: 1, logb: 2, abs: 1, nderiv: 2, fnint: 3, nderivT: 3, fnintT: 4, sum: 3, prod: 3, eqn: 2,
 };
 export const MAX_DEPTH = 4; // HB S. 1
 
@@ -151,7 +151,7 @@ export class Editor {
       const [ni, ci] = this.cur.path[d];
       const pp = this.cur.path.slice(0, d);
       const n = lineAt(this.line, pp)[ni] as { t: Kind2D; k: Line[] };
-      const pairs: Partial<Record<Kind2D, [number, number]>> = { frac: [0, 1], mixed: [1, 2], fnint: [1, 0] };
+      const pairs: Partial<Record<Kind2D, [number, number]>> = { frac: [0, 1], mixed: [1, 2], fnint: [1, 0], fnintT: [1, 0] };
       const pr = pairs[n.t];
       if (!pr) continue;
       const target = dir > 0 ? (ci === pr[0] ? pr[1] : -1) : (ci === pr[1] ? pr[0] : -1);
@@ -198,7 +198,7 @@ const POST: Record<string, Tok> = {
   '°': { k: 'post', name: 'deg' }, '′': { k: 'post', name: 'min' }, '″': { k: 'post', name: 'sec' }, 'ᵀ': { k: 'post', name: 'T' }, 'ʳ': { k: 'post', name: 'rad' }, 'ᵍ': { k: 'post', name: 'grad' },
 };
 const CONV: Record<string, Tok> = {
-  '▶n/d↔Un/d': { k: 'conv', name: 'mixed' }, '▶f↔d': { k: 'conv', name: 'fd' }, '▶r∠θ': { k: 'conv', name: 'c:polar' }, '▶a+bi': { k: 'conv', name: 'c:rect' }, '▶Hex': { k: 'conv', name: 'b:hex' }, '▶Bin': { k: 'conv', name: 'b:bin' }, '▶Dec': { k: 'conv', name: 'b:dec' }, '▶Oct': { k: 'conv', name: 'b:oct' }, '▶DMS': { k: 'conv', name: 'dms' }, '▶Pfactor': { k: 'conv', name: 'pfactor' },
+  '▶n/d↔Un/d': { k: 'conv', name: 'mixed' }, '▶f↔d': { k: 'conv', name: 'fd' }, '↔': { k: 'conv', name: 'tg' }, '▶r∠θ': { k: 'conv', name: 'c:polar' }, '▶a+bi': { k: 'conv', name: 'c:rect' }, '▶Hex': { k: 'conv', name: 'b:hex' }, '▶Bin': { k: 'conv', name: 'b:bin' }, '▶Dec': { k: 'conv', name: 'b:dec' }, '▶Oct': { k: 'conv', name: 'b:oct' }, '▶DMS': { k: 'conv', name: 'dms' }, '▶Pfactor': { k: 'conv', name: 'pfactor' },
 };
 
 export function toTokens(l: Line): Tok[] {
@@ -220,6 +220,9 @@ export function toTokens(l: Line): Tok[] {
         case 'abs': out.push({ k: 'abs', a: k[0] }); break;
         case 'nderiv': out.push({ k: 'nderiv', v: 'x', f: k[0], at: k[1] }); break;
         case 'fnint': out.push({ k: 'fnint', v: 'x', lo: k[0], hi: k[1], f: k[2] }); break;
+        // Vorlagen aus dem MATH-Menü mit Toleranz ε als letztem Feld; leer = Standard 1ᴇ⁻5
+        case 'nderivT': out.push({ k: 'nderiv', v: 'x', f: k[0], at: k[1], ...(k[2].length ? { tol: k[2] } : {}) }); break;
+        case 'fnintT': out.push({ k: 'fnint', v: 'x', lo: k[0], hi: k[1], f: k[2], ...(k[3].length ? { tol: k[3] } : {}) }); break;
         case 'sum': case 'prod': out.push({ k: n.t, v: 'x', lo: k[0], hi: k[1], f: k[2] }); break;
       }
       continue;

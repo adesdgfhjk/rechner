@@ -158,3 +158,17 @@ Nachtrag 25.12. (Philipp, IMG_6186/6187):
 - Gerät, IMG_6223: vier Rechnungen mit einzeiligen Ein- und Ausgaben (Eingabe und Ergebnis je eine Zeile) – der Bildschirm zeigt vier volle Zeilen ohne leere Eingabezeile, ▲ und ▼ an. Das macht die App schon so. Der Fall aus Handbuch-Bild 25-115 (zwei Zeilen hohe Brüche) ist damit noch nicht geklärt, weil am Gerät 5,4 statt 5,30 eingegeben war.
 - Gerät, IMG_6236: `clear`, `◂▸≈`, `enter` → Fehler Syntax. Die App macht das jetzt genauso (der Sonderfall »enter wandelt um« ist wieder entfernt). Handbuch-Bild 26-123 lässt sich mit dieser Tastenfolge am Gerät nicht erzeugen → als nicht nachstellbar abgelegt.
 - Gerät, IMG_6235: vier Polar-Rechnungen mit 5,30 im Gleitkomma-Modus – unten bündig, die angeschnittene zweite Rechnung wird oben teilweise gezeichnet, keine leere Eingabezeile, ▲ und ▼ an. Die App zeigt dasselbe Bild. Handbuch-Bild 25-115 (FIX 1, leere Zeilen oben und unten) weicht davon ab und bleibt ohne Test; das Gerät hat Vorrang.
+
+### Handbuch-Bilder Seiten 16, 28–31 (25.12., spät)
+
+- 10 neue Bilder in den Pixeltests (16-063, 28-136, 28-137, 29-139, 29-140, 30-141, 30-143, 31-144, 31-145, 31-146); Stand 275 von 340.
+- Kleine Schrift im MathPrint-Modus: Klammern haben die eigene Form wie in der großen Schrift (3 Pixel stark, unterer Haken versetzt; Zeichen `\ue010`/`\ue011` in `small.json`, 12 breit); Funktionsnamen stehen mit den Buchstaben der mittleren Schrift (16-063, 28-136). Der Bruchstrich rechnet hinter der kleinen Klammer zu mit 2 leeren Spalten (Feld `p` im Zeichensatz).
+- `10^□`: Basis ist die schmale »10« (`\ue028`), dahinter 8 Spalten frei. `e^□`: Basis ist `\ue01e` (unten 1 Pixel schmaler als das Variablen-e).
+- Ableitung `d/dx` neu nach 29-139/30-141: d und dx in der mittleren Schrift (x kursiv), Strich 20 breit, Klammern 20 Zeilen hoch, senkrechter Strich 2 breit, »x=Stelle« klein dahinter.
+- Integral neu nach 30-142/30-143: Zeichen reicht von 10 Zeilen über dem Integranden bis 9 Zeilen unter die Grundlinie, obere Grenze oben bündig, Klammern so hoch wie der Integrand, hinter dx 4 Spalten frei. Das Gerätefoto IMG_5064 liegt wie IMG_5063 eine Zeile tiefer und eine Spalte weiter rechts (Messunschärfe), seine Testgrenze ist deshalb 330.
+- MATH 7 `nDeriv(` und MATH 8 `fnInt(` setzen jetzt eigene Vorlagen mit Toleranzfeld (`nderivT`, `fnintT`): dahinter », ε=…« (neues kleines ε). Bleibt das Feld leer, steht im Protokoll der Standardwert 1ᴇ⁻5 (30-143). [offen: Aussehen des leeren Feldes beim Eingeben]
+- `◂▸≈` in einer angefangenen Eingabe setzt das Zeichen ◂▸; `enter` zeigt dann die andere Darstellung: exakt → dezimal, dezimal → Bruch (31-146: Integral ergibt 16/3). Bruchsuche per Kettenbruch, Nenner bis 1000. [offen: Nennergrenze des Geräts]
+- [offen, Gerät fragen] 29-138: dieselbe Ableitung mit 2 Pixel starkem Bruchstrich, 19 breit, und »dx«/»x=« 2 Zeilen tiefer als in 29-139/30-141.
+- [offen, Gerät fragen] 30-142: ∫₀^π x·sin(x) dx im Bogenmaß zeigt als Ergebnis π statt 3.141592654 – erkennt das Gerät Vielfache von π in Dezimalergebnissen?
+- [offen, Gerät fragen] 31-147/31-148: nach `▲ ▲ enter` (Rechnung in die Eingabe holen) steht die 40 Zeilen hohe Eingabe allein oben, vom Verlauf ist nichts zu sehen; nach `enter` ebenso. Die App richtet unten aus und zeigt den Verlauf angeschnitten darüber.
+- [offen] Statuszeile: 30-143 zeigt nach `enter` nur ▲, 29-140 gar keinen Pfeil; beide sind von der Statusprüfung ausgenommen.
