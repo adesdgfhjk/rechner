@@ -172,3 +172,7 @@ Nachtrag 25.12. (Philipp, IMG_6186/6187):
 - [offen, Gerät fragen] 30-142: ∫₀^π x·sin(x) dx im Bogenmaß zeigt als Ergebnis π statt 3.141592654 – erkennt das Gerät Vielfache von π in Dezimalergebnissen?
 - [offen, Gerät fragen] 31-147/31-148: nach `▲ ▲ enter` (Rechnung in die Eingabe holen) steht die 40 Zeilen hohe Eingabe allein oben, vom Verlauf ist nichts zu sehen; nach `enter` ebenso. Die App richtet unten aus und zeigt den Verlauf angeschnitten darüber.
 - [offen] Statuszeile: 30-143 zeigt nach `enter` nur ▲, 29-140 gar keinen Pfeil; beide sind von der Statusprüfung ausgenommen.
+- Gerät, IMG_6237/6238: Ableitung per `2nd` `ln log` – Bruchstrich 1 Pixel stark, Aufbau wie 29-139/30-141 und wie die App. Handbuch-Bild 29-138 (2 Pixel starker Strich) ist damit ein Ausreißer und bleibt ohne Test. Leere Vorlage: gepunktete Kästchen in der Klammer und hinter »x=«.
+- Gerät, IMG_6239: ∫₀^π sin(x) dx im Bogenmaß ergibt 2 (Test in `tasten.test.ts`). Am Gerät war sin(x) statt x·sin(x) eingegeben; ob ein Dezimalergebnis als π erscheint (30-142), ist damit weiter offen.
+- Gerät, IMG_6240: nach `▲ ▲ enter` steht die hohe Eingabezeile allein oben am Rand, vom Verlauf ist nichts zu sehen, nur ▲ leuchtet. Regel in `screen.ts`: Passt der Eintrag direkt über dem untersten nicht ganz ins Bild, steht der unterste allein oben; sonst unten bündig mit angeschnittenem Rest (IMG_6235). Damit stimmen auch 31-147 und 31-148; Stand 277 von 340.
+- Steht der Cursor in einer Integralgrenze, ist das Grenzenfeld 1 Spalte breiter (31-147).

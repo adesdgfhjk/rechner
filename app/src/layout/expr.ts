@@ -260,7 +260,9 @@ function nodeBox(n: Node, ctx: Ctx, cv: CursorView, depth: number, prev?: Box): 
       const tall = body.asc > 14 || body.desc > 0;
       const tail = row([tall ? stretchParen(true, body.asc, body.desc) : text('\ue010', ctx), body, tall ? stretchParen(false, body.asc, body.desc) : text('\ue011', ctx),
         text('d', ctx), variable('x', ctx), ...(n.t === 'fnintT' ? [tolLabel(f(3, small))] : [])]);
-      const lw = Math.max(lo.w, hi.w, 8), H = Math.max(tail.asc, 14) + 10;
+      // steht der Cursor in einer Grenze, ist deren Feld 1 Spalte breiter (HB-Bild 31-147)
+      const curIn = (i: number) => (cv && cv.cur.path.length === depth + 1 && cv.cur.path[depth][1] === i ? 1 : 0);
+      const lw = Math.max(lo.w + curIn(0), hi.w + curIn(1), 8), H = Math.max(tail.asc, 14) + 10;
       return {
         w: 12 + lw + tail.w + 4, asc: H, desc: Math.max(tail.desc, 10), // hinter dx 4 Spalten frei (HB-Bilder 31-145, 31-146)
         draw: (fb, x, b) => {

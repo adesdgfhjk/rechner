@@ -308,6 +308,8 @@ const F: [string, string, number, string?][] = [
   ['31-144', 'mode down down down down down right enter clear 2nd exp xvar pow 5 2nd dot xvar 2nd dot 0 2nd dot 3 rpar enter', 0],
   ['31-145', '1 enter clear 2nd exp neg 2 right 0 right neg xvar sq add 4 right toggle', 0, 'cursor'], // ▲ leuchtet: im Handbuch steht eine frühere Rechnung im Verlauf
   ['31-146', '2nd exp neg 2 right 0 right neg xvar sq add 4 right toggle enter', 0],
+  ['31-147', '1 enter clear 2nd exp neg 2 right 0 right neg xvar sq add 4 right toggle enter up up enter 2nd left right 0 del right 2', 0, 'cursor'],
+  ['31-148', '2nd exp neg 2 right 0 right neg xvar sq add 4 right toggle enter up up enter 2nd left right 0 del right 2 enter', 0],
 ];
 const DUMP = process.env.HB_DUMP;
 describe('Pixelvergleich mit Handbuch-Bildern', () => {

@@ -19,7 +19,7 @@ export type Status = {
 // 4 + 11 Zeichen (rand, HB-Bild 44-209) und 15 + 1 Zeichen nächste Zeile
 const GAP = 24;
 
-type Row = { left?: Box; right?: Box; leftSel?: boolean; rightSel?: boolean; edit?: boolean; cursorX?: number };
+type Row = { left?: Box; right?: Box; leftSel?: boolean; rightSel?: boolean; edit?: boolean; cursorX?: number; cont?: boolean }; // cont: Ergebniszeile, gehört zur Zeile darüber
 
 /** Zeichnet eine Box beschnitten auf die Displaybreite; liefert Höhe. */
 /**
@@ -484,7 +484,7 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
       if (ls) selRow = rows.length;
       rows.push({ left: inp, leftSel: ls });
       if (rs) selRow = rows.length;
-      rows.push({ right: res, rightSel: rs });
+      rows.push({ right: res, rightSel: rs, cont: true });
     }
   });
   const showCursor = c.histSel === null && !(c.idle && c.ed.isEmpty());
@@ -499,6 +499,11 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
   const focus = selRow >= 0 ? selRow : rows.length - 1;
   let scroll = Math.max(0, tops[focus] + heights[focus] - H);
   if (selRow >= 0 && tops[selRow] < scroll) scroll = tops[selRow];
+  // Passt die Zeile direkt über der untersten nicht mehr ganz ins Bild, steht die unterste allein oben am Rand
+  // (Gerät IMG_6240: hohe Eingabe nach ▲ ▲ enter; HB-Bilder 31-147, 31-148). Sonst unten bündig, Angeschnittenes wird gezeichnet (IMG_6235).
+  const first = rows[focus]?.cont ? focus - 1 : focus; // erste Zeile des untersten Eintrags
+  const prev = first > 0 ? (rows[first - 1].cont ? first - 2 : first - 1) : -1; // erste Zeile des Eintrags darüber
+  if (c.histSel === null && scroll > 0 && prev >= 0 && tops[prev] < scroll && heights.slice(first).reduce((a, b) => a + b, 0) <= H) scroll = tops[first];
   rows.forEach((r, i) => { if (tops[i] - scroll + heights[i] > 0 && tops[i] - scroll < H) drawRow(fb, r, tops[i] - scroll); });
   // Ist der Verlauf nach oben weggeschoben, bleibt die oberste Pixelzeile leer (HB-Bilder 26-123, 27-128, 27-129)
   if (scroll > 0) fb.fill(0, 0, W, 1, 0);

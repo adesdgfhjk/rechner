@@ -422,6 +422,9 @@ describe('Tastenfolgen', () => {
     expect(n.t).toBe('fnintT'); expect(n.k[3].length).toBe(4);
     expect(last(calc('math 7 xvar sq add 5 xvar right right neg 1 right 1 ee neg 5 enter'))).toBe('3');
   });
+  test('Integral im Bogenmaß: ∫ sin(x) von 0 bis π ergibt 2 (IMG_6239)', () => {
+    expect(last(calc('mode right enter clear 2nd exp 0 right pi right right sin xvar rpar right enter'))).toBe('2');
+  });
   test('Ausschalten: 2nd on (off)', () => {
     const c = calc('1 add 1 enter 5 2nd on');
     expect(c.off).toBe(true);
