@@ -120,4 +120,4 @@ Nachtrag 25.12. (Philipp, IMG_6186/6187):
 - Blinken, Stand 25.12. nachmittags (Philipp): Periode 1,038 s (gestoppt 1,056 s; im Vergleich mit dem Gerät: 1,045 s ganz wenig zu langsam, 1,024 s minimal zu schnell), Erscheinen 0,11 s eingeblendet, Ausgehen 0,24 s weich; 0,3 s weg. Fehler behoben: unter dem ausgeblendeten Cursor fehlte der Pixelschatten, die Stelle wirkte heller.
 - Einschalten mit `on` dauert 0,4 s; `on` + `clear` im ausgeschalteten Zustand setzt zurück, ebenfalls nach 0,4 s (Philipp 25.12.).
 - Start: das Gerät wird erst eingeblendet, wenn die Tasten aufgebaut sind (`#dev.ready`); vorher stand kurz nur das Display da, weil es fest in der Seite steht und die Tasten erst vom Programm gezeichnet werden.
-- Icon: das alte Icon, Anzeige und 2nd-Farbe aktualisiert, auf 92 % verkleinert für Abstand zu den iOS-Rundungen (`app/tools/icon.py`).
+- Icon: das alte Icon, Anzeige und 2nd-Farbe aktualisiert, auf 94 % verkleinert für Abstand zu den iOS-Rundungen (`app/tools/icon.py`).
