@@ -35,17 +35,18 @@
   #dev.ready { visibility: visible; }
   /* Display ohne schwarzen Rahmen: liegt mit runden Ecken im Gehäuse, weicher Schatten nach innen (oben etwas stärker) */
   #bezel { margin: 0 calc(var(--u) * 1.5) calc(var(--u) * 5); padding: calc(var(--u) * 1.5); }
-  /* Ränder des Glases um die Pixelfläche wie am Gerät (IMG_6198, in voller Auflösung nachgemessen: 8,9 Fotopixel je LCD-Pixel):
-     links 8,6 und rechts 7,5 Pixelbreiten → 8 je Seite; oben 17 Pixelzeilen (Mitte der Statusschrift 3,5 Zeilen über der
-     Pixelfläche, darüber freier Bereich), unten 8,8. --px = Breite eines LCD-Pixels. */
-  #screen { --px: calc(var(--u) * 94 / 208); position: relative; background: var(--lcd); border-radius: calc(var(--u) * 1.6); padding: 0 calc(var(--px) * 8) calc(var(--px) * 8.8); }
+  /* Ränder des Glases um die Pixelfläche wie am Gerät, gemessen an zwei gerade aufgenommenen Fotos mit bekannter Pixellage
+     (IMG_6172, IMG_6173; 4,43 Fotopixel je LCD-Pixel): Seiten 7–9,5 Pixelbreiten → 8,5; oben 14 Pixelzeilen (Mitte der
+     Statusschrift 4,4 Zeilen über der Pixelfläche); unten 5. IMG_6198 war schräg aufgenommen und zeigte unten zu viel Rand.
+     --px = Breite eines LCD-Pixels. */
+  #screen { --px: calc(var(--u) * 94 / 209); position: relative; background: var(--lcd); border-radius: calc(var(--u) * 1.6); padding: 0 calc(var(--px) * 8.5) calc(var(--px) * 5); }
   #screen::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
     box-shadow: inset 0 calc(var(--u) * .7) calc(var(--u) * 1.3) rgba(0,0,0,.26), inset 0 0 calc(var(--u) * 1) rgba(0,0,0,.14); }
-  #status { position: relative; height: calc(var(--px) * 17); font-weight: 700; font-size: calc(var(--px) * 5.2); line-height: 1; color: #2a2b28; }
+  #status { position: relative; height: calc(var(--px) * 14); font-weight: 700; font-size: calc(var(--px) * 5.6); line-height: 1; color: #2a2b28; }
   #status .lst { visibility: hidden; background: #2a2b28; color: var(--lcd); font-size: calc(var(--px) * 4.3); line-height: 1.15; padding: 0 calc(var(--px) * 0.8); border-radius: calc(var(--px) * 0.6); letter-spacing: 0; }
   #status svg { height: calc(var(--px) * 6.4); display: block; fill: currentColor; margin-top: calc(var(--px) * -0.4); }
-  /* Statusschrift wie am Gerät (IMG_6198): DEG rund 13 Pixelbreiten breit und 3,6 Zeilen hoch – breiter laufend als Helvetica */
-  #status span { position: absolute; top: calc(var(--px) * 10.9); transform: translateX(-50%) scaleX(1.18); letter-spacing: .02em; }
+  /* Statusschrift wie am Gerät (IMG_6173): DEG rund 12 Pixelbreiten breit, unverzerrt */
+  #status span { position: absolute; top: calc(var(--px) * 6.8); transform: translateX(-50%); letter-spacing: .05em; }
   #lcd { display: block; width: 100%; image-rendering: pixelated; }
   #keys { margin-top: calc(var(--u) * -3); }
   #keys svg { display: block; width: 100%; touch-action: none; }
