@@ -10,17 +10,28 @@ if ((navigator as unknown as { standalone?: boolean }).standalone || matchMedia(
 // iPhone/iPad als Home-Bildschirm-App: Größe einmal fest aus der Bildschirmgröße des Geräts berechnen. Beim ersten Start meldet iOS
 // einige Sekunden lang wechselnde Fenstermaße; hängt das Layout daran, zappelt es und bleibt am Ende zu klein (Philipp 25.12.).
 // screen.width/height ändern sich nicht, also hängt danach nichts mehr an Fenstermaßen.
-if ((navigator as unknown as { standalone?: boolean }).standalone === true) {
+const fixedApp = (navigator as unknown as { standalone?: boolean }).standalone === true;
+let fixedLong = 0;
+/** feste Maße setzen; long = nutzbare lange Seite des Fensters in CSS-Pixeln */
+function setFixed() {
   const sw = Math.min(screen.width, screen.height), sh = Math.max(screen.width, screen.height);
+  // Sichtbar ist nicht immer der ganze Bildschirm: nach dem Hinzufügen zum Home-Bildschirm endete das Fenster 62 pt über dem
+  // unteren Rand, und der feste Aufbau über die volle Höhe war unten abgeschnitten (IMG_6214). Deshalb die gemeldete Fensterhöhe
+  // nehmen – aber nur als einzelnen, beruhigten Wert, nicht laufend.
+  const win = Math.max(innerWidth, innerHeight);
+  const long = win > sh * 0.6 && win <= sh ? win : sh;
+  if (Math.abs(long - fixedLong) < 1) return false;
+  fixedLong = long;
   const tall = sh / sw > 2; // Geräte ohne Home-Taste: Statusleiste und Home-Balken liegen im Bild
-  const st = tall ? 54 : 20, sb = tall ? 34 : 0;
+  const st = tall ? 54 : 20, sb = sh - long >= 30 ? 0 : tall ? 34 : 0; // endet das Fenster schon über dem Home-Balken, braucht es unten keinen Rand
   const root = document.documentElement.style;
-  root.setProperty('--sw', sw + 'px'); root.setProperty('--sh', sh + 'px');
+  root.setProperty('--sw', sw + 'px'); root.setProperty('--sh', long + 'px');
   root.setProperty('--st', st + 'px'); root.setProperty('--sb', sb + 'px');
-  root.setProperty('--vh', sh + 'px');
-  root.setProperty('--u', Math.min(sw / 100, (sh - st - sb) / 199) + 'px');
-  document.documentElement.classList.add('fixed');
+  root.setProperty('--vh', long + 'px');
+  root.setProperty('--u', Math.min(sw / 100, (long - st - sb) / 199) + 'px');
+  return true;
 }
+if (fixedApp) { setFixed(); document.documentElement.classList.add('fixed'); }
 const calc = new Calc();
 load(calc);
 
@@ -207,7 +218,8 @@ function fit() {
 }
 // Größenmeldungen sammeln: höchstens eine Anpassung je 150 ms
 let fitTimer = 0;
-const fitSoon = () => { clearTimeout(fitTimer); fitTimer = window.setTimeout(fit, 150); };
+// als Home-Bildschirm-App: erst wenn die Fenstermaße 400 ms lang ruhig sind, die festen Maße einmal nachziehen
+const fitSoon = () => { clearTimeout(fitTimer); fitTimer = window.setTimeout(() => { if (fixedApp && setFixed()) lastSize = ''; fit(); }, fixedApp ? 400 : 150); };
 addEventListener('resize', fitSoon);
 addEventListener('orientationchange', fitSoon);
 fit();

@@ -397,6 +397,13 @@ describe('Tastenfolgen', () => {
     expect(height('lpar xvar sq')).toBeGreaterThan(height('lpar xvar')); // sofort höher, noch ohne schließende Klammer
     expect(height('lpar xvar sq rpar')).toBe(height('lpar xvar sq'));
   });
+  test('clear räumt nur den Bildschirm, der Verlauf bleibt (IMG_6213)', () => {
+    const c = calc('5 enter clear');
+    expect(c.history.length).toBe(1); expect(c.histHide).toBe(1);
+    const r = render(c, true); expect(r.fb.ascii().includes('#')).toBe(false); expect(r.status.up).toBe(true); // leerer Bildschirm, ▲ leuchtet
+    keys(c, 'up'); expect(c.histHide).toBe(0); expect(render(c, true).fb.ascii().includes('#')).toBe(true); // ▲ holt den Verlauf zurück
+    const d = calc('5 enter clear 7 enter'); expect(last(d)).toBe('7'); expect(d.histHide).toBe(1); // neue Rechnung erscheint, die alte bleibt ausgeblendet
+  });
   test('Ausschalten: 2nd on (off)', () => {
     const c = calc('1 add 1 enter 5 2nd on');
     expect(c.off).toBe(true);

@@ -316,12 +316,8 @@ function hbStatus(key: string) {
     up: any(172, 180), down: any(181, 187), multi: any(188, 191),
   };
 }
-// [offen] In diesen Bildern zeigt das Handbuch ▲, obwohl der Bildschirm nach clear leer ist: der Verlauf bleibt demnach nach clear
-// erreichbar. Die App leert ihn. Am Gerät zu klären, bevor der Kern geändert wird.
-const STATUS_OPEN = new Set(['56-264', '56-267', '58-274', '58-276', '58-277']);
 describe('Statuszeile wie in den Handbuch-Bildern', () => {
   for (const [key, seq, , note] of F) {
-    if (STATUS_OPEN.has(key)) continue;
     test(`Status ${key}`, () => {
       const c = new Calc(); keys(c, seq);
       const st = render(c, note !== 'cursor').status, want = hbStatus(key);

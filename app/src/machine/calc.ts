@@ -103,6 +103,8 @@ export class Calc {
   screen: Screen = 'home';
   second = false;
   histSel: number | null = null; // Index in selectables()
+  /** so viele Verlaufseinträge sind nach clear ausgeblendet (bis ▲ sie zurückholt) */
+  histHide = 0;
   menu: Menu | null = null;
   /** Untermenü der Umrechnungen: Gruppe und markierter Eintrag (gerade = linke Spalte) */
   grid: { g: number; items: string[]; sel: number } | null = null;
@@ -265,7 +267,7 @@ export class Calc {
       case 'right': if (wasMulti) return; e.right(); return;
       case 'up':
         if (e.vertical(-1)) return;
-        if (this.history.length) this.histSel = this.selectables().length - 1;
+        if (this.history.length) { this.histHide = 0; this.histSel = this.selectables().length - 1; }
         return;
       case 'down': e.vertical(1); return;
       case 'del': e.del(); return;
@@ -279,7 +281,9 @@ export class Calc {
           e.cur = { path: [], pos: ni };
           return;
         }
-        if (!e.isEmpty()) e.clear(); else this.history = [];
+        // clear auf leerer Zeile räumt nur den Bildschirm: der Verlauf bleibt erhalten und ist mit ▲ wieder erreichbar
+        // (IMG_6213, Philipp 25.12.; Handbuch-Bilder 56-264, 58-274: ▲ leuchtet bei leerem Bildschirm)
+        if (!e.isEmpty()) e.clear(); else this.histHide = this.history.length;
         return;
       case 'enter': return this.enter();
       case 'mode': this.screen = 'mode'; this.modeCur = { r: 0, c: 0 }; return;
@@ -306,7 +310,7 @@ export class Calc {
       case 'table': return this.openExpr();
       case 'left': e.home(); return;
       case 'right': e.end(); return;
-      case 'up': if (this.history.length) this.histSel = this.selectables().length - 1; return;
+      case 'up': if (this.history.length) { this.histHide = 0; this.histSel = this.selectables().length - 1; } return;
       case 'sq': if (this.classic) return this.typeChar('√('); this.leaveHist(); e.insert2D('sqrt'); return;
       case 'pow': if (this.classic) { this.startEntry(); return this.typeChar('ˣ√'); } this.leaveHist(); e.insert2D('root', { grab: true }); return;
       case 'frac': {
@@ -434,7 +438,7 @@ export class Calc {
         case 5: {
           // Wechsel zwischen MATHPRINT und CLASSIC leert den Hauptbildschirm (IMG_5185)
           const p = (['mathprint', 'classic'] as const)[c.c];
-          if (p !== m.print) { this.history = []; this.histSel = null; this.ed.clear(); }
+          if (p !== m.print) { this.history = []; this.histHide = 0; this.histSel = null; this.ed.clear(); }
           m.print = p; break;
         }
       }
@@ -2065,7 +2069,7 @@ export class Calc {
     this.op = null;
     this.mode = { ...DEFAULT_MODE };
     this.env = this.mkEnv();
-    this.history = [];
+    this.history = []; this.histHide = 0;
     this.histSel = null;
     this.screen = 'splash';
   }

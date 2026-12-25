@@ -470,6 +470,7 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
   const sel = c.histSel !== null ? c.selectables()[c.histSel] : null;
   let selRow = -1;
   c.history.forEach((h, i) => {
+    if (i < c.histHide) return; // nach clear ausgeblendet
     const inp = layoutLine(h.input, 'big');
     let res = resultBox(c.displayText(h), c.classic);
     // gespeicherte Operation: Zähler n=… in kleiner Schrift, 11 px vor dem Ergebnis (HB-Bilder 46-215, 47-221)
@@ -488,7 +489,7 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
   });
   const showCursor = c.histSel === null && !(c.idle && c.ed.isEmpty());
   const editBox = layoutLine(c.ed.line, 'big', showCursor ? { cur: c.ed.cur, blinkOff, insert: c.ed.insert } : null);
-  if (showCursor || !c.ed.isEmpty() || !c.history.length) rows.push({ left: editBox, edit: true, cursorX: cursorX(c) });
+  if (showCursor || !c.ed.isEmpty() || c.history.length <= c.histHide) rows.push({ left: editBox, edit: true, cursorX: cursorX(c) });
 
   // Höhen bestimmen und so scrollen, dass Editorzeile bzw. Auswahl sichtbar ist
   const heights = rows.map(r => metrics(r).h);
@@ -500,6 +501,6 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
   if (selRow >= 0 && tops[selRow] < scroll) scroll = tops[selRow];
   rows.forEach((r, i) => { if (tops[i] - scroll + heights[i] > 0 && tops[i] - scroll < H) drawRow(fb, r, tops[i] - scroll); });
   status.up = c.history.length > 0;
-  status.down = c.histSel !== null || (c.history.length > 0 && c.ed.isEmpty());
+  status.down = c.histSel !== null || (c.history.length > c.histHide && c.ed.isEmpty());
   return { fb, status };
 }

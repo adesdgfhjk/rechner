@@ -27,7 +27,7 @@
   html.land body { position: fixed; top: 50%; left: 50%; width: var(--sw, 100vh); height: var(--sh, 100vw); transform: translate(-50%, -50%) rotate(var(--rot, -90deg)); }
   /* Home-Bildschirm-App auf dem iPhone: feste Maße aus der Bildschirmgröße (app.ts), unabhängig von Fenstermeldungen */
   html.fixed body { position: fixed; top: 0; left: 0; width: var(--sw); height: var(--sh); }
-  html.fixed.land body { top: 50%; left: 50%; }
+  html.fixed.land body { top: calc(var(--sw) / 2); left: calc(var(--sh) / 2); }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; width: 100%; background: var(--body); overflow: hidden; overscroll-behavior: none; touch-action: manipulation;
     -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
