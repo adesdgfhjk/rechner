@@ -14,7 +14,7 @@ const lcd = document.getElementById('lcd') as HTMLCanvasElement;
 const st = (id: string) => document.getElementById(id)!;
 // Blinken (Philipp 25.12., am Gerät gestoppt): zehnmal Aufleuchten in 9,5 s → Periode 1,056 s; danach etwa 0,3 s weg.
 // In der App wirkte das zu schnell und zu hart: Periode 5 % länger, Erscheinen kurz eingeblendet, Ausgehen weich (Philipp 25.12.).
-const BLINK_PERIOD = 1024, // 1,000 s war etwas zu schnell, 1,066 s zu langsam (Philipp 25.12.); 1,024 s liegt dazwischen und passt zu einem Uhrenquarz-Teiler [offen: gegen das Gerät prüfen]
+const BLINK_PERIOD = 1045, // im Vergleich mit dem Gerät (Philipp 25.12.): 1,066 s zu langsam, 1,024 s ein ganz kleines bisschen zu schnell; gestoppt waren 1,056 s
    BLINK_GAP = 300, BLINK_ON = BLINK_PERIOD - BLINK_GAP, BLINK_IN = 110, BLINK_OUT = 240;
 const smooth = (f: number) => f * f * (3 - 2 * f);
 let blinkStart = 0;
