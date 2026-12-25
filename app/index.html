@@ -26,7 +26,7 @@
   html.land { --vh: 100vw; --u: min(1vh, calc((100vw - 54px - 34px) / 199)); --st: 54px; --sb: 34px; }
   html.land body { position: fixed; top: 50%; left: 50%; width: 100vh; height: 100vw; transform: translate(-50%, -50%) rotate(var(--rot, -90deg)); }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; height: 100%; background: var(--body); overflow: hidden; touch-action: manipulation;
+  html, body { margin: 0; height: 100%; width: 100%; background: var(--body); overflow: hidden; overscroll-behavior: none; touch-action: manipulation;
     -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
   body { display: flex; justify-content: center; align-items: center; padding: var(--st) 0 var(--sb); height: var(--vh); }
@@ -54,7 +54,7 @@
   /* Die Statuszeile hat feste Felder: jede Anzeige (DEG, RAD, GRAD, SCI, ENG, H, B, O …) sitzt an ihrem eigenen Platz und wird nur
      ein- oder ausgeschaltet. Spaltenlage aus den Handbuch-Bildern (z. B. DEG 100–112, RAD 114–127, SCI 74–82, ENG 84–96, FIX 28–36). */
   #status .seg { visibility: hidden; }
-  #lcd { display: block; width: 100%; image-rendering: pixelated; }
+  #lcd { display: block; width: 100%; max-width: 100%; image-rendering: pixelated; }
   #keys { margin-top: calc(var(--u) * -3); }
   #keys svg { display: block; width: 100%; touch-action: none; }
   .lab { fill: var(--lab); pointer-events: none; }
@@ -88,7 +88,7 @@
         <span class="seg" data-seg="O" style="left:27.3%">O</span>
         <span class="seg" data-seg="SCI" style="left:40.6%">SCI</span>
         <span class="seg" data-seg="ENG" style="left:46.9%">ENG</span>
-        <span class="seg" data-seg="DEG" style="left:55.2%">DEG</span>
+        <span class="seg" data-seg="DEG" style="left:56.3%">DEG</span>
         <span class="seg" data-seg="RAD" style="left:62.8%">RAD</span>
         <span class="seg" data-seg="GRAD" style="left:72.7%">GRAD</span>
         <span id="sbusy" style="left:85%;visibility:hidden"><svg viewBox="0 0 20 24" aria-hidden="true"><path d="M1.5 1h17a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1h-17a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zM1.5 20h17a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1h-17a1 1 0 0 1-1-1v-1a1 1 0 0 1 1-1zM7.200 8.800h5.600l-2.800 2.300zM6.600 18.700c.7-2 1.900-3.300 3.400-3.300s2.700 1.300 3.400 3.300z"/><path d="M3.900 4v2.600c0 2.400 6.100 3.400 6.100 5.400s-6.100 3-6.100 5.400V20M16.100 4v2.600c0 2.400-6.100 3.400-6.100 5.400s6.100 3 6.100 5.400V20" fill="none" stroke="currentColor" stroke-width="1.100"/></svg></span>

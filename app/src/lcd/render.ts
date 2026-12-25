@@ -9,11 +9,12 @@ export const DEFAULT_STYLE: LcdStyle = { bg: '#aab39b', on: '#141711', ghost: 'r
 export function paint(cv: HTMLCanvasElement, fb: FB, st: LcdStyle = DEFAULT_STYLE, availCss?: number, off?: FB, alpha = 1) {
   const dpr = window.devicePixelRatio || 1;
   const cssW = availCss ?? (cv.clientWidth || W * 2);
-  const pw = Math.max(W, Math.round(cssW * dpr)), s = pw / W; // Gerätepixel pro LCD-Pixel (darf krumm sein)
+  // abrunden: das Canvas darf nie breiter werden als sein Platz – sonst läuft die Seite über, iOS passt das Fenster an,
+  // das löst eine neue Größenmeldung aus und die Anpassung schaukelt sich auf (Philipp 25.12.: Zappeln beim ersten Öffnen)
+  const pw = Math.max(W, Math.floor(cssW * dpr)), s = pw / W; // Gerätepixel pro LCD-Pixel (darf krumm sein)
   const ph = Math.round(H * s);
-  cv.width = pw; cv.height = ph;
-  cv.style.width = pw / dpr + 'px';
-  cv.style.height = ph / dpr + 'px';
+  // Größe nur setzen, wenn sie sich ändert (das Setzen leert das Canvas und stößt eine neue Layoutberechnung an)
+  if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; cv.style.width = pw / dpr + 'px'; cv.style.height = ph / dpr + 'px'; }
   cv.style.margin = '0 auto';
   const g = cv.getContext('2d')!;
   g.fillStyle = st.bg; g.fillRect(0, 0, pw, ph);

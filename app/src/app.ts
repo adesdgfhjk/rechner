@@ -180,8 +180,10 @@ document.getElementById('dev')!.classList.add('ready');
 // Neu gezeichnet wird nur, wenn sich die Fenstergröße wirklich geändert hat – sonst schaukelt sich die Größenanpassung auf.
 let lastSize = '';
 function fit() {
-  const land = innerWidth > innerHeight && matchMedia('(pointer: coarse)').matches;
+  // Querlage aus dem Lagesensor, nicht aus der Fenstergröße: die Fenstergröße ändert sich durch das Zurückdrehen selbst
+  // und ist beim ersten Start als Home-Bildschirm-App kurz unzuverlässig
   const ang = (screen.orientation?.angle ?? (window as unknown as { orientation?: number }).orientation ?? 0) as number;
+  const land = (ang === 90 || ang === 270 || ang === -90) && matchMedia('(pointer: coarse)').matches;
   document.documentElement.classList.toggle('land', land);
   document.documentElement.style.setProperty('--rot', ang === 270 || ang === -90 ? '90deg' : '-90deg');
   const size = `${innerWidth}x${innerHeight}${land ? 'L' : ''}`;
@@ -189,8 +191,11 @@ function fit() {
   lastSize = size;
   requestAnimationFrame(draw);
 }
-addEventListener('resize', fit);
-addEventListener('orientationchange', () => setTimeout(fit, 60));
+// Größenmeldungen sammeln: höchstens eine Anpassung je 150 ms
+let fitTimer = 0;
+const fitSoon = () => { clearTimeout(fitTimer); fitTimer = window.setTimeout(fit, 150); };
+addEventListener('resize', fitSoon);
+addEventListener('orientationchange', fitSoon);
 fit();
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(calc); });
 restartBlink();
