@@ -24,7 +24,10 @@
   html.standalone { --st: max(env(safe-area-inset-top, 0px), 54px); }
   /* kein Querformat: liegt das iPhone quer, bleibt der Rechner im Hochformat stehen (um 90° zurückgedreht, app.ts setzt --rot) */
   html.land { --vh: 100vw; --u: min(1vh, calc((100vw - 54px - 34px) / 199)); --st: 54px; --sb: 34px; }
-  html.land body { position: fixed; top: 50%; left: 50%; width: 100vh; height: 100vw; transform: translate(-50%, -50%) rotate(var(--rot, -90deg)); }
+  html.land body { position: fixed; top: 50%; left: 50%; width: var(--sw, 100vh); height: var(--sh, 100vw); transform: translate(-50%, -50%) rotate(var(--rot, -90deg)); }
+  /* Home-Bildschirm-App auf dem iPhone: feste Maße aus der Bildschirmgröße (app.ts), unabhängig von Fenstermeldungen */
+  html.fixed body { position: fixed; top: 0; left: 0; width: var(--sw); height: var(--sh); }
+  html.fixed.land body { top: 50%; left: 50%; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; width: 100%; background: var(--body); overflow: hidden; overscroll-behavior: none; touch-action: manipulation;
     -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;

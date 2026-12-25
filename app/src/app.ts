@@ -7,6 +7,20 @@ import { load, save } from './machine/store';
 
 // als Home-Bildschirm-App gestartet: Mindestabstand unter der Statusleiste (siehe index.html)
 if ((navigator as unknown as { standalone?: boolean }).standalone || matchMedia('(display-mode: standalone)').matches) document.documentElement.classList.add('standalone');
+// iPhone/iPad als Home-Bildschirm-App: Größe einmal fest aus der Bildschirmgröße des Geräts berechnen. Beim ersten Start meldet iOS
+// einige Sekunden lang wechselnde Fenstermaße; hängt das Layout daran, zappelt es und bleibt am Ende zu klein (Philipp 25.12.).
+// screen.width/height ändern sich nicht, also hängt danach nichts mehr an Fenstermaßen.
+if ((navigator as unknown as { standalone?: boolean }).standalone === true) {
+  const sw = Math.min(screen.width, screen.height), sh = Math.max(screen.width, screen.height);
+  const tall = sh / sw > 2; // Geräte ohne Home-Taste: Statusleiste und Home-Balken liegen im Bild
+  const st = tall ? 54 : 20, sb = tall ? 34 : 0;
+  const root = document.documentElement.style;
+  root.setProperty('--sw', sw + 'px'); root.setProperty('--sh', sh + 'px');
+  root.setProperty('--st', st + 'px'); root.setProperty('--sb', sb + 'px');
+  root.setProperty('--vh', sh + 'px');
+  root.setProperty('--u', Math.min(sw / 100, (sh - st - sb) / 199) + 'px');
+  document.documentElement.classList.add('fixed');
+}
 const calc = new Calc();
 load(calc);
 
