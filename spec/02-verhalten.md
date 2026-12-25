@@ -333,4 +333,17 @@ Quelle: Handbuch S. 59–60, Bilder 59-281 … 60-290 (alle 10 pixelgenau).
 - `ENTER SOLUTION BOUNDS` (Bild 60-288): Textzeile `SOLVE ON [LOWER,UPPER]:`, Felder `LOWER=` und `UPPER=` ab x = 9 (Vorbelegung ⁻1E99 und 1E99), Schaltfläche SOLVE.
 - Lösungsseite (Bilder 60-289, 60-290): Titel `NUMERIC SOLVER SOLUTION`, `b=Wert` in großer Schrift mit fester Grundlinie (Ziffern in den Zeilen 23–36), 13 Stellen, reicht bis an den Bildrand; unten `LEFT-RIGHT=` und die Differenz beider Seiten. `◀▶≈` schaltet auf den Bruch um, wenn die Lösung ein Bruch mit kleinem Nenner ist, der die Gleichung genau erfüllt. Die Lösung steht danach in der Variablen.
 - Verfahren (`eval/solve.ts`): Sekantenschritte vom Startwert (dem gespeicherten Wert der Lösungsvariablen), sonst Suche nach einem Vorzeichenwechsel in wachsenden Schritten innerhalb der Grenzen, dann Regula falsi. Das Verfahren des Geräts ist nicht dokumentiert; bei mehreren Lösungen kann die App eine andere finden als das Gerät.
-- **[offen]** Was nach der Lösungsseite folgt (`enter`/`▼` führen jetzt zurück zur Gleichung, `▲` zu den Grenzen); Fehlermeldung, wenn keine Lösung gefunden wird (jetzt `No solution found`); Gleichung ohne Variable oder mit leerer Seite (jetzt bleibt `enter` wirkungslos); LEFT-RIGHT bei nicht exakter Lösung (App rechnet mit 14 Stellen).
+- Am Gerät geprüft (IMG_6157–6159, Philipp 25.12.): keine Lösung → `No sign change found. Try new guess.` (drei Zeilen). `clear` leert nur die Seite der Gleichung, in der der Cursor steht; beim Öffnen steht er links. Eine Lösung, die länger ist als die Zeile, endet nach ganzen Zeichen mit einem Dreieck (`x=⁻1.4142135623▸`). Vom Startwert −5 findet x² = 2 die negative Lösung, LEFT-RIGHT = 0. Nach der Lösung folgt mit `enter` die Seite `NUMERIC SOLVER` mit `SOLVE AGAIN` (pulsiert) und `QUIT` in der dritten Zeile.
+- **[offen]** Gleichung ohne Variable oder mit leerer Seite (jetzt bleibt `enter` wirkungslos); genaue Pixel des Dreiecks auf der Lösungsseite; Verfahren bei mehreren Lösungen.
+
+## 2.26 Polynom-Löser: `2nd` `cos` (Schritt 7d, 25.12.2026)
+
+Quelle: Handbuch S. 60–61, Bilder 60-291 … 61-298 (alle 8 pixelgenau).
+
+- Menü `POLY SOLVER` mit `1:ax²+bx+c=0` und `2:ax³+bx²+cx+d=0` (x kursiv, Exponenten klein und hochgestellt).
+- Koeffizientenseiten `a=`, `b=`, `c=` (`d=`): große Schrift ab Zeile 12, Pfeile ▲▼, kein Titel. Die Koeffizienten sind die Variablen a, b, c, d: ihr Wert wird angezeigt, die erste Eingabe ersetzt ihn, `enter`/`▼` speichert. Nach dem letzten Koeffizienten wird gerechnet. a = 0 → `Highest degree coefficient cannot be zero.`
+- Lösungsseiten (Bilder 61-295, 61-296): Titel = die Gleichung in mittlerer Schrift, darunter `x1=…` in großer Schrift (Grundlinie Zeile 39). Lösungen reell oder komplex, unabhängig vom Modus. `◀▶≈` schaltet das Zahlenformat der Lösung um.
+- Grad 2 exakt über die Lösungsformel, zuerst die Lösung mit +√. Grad 3: eine reelle Nullstelle numerisch, dann Grad 2; ist die Nullstelle ein Bruch mit kleinem Nenner, der die Gleichung genau erfüllt, wird exakt weitergerechnet.
+- Seite STORE (Bild 61-297): ohne Titel; je Lösung `STORE x1:` mit `No x y z t` (ab x = 77, 103, 121, 137, 153), darunter `QuadEQ→:` mit `No f(x) g(x)` (ab 77, 103, 140); Schaltfläche STORE zwei Spalten weiter links als üblich.
+- Danach bei Grad 2 die Scheitelpunktform (Bild 61-298): Titel `FORM:  a(x−h)²+k=0`, Zeilen `a=`, `h=`, `k=`, unten `SOLVE AGAIN` (pulsiert, wenn gewählt) und `QUIT`. SOLVE AGAIN führt zum Menü, QUIT zum Hauptbildschirm.
+- **[offen]** Reihenfolge der Lösungen bei Grad 3; Seite nach STORE bei Grad 3 (jetzt Titel mit der Gleichung, SOLVE AGAIN/QUIT); Beschriftung `CubicEQ→:`; ob `▼` im letzten Koeffizienten rechnet (jetzt ja).

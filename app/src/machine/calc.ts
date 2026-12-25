@@ -6,6 +6,7 @@ import { GROUPS, gridItems } from '../eval/units';
 import { CONSTS, constNode } from '../eval/consts';
 import type { Mat, Vec } from '../eval/matrix';
 import { solve1, nearFraction } from '../eval/solve';
+import { quadRoots, cubicRoots, vertexForm } from '../eval/poly';
 import { oneVar, twoVar, regression, REGS, binomPdf, binomCdf, poissonPdf, poissonCdf, normalPdf, normalCdf, invNormal, realOf, numOf, RegKind, STAT_NAMES } from '../eval/stats';
 import { run, newEnv, Env, Angle } from '../eval/evaluate';
 import { CalcError, ErrCode } from '../num/errors';
@@ -30,7 +31,7 @@ export const DEFAULT_MODE: Mode = { angle: 'deg', notation: 'normal', fix: null,
 
 export type Entry = { input: Line; value: Real; text: string; approx?: boolean; toggled?: boolean; n?: number }; // n: Zähler der gespeicherten Operation
 export type Menu = { id: string; tabs: string[]; items: string[][]; tab: number; sel: number; top: number; tabX?: (number | null)[] };
-export type Screen = 'home' | 'mode' | 'menu' | 'grid' | 'setop' | 'msg' | 'error' | 'splash' | 'data' | 'wiz' | 'func' | 'table' | 'expr' | 'matrix' | 'nsolv';
+export type Screen = 'home' | 'mode' | 'menu' | 'grid' | 'setop' | 'msg' | 'error' | 'splash' | 'data' | 'wiz' | 'func' | 'table' | 'expr' | 'matrix' | 'nsolv' | 'poly';
 
 // Mehrfachtasten (HB S. 5)
 type Variant = { c?: string; d2?: Kind2D };
@@ -144,7 +145,7 @@ export class Calc {
     if (k === '2nd') { this.second = !second; return; }
     // Mehrfachtaste fortsetzen?
     const m = this.variants(k);
-    if (m && !second && this.multi?.key === k && ['home', 'data', 'wiz', 'func', 'table', 'expr', 'matrix', 'nsolv'].includes(this.screen)) {
+    if (m && !second && this.multi?.key === k && ['home', 'data', 'wiz', 'func', 'table', 'expr', 'matrix', 'nsolv', 'poly'].includes(this.screen)) {
       const prev = m[this.multi.idx];
       this.multi.idx = (this.multi.idx + 1) % m.length;
       const v = m[this.multi.idx];
@@ -177,6 +178,7 @@ export class Calc {
       case 'data': return this.dataKey(k, second, wasMulti);
       case 'wiz': return this.wizKey(k, second);
       case 'matrix': return this.matrixKey(k, second, wasMulti);
+      case 'poly': return this.polyKey(k, second);
       case 'nsolv': return this.nsolvKey(k, second);
       case 'expr': return this.exprKey(k, second);
       case 'func': return this.funcKey(k, second);
@@ -286,6 +288,7 @@ export class Calc {
       case 'math': return this.openMenu('matrix');
       case 'ee': return this.openMenu('vector');
       case 'sin': return this.openNsolv();
+      case 'cos': return this.openPoly();
       case 'table': return this.openExpr();
       case 'left': e.home(); return;
       case 'right': e.end(); return;
@@ -777,6 +780,8 @@ export class Calc {
     // clear schließt den Assistenten nicht (Philipp 13.12.); 2nd quit führt zum Listen-Bildschirm [offen: Ziel von quit]
     if (second && k === 'mode') return w.id === 'tset' ? this.tableExit() : this.wizExit();
     if (w.id === 'seq2') return this.seqKey(k, second);
+    if (w.id === 'pstore' && !second && k === 'up' && w.focus === 0) { this.wiz = null; this.ps.step = 'root'; this.ps.ri = this.ps.roots.length - 1; this.screen = 'poly'; return; }
+    if (w.id === 'pstore' && second && k === 'mode') return this.psExit();
     if (w.id === 'nsel' || w.id === 'nbnd') return this.nsolvWizKey(k, second);
     if (w.id === 'tset') return this.tsetKey(k, second);
     if (w.id === 'dist2') return this.distKey(k, second);
@@ -938,13 +943,14 @@ export class Calc {
   /** Gleichung als ein Knoten mit linker und rechter Seite; bleibt bis zum Reset erhalten */
   nsEq = eqnEditor();
   /** Seite: Gleichung, Variable i, Lösung */
-  ns: { step: 'eq' | 'var' | 'sol'; vars: string[]; vi: number; target: number; fresh: boolean; sol?: { value: Real; exact: boolean; showExact: boolean; diff: string } } = { step: 'eq', vars: [], vi: 0, target: 0, fresh: false };
+  ns: { step: 'eq' | 'var' | 'sol' | 'again'; /** Seite SOLVE AGAIN / QUIT: 0 oder 1 */ again?: number; vars: string[]; vi: number; target: number; fresh: boolean; sol?: { value: Real; exact: boolean; showExact: boolean; diff: string } } = { step: 'eq', vars: [], vi: 0, target: 0, fresh: false };
   private nsVarEds: Editor[] = [];
   private nsBnd: Editor[] = [edOf('~1E99'), edOf('1E99')];
   private openNsolv() {
     if (!this.wizEd) this.wizEd = this.ed;
     this.ns = { step: 'eq', vars: [], vi: 0, target: 0, fresh: false };
     this.ed = this.nsEq;
+    this.ed.cur = { path: [[0, 0]], pos: 0 }; // Cursor beim Öffnen in der linken Seite (clear leerte bei Philipp nur links)
     this.wiz = null;
     this.screen = 'nsolv';
   }
@@ -1031,8 +1037,14 @@ export class Calc {
       const s = ns.sol!;
       if (k === 'toggle' && s.exact) s.showExact = !s.showExact; // ◀▶≈ schaltet zwischen Dezimalzahl und Bruch (HB-Bild 60-290)
       else if (k === 'up') this.nsBndPage(2);
-      else if (k === 'down' || k === 'enter') this.openNsolv(); // [offen: was nach der Lösung folgt]
-      else if (k === 'clear') this.nsExit();
+      else if (k === 'down' || k === 'enter') { ns.step = 'again'; ns.again = 0; } // Seite NUMERIC SOLVER mit SOLVE AGAIN und QUIT (IMG_6159)
+      return;
+    }
+    if (ns.step === 'again') {
+      if (second) return;
+      if (k === 'left' || k === 'right') ns.again = 1 - (ns.again ?? 0);
+      else if (k === 'up') ns.step = 'sol';
+      else if (k === 'enter') { if (ns.again === 1) this.nsExit(); else this.openNsolv(); }
       return;
     }
     if (ns.step === 'eq') {
@@ -1048,7 +1060,13 @@ export class Calc {
         return this.nsVarPage(0);
       }
       if (!second && k === 'up') return;
-      if (!second && k === 'clear') { this.nsEq = eqnEditor(); this.ed = this.nsEq; return; }
+      if (!second && k === 'clear') {
+        // clear leert nur die Seite, in der der Cursor steht (Philipp 25.12.: rechts stand danach noch ⁻1)
+        const side = this.ed.cur.path[0]?.[1] ?? 0;
+        (this.ed.line[0] as { k: Line[] }).k[side] = [];
+        this.ed.cur = { path: [[0, side]], pos: 0 };
+        return;
+      }
       if (['mode', 'math', 'data', 'table', 'toggle', 'sto', 'on'].includes(k) || (second && ['0', 'mul', 'rpar', 'sto', 'up', 'down', 'fact', '8', '9', 'lpar', 'sin', 'cos', 'tan'].includes(k))) return;
       // Der Cursor bleibt in der Gleichung: der Knoten lässt sich weder verlassen noch löschen
       const before = { line: clone(this.ed.line), cur: { path: this.ed.cur.path.map(p => [...p] as [number, number]), pos: this.ed.cur.pos } };
@@ -1062,7 +1080,7 @@ export class Calc {
       if (!this.nsStore()) return;
       return ns.vi < ns.vars.length - 1 ? this.nsVarPage(ns.vi + 1) : this.nsSelPage();
     }
-    if (!second && k === 'up') { if (ns.vi > 0) return this.nsVarPage(ns.vi - 1); ns.step = 'eq'; this.ed = this.nsEq; return; }
+    if (!second && k === 'up') { if (ns.vi > 0) return this.nsVarPage(ns.vi - 1); ns.step = 'eq'; this.ed = this.nsEq; this.ed.cur = { path: [[0, 0]], pos: 0 }; return; }
     if (!second && k === 'clear') { this.ed.clear(); ns.fresh = false; return; }
     if (['mode', 'math', 'data', 'table', 'toggle', 'sto', 'on'].includes(k) || (second && ['0', 'mul', 'rpar', 'sto', 'up', 'down', 'fact', '8', '9', 'lpar', 'sin', 'cos', 'tan'].includes(k))) return;
     if (ns.fresh && !['left', 'right', 'del', '2nd'].includes(k)) this.ed.clear();
@@ -1100,6 +1118,124 @@ export class Calc {
       if (err instanceof CalcError) { this.nsExit(); this.error = { code: err.code }; this.screen = 'error'; return; }
       throw err;
     }
+  }
+
+  // ---------- Polynom-Löser: 2nd cos (HB S. 60–61, Bilder 60-291 … 61-298) ----------
+  ps: { step: 'menu' | 'coef' | 'root' | 'form'; deg: 2 | 3; sel: number; ci: number; fresh: boolean; co: Real[]; roots: Real[]; ri: number; dec: boolean[]; again: number } =
+    { step: 'menu', deg: 2, sel: 0, ci: 0, fresh: false, co: [], roots: [], ri: 0, dec: [], again: 0 };
+  private psEds: Editor[] = [];
+  private openPoly() {
+    if (!this.wizEd) this.wizEd = this.ed;
+    this.ps = { step: 'menu', deg: 2, sel: 0, ci: 0, fresh: false, co: [], roots: [], ri: 0, dec: [], again: 0 };
+    this.wiz = null;
+    this.screen = 'poly';
+  }
+  private psExit() {
+    if (this.wizEd) { this.ed = this.wizEd; this.wizEd = null; }
+    this.wiz = null;
+    this.ret = 'home';
+    this.screen = 'home';
+  }
+  /** Namen der Koeffizienten */
+  get psNames(): string[] { return this.ps.deg === 2 ? ['a', 'b', 'c'] : ['a', 'b', 'c', 'd']; }
+  private psCoefPage(i: number) {
+    const ps = this.ps;
+    ps.step = 'coef'; ps.ci = i; ps.fresh = true;
+    this.ed = this.psEds[i];
+    this.ed.end();
+    this.wiz = null;
+    this.screen = 'poly';
+  }
+  private psStore(): boolean {
+    try {
+      this.env.base = this.mode.base;
+      this.env.cmode = this.mode.complex;
+      const v = run(parse(toTokens(clone(this.ed.line))), this.env, this.numMode()).value;
+      if (v.t === 'cx') throw new CalcError('INPUT_REAL');
+      this.env.vars[this.psNames[this.ps.ci]] = v;
+      return true;
+    } catch (err) {
+      if (err instanceof CalcError) { this.psExit(); this.error = { code: err.code }; this.screen = 'error'; return false; }
+      throw err;
+    }
+  }
+  private psSolve() {
+    const ps = this.ps;
+    try {
+      const co = this.psNames.map(n => this.env.vars[n]);
+      if (isZeroReal(co[0])) throw new CalcError('HIGHEST_DEG');
+      ps.co = co;
+      ps.roots = ps.deg === 2 ? quadRoots(co[0], co[1], co[2]) : cubicRoots(co[0], co[1], co[2], co[3]);
+      ps.dec = ps.roots.map(() => false);
+      ps.ri = 0; ps.step = 'root';
+      this.ed = this.wizEd ?? this.ed;
+    } catch (err) {
+      if (err instanceof CalcError) { this.psExit(); this.error = { code: err.code }; this.screen = 'error'; return; }
+      throw err;
+    }
+  }
+  /** Seite STORE (HB-Bild 61-297): je Lösung eine Zeile, darunter die Zeile für f(x)/g(x) */
+  private psStorePage() {
+    const ps = this.ps;
+    const rows: WizRow[] = ps.roots.map((_, i) => ({ label: `STORE x${i + 1}:`, lx: 1, opts: ['No', 'x', 'y', 'z', 't'], xs: [77, 103, 121, 137, 153], sel: 0 }));
+    rows.push({ label: ps.deg === 2 ? 'QuadEQ→:' : 'CubicEQ→:', lx: 1, opts: ['No', 'f(x)', 'g(x)'], xs: [77, 103, 140], sel: 0 });
+    this.wizBack = 'home';
+    this.wiz = { id: 'pstore', title: '', rows, button: 'STORE', buttonDx: -2, focus: 0, cur: 0 };
+    this.screen = 'wiz';
+  }
+  private polyKey(k: Key, second: boolean) {
+    const ps = this.ps;
+    if (second && k === 'mode') return this.psExit();
+    if (ps.step === 'menu') {
+      if (second) return;
+      if (k === 'up' || k === 'down') { ps.sel = 1 - ps.sel; return; }
+      if (k === '1' || k === '2') ps.sel = Number(k) - 1;
+      if (k === 'enter' || k === '1' || k === '2') {
+        ps.deg = ps.sel === 0 ? 2 : 3;
+        // die Koeffizienten sind die Variablen a, b, c, d (HB S. 60)
+        this.psEds = this.psNames.map(v => { const e = new Editor(), val = this.env.vars[v]; e.load(this.toLine(isExact(val) ? formatReal(val, this.numMode()) : fullDec(val))); return e; });
+        return this.psCoefPage(0);
+      }
+      return;
+    }
+    if (ps.step === 'coef') {
+      const last = ps.ci === this.psNames.length - 1;
+      if (!second && (k === 'enter' || k === 'down')) {
+        if (!this.psStore()) return;
+        // enter rechnet, sobald alle Koeffizienten stehen; ▼ in der letzten Zeile ebenfalls [offen]
+        return last ? this.psSolve() : this.psCoefPage(ps.ci + 1);
+      }
+      if (!second && k === 'up') { if (ps.ci > 0) { if (!this.psStore()) return; this.psCoefPage(ps.ci - 1); } else this.openPoly(); return; }
+      if (!second && k === 'clear') { this.ed.clear(); ps.fresh = false; return; }
+      if (['mode', 'math', 'data', 'table', 'toggle', 'sto', 'on'].includes(k) || (second && ['0', 'mul', 'rpar', 'xvar', 'sto', 'up', 'down', 'fact', '8', '9', 'lpar', 'sin', 'cos', 'tan'].includes(k))) return;
+      if (ps.fresh && !['left', 'right', 'del', '2nd'].includes(k)) this.ed.clear();
+      ps.fresh = false;
+      this.homeKey(k, second, null);
+      return;
+    }
+    if (second) return;
+    if (ps.step === 'root') {
+      if (k === 'toggle') ps.dec[ps.ri] = !ps.dec[ps.ri]; // ◀▶≈ schaltet das Zahlenformat der Lösung um (HB S. 61)
+      else if (k === 'down' || k === 'enter') { if (ps.ri < ps.roots.length - 1) ps.ri++; else this.psStorePage(); }
+      else if (k === 'up') { if (ps.ri > 0) ps.ri--; else this.psCoefPage(this.psNames.length - 1); }
+      return;
+    }
+    // Seite mit der Scheitelpunktform (nur Grad 2) und SOLVE AGAIN / QUIT
+    if (k === 'left' || k === 'right') ps.again = 1 - ps.again;
+    else if (k === 'up') this.psStorePage();
+    else if (k === 'enter') { if (ps.again === 1) this.psExit(); else this.openPoly(); }
+  }
+  /** Text einer Lösung: exakt oder, nach ◀▶≈, dezimal */
+  psRootText(i: number): string {
+    const v = this.ps.roots[i];
+    if (!this.ps.dec[i]) return formatReal(v, this.numMode());
+    const d = (x: Real) => R.dec(toDec(x));
+    return formatReal(v.t === 'cx' ? { t: 'cx', re: d(v.re), im: d(v.im) } : d(v), this.numMode());
+  }
+  /** Zeilen der Scheitelpunktform a, h, k */
+  psForm(): string[] {
+    const [a, b, c] = this.ps.co, f = vertexForm(a, b, c), t = (v: Real) => formatReal(v, this.numMode()).replace('-', '⁻').replace('/', '⁄');
+    return [`a=${t(a)}`, `h=${t(f.h)}`, `k=${t(f.k)}`];
   }
 
   // ---------- Ausdruck auswerten: 2nd table (HB S. 66–67, Bilder 67-328 … 67-336) ----------
@@ -1556,6 +1692,17 @@ export class Calc {
       const n = w.rows[0].sel + 1, name = `[${this.mx.name}]`, old = this.vecs[name];
       this.vecs[name] = Array.from({ length: n }, (_, i) => old?.[i] ?? R.int(0));
       return this.openMatrix(this.mx.name, false, true);
+    }
+    if (w.id === 'pstore') {
+      // Lösungen in Variablen und das Polynom in f(x)/g(x) speichern (HB-Bild 61-297)
+      const ps = this.ps, n = ps.roots.length;
+      ps.roots.forEach((v, i) => { const name = w.rows[i].opts[w.rows[i].sel]; if (name !== 'No') this.env.vars[name] = v; });
+      const eq = w.rows[n].sel;
+      if (eq) this.funcEds[eq - 1].load(regLine(ps.deg === 2 ? 'quad' : 'cubic', ps.co.map(v => (isExact(v) ? formatReal(v, this.numMode()) : fullDec(v)))));
+      this.wiz = null;
+      ps.step = 'form'; ps.again = 0;
+      this.screen = 'poly';
+      return;
     }
     if (w.id === 'mdim') {
       // Größe übernehmen: vorhandene Werte bleiben, neue Zellen sind 0 [offen: Verhalten beim Verkleinern]

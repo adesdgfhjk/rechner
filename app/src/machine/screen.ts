@@ -74,6 +74,10 @@ function cursorX(c: Calc): number {
   return layoutLine(upTo, 'big').w;
 }
 
+/** Polynom im Menü des Polynom-Lösers: Buchstaben gerade, x kursiv, Exponent klein und hochgestellt (HB-Bild 60-291) */
+function polyBox(t: string): Box {
+  return row([...t].map(ch => (ch === 'x' ? variable('x', 'big') : text(ch, 'big'))));
+}
 export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
   const fb = new FB();
   const m = c.mode;
@@ -144,6 +148,16 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
     STYLE.classic = keep;
     if (ex && c.exprStep < 0 && c.ed.isEmpty()) drawText(fb, BIG, 'Enter Expression', 1, 33);
     let top = 0, b: Box;
+    if (ns && ns.step === 'again') {
+      // nach der Lösung: SOLVE AGAIN und QUIT in der dritten Zeile; die gewählte Schaltfläche pulsiert (IMG_6159; Lage wie HB-Bild 62-306)
+      fb.invert(0, 0, drawWords(fb, 'NUMERIC SOLVER', 1, 1), 12);
+      const aw = drawWords(fb, 'SOLVE A\ue020AIN', 1, 27), qw = drawWords(null, 'QUIT', 0, 0), qx = 193 - qw;
+      drawWords(fb, 'QUIT', qx, 27);
+      if (!blinkOff) { if (ns.again === 1) fb.invert(qx - 1, 26, qw, 12); else fb.invert(0, 26, aw, 12); }
+      const arrowUp = ['..##..', '.####.', '######', '######', '..##..', '..##..', '..##..', '..##..', '..##..', '..##..'];
+      arrowUp.forEach((row, y) => { for (let i = 0; i < 6; i++) if (row[i] === '#') fb.set(185 + i, 1 + y); });
+      return { fb, status };
+    }
     if (ns && ns.step !== 'eq') {
       const title = ns.step === 'var' ? 'EDIT VARIABLE IF NEEDED' : 'NUMERIC SOLVER SOLUTION';
       fb.invert(0, 0, drawWords(fb, title, 1, 1), 12);
@@ -164,7 +178,18 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
     const asc = Math.max(pre.asc, b.asc), base = ns?.step === 'sol' ? 37 : top + 1 + asc, x0 = (ns?.step === 'eq' ? 2 : 1) + pre.w;
     pre.draw(fb, 1, base);
     const view = 176 - x0; // rechts bleiben der Marker ▶ und die Pfeilspalte frei (HB-Bild 42-192)
-    if (x0 + b.w - 1 <= 184 || ns?.step === 'sol') b.draw(fb, x0, base); // die Lösung reicht bis an den Bildrand, ohne Marker
+    if (ns?.step === 'sol') {
+      // Die Lösung reicht bis an den Bildrand (HB-Bild 60-289). Ist sie länger, endet sie nach ganzen Zeichen
+      // und rechts steht ein Dreieck (IMG_6158: x=⁻1.4142135623▸) [offen: genaue Pixel des Dreiecks]
+      if (x0 + b.w - 1 <= 192) b.draw(fb, x0, base);
+      else {
+        const off = new FB(b.w + 24, 64);
+        b.draw(off, 0, 40);
+        const view = Math.floor((181 - x0) / 12) * 12;
+        fb.blit(off, 0, 0, view, 64, x0, base - 40);
+        [1, 2, 3, 4, 5, 6, 6, 5, 4, 3, 2, 1].forEach((n, i) => fb.fill(184, base - 13 + i, n, 1));
+      }
+    } else if (x0 + b.w - 1 <= 184) b.draw(fb, x0, base);
     else {
       const h = asc + Math.max(pre.desc, b.desc) + 2, off = new FB(b.w + 24, h);
       b.draw(off, 0, 1 + asc);
@@ -184,6 +209,40 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
     const arrow = ['..##..', '.####.', '######', '######', '..##..', '..##..', '..##..', '..##..', '..##..', '..##..'];
     const upArrow = !(ex && c.exprStep < 0) && !(ns && ns.step === 'eq'); // die Seiten „Expr=“ und Gleichung haben nur den Pfeil nach unten
     arrow.forEach((row, y) => { for (let i = 0; i < 6; i++) if (row[i] === '#') { if (upArrow) fb.set(185 + i, 1 + y); fb.set(185 + i, 62 - y); } });
+    return { fb, status };
+  }
+  if (c.screen === 'poly') {
+    // Polynom-Löser (HB-Bilder 60-291 … 61-298)
+    const ps = c.ps, arrow = ['..##..', '.####.', '######', '######', '..##..', '..##..', '..##..', '..##..', '..##..', '..##..'];
+    const arrows = (up: boolean, down: boolean) => arrow.forEach((row, y) => { for (let i = 0; i < 6; i++) if (row[i] === '#') { if (up) fb.set(185 + i, 1 + y); if (down) fb.set(185 + i, 62 - y); } });
+    const EQ = ps.deg === 2 ? 'ax²+bx+c=0' : 'ax³+bx²+cx+d=0';
+    if (ps.step === 'menu') {
+      drawMenu(fb, ['POLY SOLVER'], 0, ['ax²+bx+c=0', 'ax³+bx²+cx+d=0'].map(polyBox), ps.sel);
+      return { fb, status };
+    }
+    if (ps.step === 'coef') {
+      const pre = layoutLine(textToLine(c.psNames[ps.ci] + '='), 'big');
+      const b = layoutLine(c.ed.line, 'big', { cur: c.ed.cur, blinkOff, insert: c.ed.insert });
+      const base = 12 + Math.max(pre.asc, b.asc);
+      pre.draw(fb, 1, base); b.draw(fb, 1 + pre.w, base);
+      arrows(true, true);
+      return { fb, status };
+    }
+    if (ps.step === 'root') {
+      fb.invert(0, 0, drawWords(fb, EQ, 1, 1), 12);
+      const pre = row([variable('x', 'big'), text(String(ps.ri + 1) + '=', 'big')]);
+      pre.draw(fb, 1, 39); resultBox(c.psRootText(ps.ri)).draw(fb, 1 + pre.w, 39);
+      arrows(true, true);
+      return { fb, status };
+    }
+    // Scheitelpunktform (nur Grad 2), darunter SOLVE AGAIN und QUIT
+    fb.invert(0, 0, drawWords(fb, ps.deg === 2 ? 'FORM:  a(x-h)²+k=0' : EQ, 1, 1), 12);
+    if (ps.deg === 2) c.psForm().forEach((t, i) => drawWords(fb, t, 1, 14 + 13 * i));
+    const aw = drawWords(fb, 'SOLVE A\ue020AIN', 1, 53), qw = drawWords(null, 'QUIT', 0, 0), qx = 193 - qw;
+    drawWords(fb, 'QUIT', qx, 53);
+    // die gewählte Schaltfläche pulsiert (Philipp 25.12. zum numerischen Löser); im Handbuch-Bild 61-298 ist sie gerade dunkel
+    if (!blinkOff) { if (ps.again === 1) fb.invert(qx - 1, 52, qw, 12); else fb.invert(0, 52, aw, 12); }
+    arrows(true, false);
     return { fb, status };
   }
   if (c.screen === 'matrix') {

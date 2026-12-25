@@ -2,7 +2,8 @@
 export const ERR_TEXT = {
   ARGUMENT: ['Argument'],
   BAD_GUESS: ['Bad Guess'],
-  NO_SOLUTION: ['No solution', 'found'], // [offen: Fehlertext des numerischen Lösers am Gerät]
+  HIGHEST_DEG: ['Highest degree', 'coefficient', 'cannot be zero.'], // HB S. 69
+  NO_SOLUTION: ['No sign change', 'found.', 'Try new guess.'], // IMG_6157
   NO_EQUATION: ['Equation', 'required'], // [offen]
   BREAK: ['Break'],
   DIM_MISMATCH: ['Dimension', 'mismatch'],

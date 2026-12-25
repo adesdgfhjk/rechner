@@ -337,7 +337,8 @@ describe('Tastenfolgen', () => {
     keys(c, 'xvar enter'); expect(last(c)).toBe('1/2');
     // die Gleichung bleibt gespeichert; clear leert sie
     keys(c, '2nd sin enter'); expect(c.ns.step).toBe('var'); expect(c.ns.vars).toEqual(['x', 'a', 'b']);
-    keys(c, 'up clear enter'); expect(c.ns.step).toBe('eq'); // leere Gleichung: enter bleibt auf der Seite
+    keys(c, 'up clear enter'); expect(c.ns.step).toBe('eq'); // linke Seite leer: enter bleibt auf der Seite
+    expect((c.nsEq.line[0] as { k: unknown[][] }).k.map(k => k.length)).toEqual([0, 4]); // clear leert nur die Seite mit dem Cursor
     keys(c, '2nd mode'); expect(c.screen).toBe('home');
     // x² = 2: Startwert 1 → positive Lösung; mit Grenzen [−10, 0] die negative
     const Q = '2nd sin xvar sq right 2 enter ';
@@ -345,11 +346,44 @@ describe('Tastenfolgen', () => {
     expect(c.valueText.call(p, p.ns.sol!.value)).toBe('1.414213562373'); expect(p.ns.sol!.exact).toBe(false);
     const n = calc(Q + '1 enter enter neg 10 enter 0 enter enter');
     expect(n.valueText(n.ns.sol!.value)).toBe('-1.414213562373');
+    // nach der Lösung: SOLVE AGAIN / QUIT (IMG_6159)
+    keys(n, 'enter'); expect(n.ns.step).toBe('again'); keys(n, 'up'); expect(n.ns.step).toBe('sol');
+    keys(n, 'enter enter'); expect(n.ns.step).toBe('eq'); expect(n.screen).toBe('nsolv');
+    keys(p, 'enter right enter'); expect(p.screen).toBe('home');
+    // Startwert −5 führt zur negativen Lösung (IMG_6158)
+    const m5 = calc(Q + 'neg 5 enter enter enter enter enter'); expect(m5.valueText(m5.ns.sol!.value)).toBe('-1.414213562373');
     // keine Lösung: x² = −1; Grenzen vertauscht
     expect(calc('2nd sin xvar sq right neg 1 enter 1 enter enter down down enter').error!.code).toBe('NO_SOLUTION');
     expect(calc(Q + '1 enter enter 5 enter 0 enter enter').error!.code).toBe('BOUNDS');
     // der Cursor lässt sich nicht aus der Gleichung bewegen, die Gleichung nicht löschen
     const g = calc('2nd sin left left del del right right right right'); expect(g.nsEq.line.length).toBe(1); expect(g.nsEq.cur.path.length).toBe(1);
+  });
+  test('Polynom-Löser: 2nd cos (HB S. 60–61)', () => {
+    const roots = (c: ReturnType<typeof calc>) => c.ps.roots.map((_, i) => c.psRootText(i));
+    // x²−2x+2 = 0: 1+i und 1−i (Bilder 61-295, 61-296); Scheitelpunktform a=1, h=1, k=1 (Bild 61-298)
+    const c = calc('2nd cos enter 1 down neg 2 down 2 enter');
+    expect(c.ps.step).toBe('root'); expect(roots(c)).toEqual(['1+i', '1-i']);
+    keys(c, 'down down'); expect(c.wiz!.id).toBe('pstore'); expect(c.wiz!.rows.map(r => r.label)).toEqual(['STORE x1:', 'STORE x2:', 'QuadEQ→:']);
+    // x1 nach z, Polynom nach f(x) speichern
+    keys(c, 'right right right enter down right enter enter'); expect(c.ps.step).toBe('form'); expect(c.psForm()).toEqual(['a=1', 'h=1', 'k=1']);
+    expect(c.funcEds[0].isEmpty()).toBe(false);
+    keys(c, 'right enter'); expect(c.screen).toBe('home');
+    keys(c, 'table 2 3 rpar enter'); expect(last(c)).toBe('5'); // f(3) = 9 − 6 + 2
+    // die Koeffizienten sind die Variablen a, b, c: beim nächsten Aufruf stehen sie da
+    keys(c, '2nd cos 1'); expect(c.ed.line.map(n => (n as { s: string }).s).join('')).toBe('1');
+    keys(c, 'enter'); expect(c.ed.line.map(n => (n as { s: string }).s).join('')).toBe('~2');
+    // reelle Lösungen: x²−5x+6 → 3 und 2; x²−2 → √2 und −√2; ◀▶≈ schaltet um
+    expect(roots(calc('2nd cos 1 1 enter neg 5 enter 6 enter'))).toEqual(['3', '2']);
+    const w = calc('2nd cos 1 1 enter 0 enter neg 2 enter'); expect(roots(w)).toEqual(['√2', '-√2']);
+    keys(w, 'toggle'); expect(w.psRootText(0)).toBe('1.414213562');
+    // Grad 3: x³−6x²+11x−6 → 1, 2, 3 (exakt); x³−2 → eine reelle, zwei komplexe Lösungen
+    const k = calc('2nd cos 2 1 enter neg 6 enter 11 enter neg 6 enter'); expect(roots(k).sort()).toEqual(['1', '2', '3']);
+    const k2 = calc('2nd cos 2 1 enter 0 enter 0 enter neg 2 enter'); expect(k2.psRootText(0)).toBe('1.25992105'); expect(k2.ps.roots.slice(1).every(v => v.t === 'cx')).toBe(true);
+    // a = 0: Fehler (HB S. 69)
+    expect(calc('2nd cos 1 0 enter 1 enter 1 enter').error!.code).toBe('HIGHEST_DEG');
+    // SOLVE AGAIN führt zum Menü zurück, ▲ von der ersten Lösung zum letzten Koeffizienten
+    const a = calc('2nd cos 1 1 enter 0 enter neg 4 enter up'); expect(a.ps.step).toBe('coef'); expect(a.ps.ci).toBe(2);
+    keys(a, 'enter down down down down down enter enter'); expect(a.ps.step).toBe('menu');
   });
   test('Ausdruck auswerten: 2nd table (HB S. 66–67)', () => {
     // 2x+z mit x = 1/4 und z = √27 (Bild 67-332); die Variablen behalten die Werte
