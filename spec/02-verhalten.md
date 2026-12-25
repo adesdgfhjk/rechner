@@ -362,4 +362,10 @@ Quelle: Handbuch S. 61–64, Bilder 62-299 … 64-319 (alle 21 pixelgenau).
 - Unendlich viele Lösungen: erst die Seite `INFINITE SOLUTIONS` (Bild 64-315), dann die geschlossene Form (`x=4-2y-3z`, `y=y`, `z=z`).
 - Letzte Seite: `SOLVE AGAIN` und `QUIT` in Zeile 27, Markierung 13 Zeilen hoch (Bild 62-306); SOLVE AGAIN führt zum Menü. Die gleiche Lage gilt jetzt für die Seite des numerischen Lösers (2.25).
 - Markierung der vierten Spalte (3×3): 147…189, damit die rechte Klammer frei bleibt (abgeleitet aus Spalte 1; Pixelfehler oben rechts am 25.12. behoben).
-- **[offen]** Markierung der rechten Seite (2×2) und der vierten Spalte (3×3) am Gerät prüfen; Wortlaut ohne Lösung (jetzt `NO SOLUTION`); ob die eingegebenen Werte beim nächsten Aufruf noch da sind (jetzt nein); Schreibweise der geschlossenen Form bei Brüchen; negativer erster Koeffizient im 2×2 (jetzt `(-2)x`); das Handbuch nennt für den ersten Wert `1/3 enter enter` – ob am Gerät zwei `enter` nötig sind.
+- Am Gerät geprüft (IMG_6165–6172, Philipp 25.12.):
+  - 2×2: Zwischen den beiden Summanden liegt ein eigenes Vorzeichenfeld. Nach dem ersten Wert steht die Markierung auf `+`; erst das nächste `enter` führt zum zweiten Wert (deshalb nennt das Handbuch `1/3 enter enter`).
+  - Die Markierung der rechten Seite reicht vom Gleichheitszeichen bis zum Rand (148…191); im 3×3 liegt sie in der vierten Spalte zwischen Linie und Klammer (147…189).
+  - Die eingegebenen Werte stehen beim nächsten Aufruf wieder da; 2×2 und 3×3 haben getrennte Werte (bis zum Reset).
+  - x+y=1, x+y=1 meldet `INFINITE SOLUTIONS`.
+  - Polynom-Löser Grad 3: Auswahl `x` bei `STORE x1:` und danach `2nd quit` speichert nicht (x behält den alten Wert).
+- **[offen]** Tasten im Vorzeichenfeld (jetzt: `(-)` und `−` setzen Minus, `+` setzt Plus, jeweils weiter zum zweiten Wert; andere Eingaben gelten dem zweiten Wert) und sein Aussehen (jetzt 8 Spalten breit markiert, unten `+`/`-`); direkt getippter negativer zweiter Wert (jetzt wird er zu `- ( |b|)`); Wortlaut ohne Lösung (jetzt `NO SOLUTION`); Schreibweise der geschlossenen Form bei Brüchen; negativer erster Koeffizient (jetzt `(-2)x`).

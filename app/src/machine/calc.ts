@@ -1145,13 +1145,19 @@ export class Calc {
   // ---------- Gleichungssysteme: 2nd tan (HB S. 61–64, Bilder 62-299 … 64-319) ----------
   ss: {
     step: 'menu' | 'edit' | 'info' | 'sol' | 'again'; n: 2 | 3; sel: number; r: number; c: number; /** Markierung steht auf SOLVE */ btn: boolean;
-    co: Real[][]; kind: 'unique' | 'infinite' | 'none'; vals: Real[]; /** geschlossene Form bei unendlich vielen Lösungen */ texts: string[];
+    co: Real[][]; /** 2×2: Vorzeichenfeld zwischen den Summanden steht auf Minus */ sg: boolean[]; kind: 'unique' | 'infinite' | 'none'; vals: Real[]; /** geschlossene Form bei unendlich vielen Lösungen */ texts: string[];
     si: number; dec: boolean[]; again: number;
-  } = { step: 'menu', n: 2, sel: 0, r: 0, c: 0, btn: false, co: [], kind: 'unique', vals: [], texts: [], si: 0, dec: [], again: 0 };
+  } = { step: 'menu', n: 2, sel: 0, r: 0, c: 0, btn: false, co: [], sg: [], kind: 'unique', vals: [], texts: [], si: 0, dec: [], again: 0 };
+  /** eingegebene Werte je Größe; sie stehen beim nächsten Aufruf wieder da (IMG_6171) */
+  ssKeep: { 2?: { co: Real[][]; sg: boolean[] }; 3?: { co: Real[][]; sg: boolean[] } } = {};
+  /** Index des Werts zur markierten Spalte; im 2×2 ist Spalte 1 das Vorzeichenfeld */
+  private ssIdx(): number { return this.ss.n === 3 ? this.ss.c : [0, -1, 1, 2][this.ss.c]; }
+  /** Wert der markierten Zelle (für die Zeile unten) */
+  ssCell(): Real | null { const i = this.ssIdx(); return i < 0 ? null : this.ss.co[this.ss.r][i]; }
   private openSys() {
     if (!this.wizEd) this.wizEd = this.ed;
     this.ed = new Editor();
-    this.ss = { step: 'menu', n: 2, sel: 0, r: 0, c: 0, btn: false, co: [], kind: 'unique', vals: [], texts: [], si: 0, dec: [], again: 0 };
+    this.ss = { step: 'menu', n: 2, sel: 0, r: 0, c: 0, btn: false, co: [], sg: [], kind: 'unique', vals: [], texts: [], si: 0, dec: [], again: 0 };
     this.wiz = null;
     this.screen = 'sys';
   }
@@ -1168,7 +1174,11 @@ export class Calc {
       this.env.cmode = this.mode.complex;
       const r = run(parse(toTokens(clone(this.ed.line))), this.env, this.numMode());
       if (r.mat || r.vec || r.value.t === 'cx') throw new CalcError('DATA_TYPE');
-      this.ss.co[this.ss.r][this.ss.c] = r.value;
+      const i = this.ssIdx();
+      if (i < 0) { this.ed.clear(); return true; }
+      // 2×2: ein negativer zweiter Koeffizient steht als „- ( |b|)“ (HB-Bild 62-301)
+      if (this.ss.n === 2 && i === 1 && sign(r.value) < 0) { this.ss.sg[this.ss.r] = true; this.ss.co[this.ss.r][1] = sub(R.int(0), r.value); }
+      else this.ss.co[this.ss.r][i] = r.value;
       this.ed.clear();
       return true;
     } catch (err) {
@@ -1177,7 +1187,7 @@ export class Calc {
     }
   }
   private ssSolve() {
-    const ss = this.ss, res = solveLinear(ss.co), names = ['x', 'y', 'z'].slice(0, ss.n);
+    const ss = this.ss, res = solveLinear(ss.n === 2 ? ss.co.map((r, i) => [r[0], ss.sg[i] ? sub(R.int(0), r[1]) : r[1], r[2]]) : ss.co), names = ['x', 'y', 'z'].slice(0, ss.n);
     ss.kind = res.kind; ss.si = 0; ss.again = 0; ss.dec = names.map(() => false); ss.vals = []; ss.texts = [];
     if (res.kind === 'unique') {
       // die Lösungen werden automatisch unter x, y, z gespeichert (HB S. 61)
@@ -1217,8 +1227,9 @@ export class Calc {
       if (k === '1' || k === '2') ss.sel = Number(k) - 1;
       if (k === 'enter' || k === '1' || k === '2') {
         ss.n = ss.sel === 0 ? 2 : 3;
-        // alle Werte beginnen bei 0 (HB-Bilder 62-300, 63-308) [offen: ob die letzten Werte erhalten bleiben]
-        ss.co = Array.from({ length: ss.n }, () => Array.from({ length: ss.n + 1 }, () => R.int(0)));
+        // anfangs 0 (HB-Bilder 62-300, 63-308); danach bleiben die Werte je Größe stehen (IMG_6171)
+        const keep = this.ssKeep[ss.n] ??= { co: Array.from({ length: ss.n }, () => Array.from({ length: ss.n + 1 }, () => R.int(0))), sg: Array.from({ length: ss.n }, () => false) };
+        ss.co = keep.co; ss.sg = keep.sg;
         ss.r = 0; ss.c = 0; ss.btn = false; ss.step = 'edit';
       }
       return;
@@ -1227,16 +1238,23 @@ export class Calc {
       if (ss.btn) {
         if (second) return;
         if (k === 'enter') return this.ssSolve();
-        if (k === 'up' || k === 'left') { ss.btn = false; ss.r = n - 1; ss.c = n; }
+        if (k === 'up' || k === 'left') { ss.btn = false; ss.r = n - 1; ss.c = 3; }
         return;
       }
       if (second && !['neg', 'sq', 'pow', 'frac', 'lnlog', 'exp', 'pi', 'sin', 'cos', 'tan', '7'].includes(k)) return;
       const typing = !this.ed.isEmpty();
+      if (n === 2 && ss.c === 1) {
+        // Vorzeichenfeld zwischen den Summanden (Philipp 25.12.: nach dem ersten Wert steht die Markierung auf „+“, erst das nächste enter
+        // führt zum zweiten Wert; HB S. 62: „1/3 enter enter“). [offen: Tasten im Feld – jetzt setzen (-) und − ein Minus, + ein Plus]
+        if (!second && (k === 'neg' || k === 'sub' || k === 'add')) { ss.sg[ss.r] = k !== 'add'; ss.c = 2; return; }
+        if (!second && !['enter', 'up', 'down', 'left', 'right', 'clear'].includes(k)) ss.c = 2; // Eingabe gilt dem zweiten Wert
+        else if (second) ss.c = 2;
+      }
       if (!second && k === 'enter') {
         if (!this.ssCommit()) return;
         // enter geht in Leserichtung weiter, nach dem letzten Wert auf SOLVE (HB S. 62: 28/75 enter, dann enter = Lösung)
-        if (ss.r === n - 1 && ss.c === n) ss.btn = true;
-        else if (ss.c === n) { ss.r++; ss.c = 0; } else ss.c++;
+        if (ss.r === n - 1 && ss.c === 3) ss.btn = true;
+        else if (ss.c === 3) { ss.r++; ss.c = 0; } else ss.c++;
         return;
       }
       if (!second && (k === 'up' || k === 'down' || ((k === 'left' || k === 'right') && !typing))) {
@@ -1244,7 +1262,7 @@ export class Calc {
         if (k === 'up') ss.r = Math.max(0, ss.r - 1);
         if (k === 'down') { if (ss.r === n - 1) ss.btn = true; else ss.r++; }
         if (k === 'left') ss.c = Math.max(0, ss.c - 1);
-        if (k === 'right') ss.c = Math.min(n, ss.c + 1);
+        if (k === 'right') ss.c = Math.min(3, ss.c + 1);
         return;
       }
       if (!second && k === 'clear') { this.ed.clear(); return; }
@@ -2021,6 +2039,7 @@ export class Calc {
     this.nsBnd = [edOf('~1E99'), edOf('1E99')];
     this.exprEd = new Editor();
     this.funcEds = [new Editor(), new Editor()];
+    this.ssKeep = {};
     this.tblEds = [edOf('0'), edOf('1')];
     this.tblAsk = false;
     this.formulas = [null, null, null];

@@ -392,7 +392,11 @@ describe('Tastenfolgen', () => {
   });
   test('Gleichungssysteme: 2nd tan (HB S. 61–64)', () => {
     // 2×2 mit Brüchen: x = 149/150, y = 3/25; die Lösungen stehen danach in x und y
-    const c = calc('2nd tan enter 1 frac 3 enter 2 frac 3 enter 37 frac 90 enter 2 frac 5 enter neg 1 frac 5 enter 28 frac 75 enter');
+    // Tastenfolge des Handbuchs (S. 62): nach dem ersten Wert steht die Markierung auf dem Vorzeichen, enter geht weiter; (-) im Vorzeichenfeld setzt Minus
+    const c = calc('2nd tan enter 1 frac 3 enter');
+    expect(c.ss.c).toBe(1); // Vorzeichenfeld (Philipp 25.12.)
+    keys(c, 'enter 2 frac 3 enter 37 frac 90 enter 2 frac 5 enter neg 1 frac 5 enter 28 frac 75 enter');
+    expect(c.ss.sg).toEqual([false, true]);
     expect(c.ss.btn).toBe(true);
     keys(c, 'enter'); expect(c.ss.step).toBe('sol'); expect(c.ssText(0)).toBe('149/150');
     keys(c, 'toggle'); expect(c.ssText(0)).toBe('0.9933333333333');
@@ -418,10 +422,15 @@ describe('Tastenfolgen', () => {
     const v = calc('2nd tan 2 1 enter 0 enter 1 enter 1 enter 0 enter 1 enter neg 1 enter 2 enter 0 enter 0 enter 0 enter 0 enter enter enter');
     expect([0, 1, 2].map(i => v.ssText(i))).toEqual(['1-z', '2+z', 'z']);
     // keine Lösung: x+y=1, x+y=2
-    const k = calc('2nd tan 1 1 enter 1 enter 1 enter 1 enter 1 enter 2 enter enter');
+    const k = calc('2nd tan 1 1 enter enter 1 enter 1 enter 1 enter enter 1 enter 2 enter enter');
     expect(k.ss.kind).toBe('none'); keys(k, 'enter'); expect(k.ss.step).toBe('again');
     // SOLVE AGAIN führt zum Menü
     keys(k, 'enter'); expect(k.ss.step).toBe('menu');
+    // die Werte stehen beim nächsten Aufruf wieder da (IMG_6171); das 3×3 hat eigene Werte
+    keys(k, '1'); expect(k.cellFull(k.ss.co[1][2])).toBe('2');
+    keys(k, '2nd mode 2nd tan 2'); expect(k.cellFull(k.ss.co[0][0])).toBe('0');
+    // eine direkt getippte negative Zahl im zweiten Wert wird zu „- ( |b|)“
+    const g = calc('2nd tan 1 1 enter enter neg 3 enter'); expect(g.ss.sg[0]).toBe(true); expect(g.cellFull(g.ss.co[0][1])).toBe('3');
   });
   test('Ausdruck auswerten: 2nd table (HB S. 66–67)', () => {
     // 2x+z mit x = 1/4 und z = √27 (Bild 67-332); die Variablen behalten die Werte

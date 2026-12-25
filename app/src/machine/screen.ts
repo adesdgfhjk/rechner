@@ -5,7 +5,7 @@ import { Box, row, text, variable } from '../layout/box';
 import { layoutLine, resultBox, classicText, STYLE } from '../layout/expr';
 import { drawMenu, drawMode, drawGrid, drawWizard, drawWords } from '../layout/screens';
 import { formatReal } from '../num/format';
-import { R, toDec, sign, neg, type Real } from '../num/real';
+import { R, toDec, type Real } from '../num/real';
 import { GROUPS, gridShow } from '../eval/units';
 import { Calc, MODE_ROWS, textToLine } from './calc';
 import { ERR_TEXT } from '../num/errors';
@@ -259,14 +259,14 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
       if (n === 2) {
         // zwei Zeilen „( a)x + ( b)y= c“; ein negativer zweiter Koeffizient steht als „- ( |b|)“ (HB-Bild 62-301)
         ss.co.forEach((r, i) => {
-          const top = 1 + 12 * i, minus = sign(r[1]) < 0, t0 = cell(r[0]), t1 = cell(minus ? neg(r[1]) : r[1]), t2 = cell(r[2]);
+          const top = 1 + 12 * i, minus = ss.sg[i], t0 = cell(r[0]), t1 = cell(r[1]), t2 = cell(r[2]);
           // kräftige Klammern, breites x und eigenes y (Formen aus 62-300)
           drawText(fb, SMALL, '\ue013', 0, top); drawText(fb, SMALL, t0, 50 - textWidth(SMALL, t0), top); drawText(fb, SMALL, '\ue014', 49, top);
           drawText(fb, SMALL, '\ue026', 56, top); drawText(fb, SMALL, minus ? '-' : '+', 68, top);
           drawText(fb, SMALL, '\ue013', 77, top); drawText(fb, SMALL, t1, 127 - textWidth(SMALL, t1), top); drawText(fb, SMALL, '\ue014', 126, top);
           drawText(fb, SMALL, '\ue027', 133, top); drawText(fb, SMALL, '=', 141, top); drawText(fb, SMALL, t2, 192 - textWidth(SMALL, t2), top);
-          // Markierung: Klammerpaar samt Wert (62-300) [offen: Markierung der rechten Seite]
-          if (!ss.btn && i === ss.r) { const [hx, hw] = [[0, 55], [77, 55], [148, 44]][ss.c]; fb.invert(hx, top - 1, hw, 12); }
+          // Markierung: Klammerpaar samt Wert (62-300); rechte Seite vom Gleichheitszeichen bis zum Rand (IMG_6168); Vorzeichenfeld [offen: genaue Form]
+          if (!ss.btn && i === ss.r) { const [hx, hw] = [[0, 55], [67, 8], [77, 55], [148, 44]][ss.c]; fb.invert(hx, top - 1, hw, 12); }
         });
       } else {
         // erweiterte Matrix: Klammern, gepunktete Trennlinien, durchgezogene Linie vor der rechten Seite (HB-Bild 63-308)
@@ -277,7 +277,7 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
           const t = cell(v), top = 1 + 12 * i, edge = j === 3 ? 191 : 47 + 48 * j;
           drawText(fb, SMALL, t, edge - textWidth(SMALL, t), top);
           // die Markierung endet an der letzten Spalte der Ziffer (63-308: 3…45, Ziffer bis 45); in der vierten Spalte also 147…189, die Klammer bleibt frei
-          if (!ss.btn && i === ss.r && j === ss.c) fb.invert(j === 3 ? 147 : 3 + 48 * j, top - 1, 43, 12); // [offen: vierte Spalte am Gerät prüfen]
+          if (!ss.btn && i === ss.r && j === ss.c) fb.invert(j === 3 ? 147 : 3 + 48 * j, top - 1, 43, 12); // bestätigt durch IMG_6172
         }));
       }
       const bw = drawWords(null, 'SOLVE', 0, 0), bx = 193 - bw;
@@ -287,7 +287,7 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
       // unten der Wert der markierten Zelle oder die laufende Eingabe; auf SOLVE bleibt die Zeile leer (62-301)
       if (!ss.btn) {
         if (!c.ed.isEmpty()) { const b = layoutLine(c.ed.line, 'small', { cur: c.ed.cur, blinkOff, insert: c.ed.insert }); b.draw(fb, 1, 53 + b.asc); }
-        else drawText(fb, SMALL, classicText(c.cellFull(ss.co[ss.r][ss.c])), 1, 53);
+        else { const v = c.ssCell(); drawText(fb, SMALL, v ? classicText(c.cellFull(v)) : ss.sg[ss.r] ? '-' : '+', 1, 53); } // [offen: Zeile unten im Vorzeichenfeld]
       }
       return { fb, status };
     }
