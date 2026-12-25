@@ -18,12 +18,12 @@
     /* oberer Rand: Statusleiste des iPhones. Als Home-Bildschirm-App meldet iOS hier teils 0, dann gilt der Mindestwert (IMG_6186) */
     --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px);
     --vh: 100vh;
-    --u: min(1vw, calc((var(--vh) - var(--st) - var(--sb)) / 194));
+    --u: min(1vw, calc((var(--vh) - var(--st) - var(--sb)) / 199));
   }
   @supports (height: 100dvh) { :root { --vh: 100dvh; } }
   html.standalone { --st: max(env(safe-area-inset-top, 0px), 54px); }
   /* kein Querformat: liegt das iPhone quer, bleibt der Rechner im Hochformat stehen (um 90° zurückgedreht, app.ts setzt --rot) */
-  html.land { --vh: 100vw; --u: min(1vh, calc((100vw - 54px - 34px) / 194)); --st: 54px; --sb: 34px; }
+  html.land { --vh: 100vw; --u: min(1vh, calc((100vw - 54px - 34px) / 199)); --st: 54px; --sb: 34px; }
   html.land body { position: fixed; top: 50%; left: 50%; width: 100vh; height: 100vw; transform: translate(-50%, -50%) rotate(var(--rot, -90deg)); }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; background: var(--body); overflow: hidden; touch-action: manipulation;
@@ -34,19 +34,23 @@
   #dev { width: calc(var(--u) * 100); visibility: hidden; }
   #dev.ready { visibility: visible; }
   /* Display ohne schwarzen Rahmen: liegt mit runden Ecken im Gehäuse, weicher Schatten nach innen (oben etwas stärker) */
-  #bezel { margin: 0 calc(var(--u) * 1.5) calc(var(--u) * 5); padding: calc(var(--u) * 1.5); }
+  /* Maße vom Gerät mit dem Messschieber (Philipp 25.12.): Glas 59,00 × 24,10 mm, Tastenfeld (linke Kante π bis rechte Kante ÷)
+     59,60 mm, Glas-Unterkante bis Oberkante 2nd 8,15 mm. Das Tastenfeld ist in der App 91,54u breit → 1 mm = 1,536u:
+     Glas 90,62u × 37,02u, Abstand zu 2nd 12,52u. */
+  #bezel { margin: 0 calc(var(--u) * 3.19) calc(var(--u) * 9.5); padding: calc(var(--u) * 1.5); }
   /* Ränder des Glases um die Pixelfläche wie am Gerät, gemessen an zwei gerade aufgenommenen Fotos mit bekannter Pixellage
      (IMG_6172, IMG_6173; 4,43 Fotopixel je LCD-Pixel): Seiten 7–9,5 Pixelbreiten → 8,5; oben 14 Pixelzeilen (Mitte der
      Statusschrift 4,4 Zeilen über der Pixelfläche); unten 5. IMG_6198 war schräg aufgenommen und zeigte unten zu viel Rand.
      --px = Breite eines LCD-Pixels. */
-  #screen { --px: calc(var(--u) * 94 / 209); position: relative; background: var(--lcd); border-radius: calc(var(--u) * 1.6); padding: 0 calc(var(--px) * 8.5) calc(var(--px) * 5); }
+  /* Höhe des Glases aus dem Messschieber-Maß: oben 15,6 und unten 5,8 Pixelzeilen (Fotos: 14 und 5; Verhältnis beibehalten) */
+  #screen { --px: calc(var(--u) * 90.62 / 209); position: relative; background: var(--lcd); border-radius: calc(var(--u) * 1.6); padding: 0 calc(var(--px) * 8.5) calc(var(--px) * 5.8); }
   #screen::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
     box-shadow: inset 0 calc(var(--u) * .7) calc(var(--u) * 1.3) rgba(0,0,0,.26), inset 0 0 calc(var(--u) * 1) rgba(0,0,0,.14); }
-  #status { position: relative; height: calc(var(--px) * 14); font-weight: 700; font-size: calc(var(--px) * 5.6); line-height: 1; color: #2a2b28; }
+  #status { position: relative; height: calc(var(--px) * 15.6); font-weight: 700; font-size: calc(var(--px) * 5.6); line-height: 1; color: #2a2b28; }
   #status .lst { visibility: hidden; background: #2a2b28; color: var(--lcd); font-size: calc(var(--px) * 4.3); line-height: 1.15; padding: 0 calc(var(--px) * 0.8); border-radius: calc(var(--px) * 0.6); letter-spacing: 0; }
   #status svg { height: calc(var(--px) * 6.4); display: block; fill: currentColor; margin-top: calc(var(--px) * -0.4); }
   /* Statusschrift wie am Gerät (IMG_6173): DEG rund 12 Pixelbreiten breit, unverzerrt */
-  #status span { position: absolute; top: calc(var(--px) * 6.8); transform: translateX(-50%); letter-spacing: .05em; }
+  #status span { position: absolute; top: calc(var(--px) * 8.4); transform: translateX(-50%); letter-spacing: .05em; }
   #lcd { display: block; width: 100%; image-rendering: pixelated; }
   #keys { margin-top: calc(var(--u) * -3); }
   #keys svg { display: block; width: 100%; touch-action: none; }
