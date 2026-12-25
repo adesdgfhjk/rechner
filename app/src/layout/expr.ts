@@ -2,6 +2,7 @@
 import { constOf } from '../eval/consts';
 import { SQ_FLAT, INV_FLAT, INV_MAT } from '../editor/classic';
 import { FB } from '../lcd/fb';
+import { MEDIUM } from '../lcd/font';
 import { Box, Ctx, FONT, text, variable, frac, sup, fnSup, row, placeholder, cursor, MID, tallParen, stretchParen } from './box';
 import { Line, Node, is2D, Cursor } from '../editor/model';
 
@@ -60,7 +61,14 @@ const INVFN = /^(sin|cos|tan|sinh|cosh|tanh)⁻¹\($/;
 export const STYLE = { classic: false };
 // MathPrint zeichnet Klammern in Ausdrücken als eigene Form (unterer Haken eine Spalte weiter rechts; IMG_5175, IMG_5177).
 // CLASSIC und alle Texte (Menüs, Meldungen) nutzen die symmetrische Schriftklammer (HB-Bilder 16-067, 44-207).
-const tx = (s: string, ctx: Ctx): Box => text(ctx === 'big' && !STYLE.classic ? s.replace(/\(/g, '\ue010').replace(/\)/g, '\ue011') : s, ctx);
+// MathPrint: Klammern in beiden Schriftgrößen mit eigener Form (klein: HB-Bilder 16-063, 28-136);
+// Funktionsnamen in kleiner Schrift haben die Buchstaben der mittleren Schrift (HB-Bild 28-136)
+const tx = (s: string, ctx: Ctx): Box => {
+  if (STYLE.classic) return text(s, ctx);
+  const t = s.replace(/\(/g, '\ue010').replace(/\)/g, '\ue011');
+  const m = ctx === 'small' ? /^([a-zA-Z]{2,})(\ue010?)$/.exec(t) : null;
+  return m ? row([text(m[1], 'small', MEDIUM), text(m[2], 'small')]) : text(t, ctx);
+};
 
 function charBox(s: string, ctx: Ctx): Box {
   if (ctx === 'small' && STYLE.classic) {
@@ -199,8 +207,12 @@ function nodeBox(n: Node, ctx: Ctx, cv: CursorView, depth: number, prev?: Box): 
       const raise = Math.max(ctx === 'big' ? 10 : 6, (prev?.asc ?? 0) - 4);
       return sup(e, raise);
     }
-    case 'exp10': return row([text('10', ctx), sup(f(0, small), ctx === 'big' ? 10 : 6)]);
-    case 'expE': return row([variable('e', ctx), sup(f(0, small), ctx === 'big' ? 10 : 6)]);
+    // Basis ist die schmale »10« (\ue012), nicht zwei große Ziffern (HB-Bild 28-136)
+    case 'exp10': return ctx === 'big'
+      ? row([text('\ue028', 'big'), sup(f(0, small), 10), { w: 8, asc: 0, desc: 0, draw: () => {} }]) // hinter dem Exponenten 8 Spalten frei
+      : row([text('10', ctx), sup(f(0, small), 6)]);
+    // Basis ist das e der Exponentialfunktion (\ue01e), unten 1 Pixel schmaler als das Variablen-e (HB-Bild 28-137)
+    case 'expE': return row([ctx === 'big' ? text('\ue01e', 'big') : variable('e', ctx), sup(f(0, small), ctx === 'big' ? 10 : 6)]);
     case 'logb': return row([text('log', ctx), sub(f(0, small)), text('(', ctx), f(1), text(')', ctx)]);
     case 'abs': {
       // Betragsstriche wie zwei Zeichenstellen: 2 px breit, so hoch wie der Inhalt (HB-Bild 73-349)

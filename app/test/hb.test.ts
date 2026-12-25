@@ -298,6 +298,9 @@ const F: [string, string, number, string?][] = [
   ['27-133', 'mode down down enter clear sin sin sin 5 rpar add 2 enter up up enter 2nd left sin sin sin sin enter', 0],
   ['28-134', 'lnlog lnlog 1 rpar enter', 0],
   ['28-135', 'lnlog lnlog 1 rpar enter lnlog 5 rpar mul 2 enter', 0],
+  ['28-136', 'clear exp exp lnlog lnlog 2 rpar enter lnlog lnlog exp exp 5 right rpar enter', 0],
+  ['28-137', 'clear exp dot 5 enter', 0],
+  ['16-063', 'frac neg 5 add 2nd sq 5 sq sub 4 lpar 1 rpar lpar 6 rpar down 2 lpar 1 rpar enter', 0],
 ];
 const DUMP = process.env.HB_DUMP;
 describe('Pixelvergleich mit Handbuch-Bildern', () => {

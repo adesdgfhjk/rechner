@@ -15,7 +15,8 @@ export const text = (s: string, ctx: Ctx, font?: Font): Box => {
   const f = font ?? FONT[ctx];
   const last = [...s].pop();
   const g = last && last !== ' ' ? f.glyphs[last] : undefined;
-  const pad = g ? g.a - Math.max(0, ...g.r.map(r => r.lastIndexOf('#') + 1)) : undefined;
+  // p im Zeichensatz: fester Wert, wenn das Gerät den Bruchstrich anders bemisst als bis zum letzten Bildpunkt (kleine Klammer zu, HB-Bild 16-063)
+  const pad = g ? (g as { p?: number }).p ?? g.a - Math.max(0, ...g.r.map(r => r.lastIndexOf('#') + 1)) : undefined;
   return { w: textWidth(f, s), asc: f.h, desc: 0, pad, draw: (fb, x, b) => { drawText(fb, f, s, x, b - f.h); } };
 };
 /** Variable x, y, e, i: in der großen Zeile die kursiven Sonderformen */
