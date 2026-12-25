@@ -97,3 +97,15 @@ Stand 25.12. mittags: 7b nach Fotos bestätigt, 7c num-solv gebaut (02, 2.25; `e
 Stand 25.12. nachmittags: 7c nach Fotos korrigiert, 7d poly-solv gebaut (02, 2.26; `eval/poly.ts`). Als Nächstes 7e sys-solv.
 
 Stand 25.12. mittags: 7d nach Fotos korrigiert (Grad 3), 7e sys-solv gebaut (02, 2.27; `eval/linsys.ts`). Phase 7 damit vollständig; als Nächstes Phase 8.
+
+## Phase 8 – Abnahme gegen die Handbuch-Bilder (begonnen 25.12.2026)
+
+Stand: 240 von 340 Handbuch-Bildern pixelgenau in `app/test/hb.test.ts`, 100 fehlen noch.
+
+Erster Block (HB S. 19–23, 25 Bilder): 20 stimmen. Dabei korrigiert:
+- Modus-Bildschirm (22-100, 23-103, 23-106): mittlere Schrift statt kleiner, eine Spalte weiter links, Abstand vor Ziffern 6 statt 8 Spalten, Pfeil in der Form der Assistenten bei x = 185; kleines `i` unten schmaler.
+
+Befunde, noch nicht behoben (Tests stehen auskommentiert in `hb.test.ts`):
+- 21-094: `abs(` erscheint im Modus MathPrint als Betragsstriche `|…|`; die App schreibt `abs(…)`.
+- 20-092, 20-093: Summen- und Produktzeichen stehen 1–2 Spalten zu weit links.
+- 24-111, 24-112, 20-093: hohe Klammern um einen Bruch (`sin(π/6)`) haben im Handbuch eine kräftigere, höhere Form.

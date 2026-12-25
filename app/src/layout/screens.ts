@@ -32,23 +32,27 @@ export function drawMenu(fb: FB, tabs: string[], tab: number, items: (string | B
 }
 
 /** Mode-Menü: kleine Schrift, 13 px pro Zeile, gewählte Option schwarz hinterlegt */
+const GAP = 8;
 export function drawMode(fb: FB, rows: { opts: string[]; val: number }[], cur: { r: number; c: number }, blinkOff = false, page = 0) {
   rows.forEach((r, ri) => {
     const top = 1 + ri * 13;
-    let x = 2;
+    let x = 1; // Handbuch-Bild 22-100: erste Spalte der Buchstaben ist Spalte 1
     r.opts.forEach((o, ci) => {
-      const w = textWidth(SMALL, o);
-      drawText(fb, SMALL, o, x, top);
+      // Großbuchstaben und Ziffern in mittlerer Schrift (G in der Form der Assistenten), a+bi und r∠θ in kleiner Schrift;
+      // Wörter 8 Spalten auseinander, vor Ziffern 6 (Handbuch-Bilder 22-100, 23-106)
+      const med = /^[A-Z0-9]+$/.test(o);
+      const w = med ? drawWords(fb, o.replace(/G/g, '\ue020'), x, top) : (drawText(fb, SMALL, o, x, top), textWidth(SMALL, o));
       const isCur = cur.r === ri && cur.c === ci;
       const on = r.val === ci;
       // Cursor blinkt: voller schwarzer Block ↔ normaler Zustand (Philipp 11.12., IMG_5014/5015)
       if (isCur && !blinkOff) fb.fill(x - 1, top - 1, w, 12);
       else if (on) mark(fb, x, top - 1, w, 12);
-      x += w + SMALL.cell - (/^\d$/.test(o) ? 2 : 0);
+      x += w + (/^\d$/.test(r.opts[ci + 1] ?? '') ? 6 : GAP);
     });
   });
-  // Seite 1: ↓ unten rechts, Seite 2: ↑ oben rechts (IMG_5021)
-  if (page === 0) drawText(fb, BIG, '↓', W - 11, 49); else drawText(fb, BIG, '↑', W - 11, 1);
+  // Seite 1: ↓ unten rechts, Seite 2: ↑ oben rechts (IMG_5021); Pfeilform und Lage wie in den Assistenten (22-100)
+  const arrow = ['..##..', '.####.', '######', '######', '..##..', '..##..', '..##..', '..##..', '..##..', '..##..'];
+  arrow.forEach((row, y) => { for (let i = 0; i < 6; i++) if (row[i] === '#') fb.set(185 + i, page === 0 ? 62 - y : 1 + y); });
 }
 
 /** Rechenzeile: Box auf Grundlinie setzen. Liefert benötigte Höhe. */
