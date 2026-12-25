@@ -40,9 +40,9 @@ function draw() {
   paint(lcd, fb, undefined, scr.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), off, alpha);
   st('s2nd').style.visibility = status.second ? 'visible' : 'hidden';
   st('sfix').style.visibility = status.fix ? 'visible' : 'hidden';
-  st('sbase').textContent = status.base;
-  st('snot').textContent = status.notation;
-  st('sang').textContent = status.angle;
+  // feste Felder der Statuszeile: nur ein- und ausschalten
+  const lit = new Set<string>([status.base, status.notation, status.angle]);
+  document.querySelectorAll<HTMLElement>('#status .seg').forEach(e => { e.style.visibility = lit.has(e.dataset.seg!) ? 'visible' : 'hidden'; });
   st('sup').style.visibility = status.up ? 'visible' : 'hidden';
   st('sdown').style.visibility = status.down ? 'visible' : 'hidden';
   st('smulti').style.visibility = status.multi ? 'visible' : 'hidden';
