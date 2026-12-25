@@ -114,3 +114,6 @@ Nachtrag 25.12. (Philipp, IMG_6186/6187):
 - Blinken: Periode 1,056 s (zehnmal Aufleuchten in 9,5 s gestoppt). Der blinkende Teil erscheint schlagartig, verblasst und bleibt rund 0,3 s weg. Umsetzung in `app.ts` (`blinkAlpha`) und `lcd/render.ts` (Überblenden zweier Zustände). Das Verblassen über die ganze Leuchtzeit wirkte unnatürlich; Kompromiss: voll sichtbar, in den letzten 0,16 s weich aus.
 - Home-Bildschirm-App: Icon und Manifest liegen jetzt auch unter `v2/` (`app/public/`); Name „TI-30X Pro“.
 - Layout als Home-Bildschirm-App: Mindestabstand 54 px unter der Statusleiste (iOS meldete dort keinen sicheren Bereich, das Display lag unter der Uhr), Höhe über `100dvh`, Gerät mittig im freien Bereich. Im Browser bei 402 × 874 geprüft.
+- `clear`: der Cursor verschwindet und ist 0,5 s später wieder da (Philipp 25.12.); danach läuft das Blinken neu an.
+- `2nd on` (off): Anzeige und Statuszeile leer, nur `on` wirkt; nach dem Einschalten Hauptbildschirm, Verlauf und Speicher bleiben. [offen: ob eine angefangene Eingabe erhalten bleibt – jetzt nein]
+- Icon: aus der echten Oberfläche erzeugt (`app/tools/icon.py`): Anzeigefeld mit x² und Cursor mittig, darunter die ersten vier Tastenreihen.

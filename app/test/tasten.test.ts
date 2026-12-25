@@ -390,6 +390,13 @@ describe('Tastenfolgen', () => {
     const a = calc('2nd cos 1 1 enter 0 enter neg 4 enter up'); expect(a.ps.step).toBe('coef'); expect(a.ps.ci).toBe(2);
     keys(a, 'enter down down down down down enter enter'); expect(a.ps.step).toBe('menu');
   });
+  test('Ausschalten: 2nd on (off)', () => {
+    const c = calc('1 add 1 enter 5 2nd on');
+    expect(c.off).toBe(true);
+    const r = render(c, false); expect(r.fb.ascii().includes('#')).toBe(false); expect(r.status.angle).toBe('');
+    keys(c, '7 enter'); expect(c.off).toBe(true); // nur on wirkt
+    keys(c, 'on'); expect(c.off).toBe(false); expect(c.screen).toBe('home'); expect(last(c)).toBe('2'); // Verlauf bleibt
+  });
   test('Gleichungssysteme: 2nd tan (HB S. 61–64)', () => {
     // 2×2 mit Brüchen: x = 149/150, y = 3/25; die Lösungen stehen danach in x und y
     // Tastenfolge des Handbuchs (S. 62): nach dem ersten Wert steht die Markierung auf dem Vorzeichen, enter geht weiter; − im Vorzeichenfeld setzt Minus

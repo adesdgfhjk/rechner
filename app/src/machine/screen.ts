@@ -88,6 +88,7 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
     angle: ({ deg: 'DEG', rad: 'RAD', grad: 'GRAD' } as const)[m.angle],
     up: false, down: false, multi: c.multiActive, lists: c.screen === 'data',
   };
+  if (c.off) return { fb, status: { second: false, fix: false, base: '', notation: '', angle: '' as Status['angle'], up: false, down: false, multi: false, lists: false } };
   if (c.screen === 'wiz' && c.wiz) { drawWizard(fb, c.wiz, blinkOff); return { fb, status }; }
   if (c.screen === 'data') {
     // Dateneditor (01, 1.15; HB-Bilder 49-223 … 51-241, IMG_5189–5192)

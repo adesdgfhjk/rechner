@@ -21,6 +21,7 @@ let blinkTimer = 0;
 let lastAlpha = -1;
 /** Deckkraft des blinkenden Teils: 1 = voll sichtbar, 0 = weg */
 function blinkAlpha(now: number): number {
+  if (now < blinkStart) return 0;
   const t = (now - blinkStart) % BLINK_PERIOD;
   if (t >= BLINK_ON) return 0;
   if (t <= BLINK_HOLD) return 1;
@@ -48,8 +49,9 @@ function draw() {
   document.querySelectorAll<HTMLElement>('#status .lst').forEach(e => { e.style.visibility = status.lists ? 'visible' : 'hidden'; });
 }
 
-function restartBlink() {
-  blinkStart = performance.now();
+/** delay: so lange bleibt der blinkende Teil zunächst weg (nach clear 0,5 s – Philipp 25.12.) */
+function restartBlink(delay = 0) {
+  blinkStart = performance.now() + delay;
   clearInterval(blinkTimer);
   // etwa 25 Bilder je Sekunde; neu gezeichnet wird nur, wenn sich die Deckkraft ändert
   blinkTimer = window.setInterval(() => {
@@ -91,8 +93,9 @@ function release(id: number) {
 addEventListener('pointerup', e => release(e.pointerId));
 addEventListener('pointercancel', e => release(e.pointerId));
 function run(k: Key) {
+  const second = calc.second;
   calc.press(k);
-  restartBlink();
+  restartBlink(k === 'clear' && !second ? 500 : 0);
   draw();
   clearTimeout(saveTimer);
   saveTimer = window.setTimeout(() => save(calc), 300);

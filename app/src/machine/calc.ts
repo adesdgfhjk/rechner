@@ -140,10 +140,21 @@ export class Calc {
     return out;
   }
 
+  /** ausgeschaltet (2nd on = off): Anzeige leer, nur die Taste on wirkt */
+  off = false;
   press(k: Key) {
+    if (this.off) {
+      // Einschalten: Hauptbildschirm, Verlauf und Speicher bleiben [offen: ob eine angefangene Eingabe erhalten bleibt – jetzt nein]
+      if (k !== 'on') return;
+      this.off = false; this.second = false; this.multi = null;
+      if (this.wizEd) { this.ed = this.wizEd; this.wizEd = null; }
+      this.wiz = null; this.error = null; this.ed.clear(); this.histSel = null; this.screen = 'home';
+      return;
+    }
     const second = this.second;
     this.second = false;
     if (k === '2nd') { this.second = !second; return; }
+    if (second && k === 'on') { this.off = true; return; }
     // Mehrfachtaste fortsetzen?
     const m = this.variants(k);
     if (m && !second && this.multi?.key === k && ['home', 'data', 'wiz', 'func', 'table', 'expr', 'matrix', 'nsolv', 'poly', 'sys'].includes(this.screen)) {
