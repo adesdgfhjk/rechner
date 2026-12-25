@@ -11,19 +11,38 @@ if ((navigator as unknown as { standalone?: boolean }).standalone || matchMedia(
 // einige Sekunden lang wechselnde Fenstermaße; hängt das Layout daran, zappelt es und bleibt am Ende zu klein (Philipp 25.12.).
 // screen.width/height ändern sich nicht, also hängt danach nichts mehr an Fenstermaßen.
 const fixedApp = (navigator as unknown as { standalone?: boolean }).standalone === true;
-let fixedLong = 0;
+let fixedKey = '';
+let sawTopInset = false;
+/** oberer Sicherheitsabstand, wie ihn das iPhone meldet (0, wenn die Statusleiste nicht über der Seite liegt) */
+function topInset() {
+  const d = document.createElement('div');
+  d.style.cssText = 'position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px)';
+  document.documentElement.appendChild(d);
+  const v = parseFloat(getComputedStyle(d).paddingTop) || 0;
+  d.remove();
+  return v;
+}
 /** feste Maße setzen; long = nutzbare lange Seite des Fensters in CSS-Pixeln */
 function setFixed() {
   const sw = Math.min(screen.width, screen.height), sh = Math.max(screen.width, screen.height);
-  // Sichtbar ist nicht immer der ganze Bildschirm: nach dem Hinzufügen zum Home-Bildschirm endete das Fenster 62 pt über dem
-  // unteren Rand, und der feste Aufbau über die volle Höhe war unten abgeschnitten (IMG_6214). Deshalb die gemeldete Fensterhöhe
-  // nehmen – aber nur als einzelnen, beruhigten Wert, nicht laufend.
+  // Das Fenster der Home-Bildschirm-App ist auf Philipps iPhone (iOS 27.4 Beta, wie für iOS 26 gemeldet: WebKit 301108) 812 statt
+  // 874 pt hoch. Deshalb zählt die gemeldete Fensterhöhe, nicht die Bildschirmhöhe (IMG_6214 … IMG_6219).
   const win = Math.max(innerWidth, innerHeight);
   const long = win > sh * 0.6 && win <= sh ? win : sh;
-  if (Math.abs(long - fixedLong) < 1) return false;
-  fixedLong = long;
-  const tall = sh / sw > 2; // Geräte ohne Home-Taste: Statusleiste und Home-Balken liegen im Bild
-  const st = tall ? 54 : 20, sb = sh - long >= 30 ? 0 : tall ? 34 : 0; // endet das Fenster schon über dem Home-Balken, braucht es unten keinen Rand
+  if (topInset() > 0) sawTopInset = true;
+  const key = long + '/' + sawTopInset;
+  if (key === fixedKey) return false;
+  fixedKey = key;
+  const tall = sh / sw > 2; // Geräte ohne Home-Taste
+  let st: number, sb: number;
+  if (sawTopInset) {
+    // alte Installation mit durchscheinender Statusleiste: die Seite beginnt unter der Statusleiste; ist das Fenster zu kurz,
+    // endet es schon über dem Home-Balken und braucht unten keinen Rand
+    st = tall ? 54 : 20; sb = sh - long >= 30 ? 0 : tall ? 34 : 0;
+  } else {
+    // undurchsichtige Statusleiste (seit 25.12.): die Seite beginnt unter der Leiste und reicht bis zum unteren Bildschirmrand
+    st = 0; sb = tall ? 34 : 0;
+  }
   const root = document.documentElement.style;
   root.setProperty('--sw', sw + 'px'); root.setProperty('--sh', long + 'px');
   root.setProperty('--st', st + 'px'); root.setProperty('--sb', sb + 'px');
