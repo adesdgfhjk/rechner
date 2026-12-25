@@ -364,7 +364,7 @@ export class Calc {
   private toggleLast() {
     if (!this.ed.isEmpty() || !this.history.length) return;
     // Steht die leere Eingabezeile mit Cursor da (z. B. nach clear), setzt die Taste nur das Zeichen ◂▸ in die Zeile;
-    // gerechnet wird erst mit enter (IMG_6224). Direkt nach einem Ergebnis wandelt sie sofort um (IMG_5109–5112).
+    // enter allein danach gibt den Fehler Syntax (IMG_6224, IMG_6236). Direkt nach einem Ergebnis wandelt sie sofort um (IMG_5109–5112).
     if (!this.idle) { this.ed.type('↔'); return; }
     this.toggleNow();
   }
@@ -380,11 +380,6 @@ export class Calc {
 
   private enter() {
     const e = this.ed;
-    if (e.line.length === 1 && e.line[0].t === 'c' && e.line[0].s === '↔' && this.history.length) {
-      // nur ◂▸ in der Zeile: letztes Ergebnis umwandeln (IMG_6224, HB-Bild 26-123)
-      e.clear(); this.idle = true;
-      return this.toggleNow();
-    }
     if (e.isEmpty()) {
       // leere Zeile: letzten Eintrag erneut auswerten [offen]
       if (!this.history.length) return;

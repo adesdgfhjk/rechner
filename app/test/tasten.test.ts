@@ -404,10 +404,10 @@ describe('Tastenfolgen', () => {
     keys(c, 'up'); expect(c.histHide).toBe(0); expect(render(c, true).fb.ascii().includes('#')).toBe(true); // ▲ holt den Verlauf zurück
     const d = calc('5 enter clear 7 enter'); expect(last(d)).toBe('7'); expect(d.histHide).toBe(1); // neue Rechnung erscheint, die alte bleibt ausgeblendet
   });
-  test('◂▸≈ auf leerer Eingabezeile setzt nur das Zeichen, enter wandelt um (IMG_6224)', () => {
+  test('◂▸≈ auf leerer Eingabezeile setzt nur das Zeichen; enter danach: Fehler Syntax (IMG_6224, IMG_6236)', () => {
     const c = calc('5 mul cos 45 rpar enter clear toggle');
     expect(c.history.length).toBe(1); expect(c.ed.line.length).toBe(1); expect(render(c, true).status.up).toBe(true);
-    keys(c, 'enter'); expect(c.history.length).toBe(2); expect(c.ed.isEmpty()).toBe(true); expect(last(c)).toBe('3.535533906');
+    keys(c, 'enter'); expect(c.screen).toBe('error'); expect(c.error?.code).toBe('SYNTAX'); expect(c.history.length).toBe(1);
     const d = calc('2nd sq 8 enter toggle'); expect(d.history.length).toBe(2); // direkt nach dem Ergebnis: sofort
   });
   test('Ausschalten: 2nd on (off)', () => {
