@@ -35,7 +35,7 @@ Quelle: Handbuch (HB), ergänzt um Fotos. Jede Anwendung hat einen eigenen Absch
 | `2nd □/□` fügt die Kehrwert-Vorlage 1/□ ein; auf leerer Zeile mit `ans` im Nenner. | IMG_5022 |
 | `2nd 7` fügt die Vorlage für die gemischte Zahl □ □/□ ein. | IMG_5023, HB S. 14 |
 | Taste ÷ erscheint als `/`; rein rationale Quotienten werden dezimal, π-/Wurzelformen bleiben exakt (03, 3.1). Die Bruchvorlage liefert Brüche. | IMG_5029, IMG_5046–5054 |
-| `◀▶≈` legt bei **jedem** Druck eine neue Zeile an: Eingabe = bisher angezeigtes Ergebnis + ↔, Ergebnis = andere Darstellung (exakt ↔ dezimal). Die dezimale Eingabe steht in voller Länge: `2.828427124746↔` → `2√2`. Auch Dezimalergebnisse: nach `1 ÷ 8 enter` ergibt die Taste die Zeile `0.125↔` = 1/8 (IMG_6392); ohne passenden Bruch ändert sich nichts [offen]. `2nd ◀▶≈` = f◀▶d. | IMG_5109–5112, HB-Bilder 07-028, 19-086 |
+| `◀▶≈` legt bei **jedem** Druck eine neue Zeile an: Eingabe = bisher angezeigtes Ergebnis + ↔, Ergebnis = andere Darstellung (exakt ↔ dezimal). Die dezimale Eingabe steht in voller Länge: `2.828427124746↔` → `2√2`. Auch Dezimalergebnisse: nach `1 ÷ 8 enter` ergibt die Taste die Zeile `0.125↔` = 1/8 (IMG_6392); ohne passenden Bruch entsteht ebenfalls eine neue Zeile, rechts steht dieselbe Dezimalzahl (1÷1001; 1÷999 wird noch zum Bruch, Philipp 30.12.). `2nd ◀▶≈` = f◀▶d. | IMG_5109–5112, HB-Bilder 07-028, 19-086 |
 
 ## 2.3 Modi (HB S. 3–4)
 

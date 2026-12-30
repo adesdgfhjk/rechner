@@ -395,11 +395,10 @@ export class Calc {
     const h = this.history[this.history.length - 1];
     if (h.value.t === 'cx' || /^-?\d+$/.test(h.text)) return;
     if (!isExact(h.value)) {
-      // Dezimalergebnis (z. B. 1÷8 = 0.125): neue Zeile 0.125↔ = 1/8 (IMG_6392). Gibt es keinen passenden Bruch, ändert sich nichts [offen]
+      // Dezimalergebnis (z. B. 1÷8 = 0.125): neue Zeile 0.125↔ = 1/8 (IMG_6392). Ohne passenden Bruch (Nenner über 1000) kommt ebenfalls eine neue Zeile, rechts dieselbe Zahl (Philipp am Gerät, 30.12.)
       const input = [...this.toLine(fullDec(h.value)), ch('↔')];
       try {
         const r = run(parse(toTokens(input)), this.env, this.numMode());
-        if (!isExact(r.value) || r.text === h.text) return;
         this.history.push({ input, value: r.value, text: r.text, toggled: true });
         if (this.history.length > 30) this.history.shift();
       } catch (err) { if (!(err instanceof CalcError)) throw err; }

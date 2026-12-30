@@ -656,7 +656,9 @@ describe('Tastenfolgen', () => {
     expect(c.history.map(h => c.displayText(h))).toEqual(['0.125', '1/8']);
     expect(c.history[1].input).toEqual(calc('0 dot 1 2 5 toggle').ed.line);
     keys(c, 'toggle'); expect(c.history.length).toBe(3); expect(c.displayText(c.history[2])).toBe('0.125');
-    expect(calc('1 div 1 0 0 1 enter toggle').history.length).toBe(1);
+    const d = calc('1 div 1 0 0 1 enter toggle'); // ohne passenden Bruch: neue Zeile mit derselben Zahl (Philipp 30.12.)
+    expect(d.history.map(h => d.displayText(h))).toEqual(['0.000999001', '0.000999001']);
+    expect(calc('1 div 9 9 9 enter toggle').history.length).toBe(2);
   });
   test('2nd quit aus Seite 2 der Folge: Hauptbildschirm, Verlauf bleibt', () => {
     const c = calc('5 enter clear data data left 3 enter 2nd mode');
