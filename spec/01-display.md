@@ -49,7 +49,7 @@ Alle Maße in LCD-Pixeln. Jedes Element ist eine Box mit Breite, Höhe über und
 | nDeriv | d über dx (klein, als Bruch), dann `(Ausdruck)`, dann senkrechter Strich und klein tiefgestellt `x=Wert`. Leere Felder als gepunktete Platzhalter | IMG_5008, IMG_5011 |
 | ∫ | Integralzeichen über die Zeilenhöhe, obere/untere Grenze klein rechts oben/unten, dann Integrand **in Klammern** und `dx` | IMG_5009, IMG_0480 |
 | logBASE leer | `log`, Cursor als kleiner Block in der Basis, `(⬚)` | IMG_5012 |
-| Summe, Produkt | Lehrbuchform. **[offen: Pixelfoto]** | – |
+| Summe, Produkt | Lehrbuchform. aus den Handbuch-Bildern 20-092/20-093 abgelesen | – |
 
 ## 1.4 Cursor (HB S. 2)
 
@@ -61,7 +61,7 @@ Alle Maße in LCD-Pixeln. Jedes Element ist eine Box mit Breite, Höhe über und
 | Platzhalter | Leeres Kästchen wie 1.3 | Leeres MathPrint-Element |
 | MathPrint-Cursor | Am Ende eines nicht leeren Feldes: gefüllter Block mit hell ausgespartem Pfeil ▶ (zeigt: ▶ verlässt das Element). Leeres aktives Feld: voller Block. | IMG_0483, IMG_0486 |
 
-Blinkrhythmus: **[offen: am Gerät messen, vorläufig 0,5 s an / 0,5 s aus]**.
+Blinkrhythmus: am Gerät gemessen: 1,038 s je Runde.
 
 Nach `enter` ist **kein Cursor** sichtbar, bis wieder eine Taste gedrückt wird. Nur bei leerem Speicher (nach Reset) blinkt der Cursor auf der leeren Zeile (Hinweis Philipp 11.12., IMG_0468).
 

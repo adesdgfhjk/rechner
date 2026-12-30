@@ -4,7 +4,14 @@ export const ERR_TEXT = {
   BAD_GUESS: ['Bad Guess'],
   HIGHEST_DEG: ['Highest degree', 'coefficient', 'cannot be zero.'], // HB S. 69
   NO_SOLUTION: ['No sign change', 'found.', 'Try new guess.'], // IMG_6157
-  NO_EQUATION: ['Equation', 'required'], // [offen]
+  MAX_ITER: ['Max iterations', 'reached.', 'Try new guess.'], // HB S. 77
+  SINGULARITY: ['Singularity'], // HB S. 78 nennt nur das deutsche Wort „Singularität“; englischer Text angenommen
+  INVALID_EQ: ['Invalid', 'equation'], // HB S. 76
+  CHANGE_MODE: ['Change mode', 'to DEC.'], // HB S. 74–75
+  FREQUENCY: ['Frequency:', 'Enter FREQ≥0'], // HB S. 76
+  PROBABILITY: ['Probability:', 'Enter 0≤p≤1'], // HB S. 77
+  MEAN: ['Mean:', 'Enter mu>0'], // HB S. 77
+  STEP0: ['Step size must', 'not be 0.'], // HB S. 78
   BREAK: ['Break'],
   DIM_MISMATCH: ['Dimension', 'mismatch'],
   DIV0: ['Division', 'by 0'],
@@ -12,9 +19,9 @@ export const ERR_TEXT = {
   TOO_LONG: ['Expression', 'is too long'],
   STATISTICS: ['Statistics'], // Statistik mit leerer oder unpassender Liste (IMG_5210)
   FORMULA: ['Formula'], // Listenformel verweist auf die eigene Liste (IMG_5201)
-  INPUT_NNINT: ['Input must be', 'non-negative', 'Integer'], // HB S. 68 [offen: Zeilenumbruch am Gerät]
+  INPUT_NNINT: ['Input must be', 'non-negative', 'Integer'], // HB S. 68, 76
   TRIALS: ['TRIALS:', 'Enter 0≤n≤49'], // HB S. 70
-  BOUNDS: ['Bounds:', 'Enter', 'LOWER≤UPPER'], // HB S. 66 [offen: Zeilenumbruch]
+  BOUNDS: ['Bounds:', 'Enter', 'LOWER≤UPPER'], // HB S. 66, 74
   AREA: ['Enter 0≤area≤1'], // HB S. 67
   SIGMA: ['Enter sigma>0'], // HB S. 67
   INPUT_REAL: ['Input', 'must be Real'],

@@ -26,8 +26,8 @@ export function cubicRoots(a: Real, b: Real, c: Real, d: Real): Real[] {
   const [A, B, C, D] = [a, b, c, d].map(num);
   const f = (x: number) => ((A * x + B) * x + C) * x + D;
   const bound = 1 + Math.max(Math.abs(B / A), Math.abs(C / A), Math.abs(D / A));
-  let r = solve1(f, 0, -bound, bound);
-  if (r === null) r = 0;
+  const start = solve1(f, 0, -bound, bound);
+  let r = typeof start === 'number' ? start : 0;
   for (let i = 0; i < 4; i++) { const df = (3 * A * r + 2 * B) * r + C; if (df !== 0) r -= f(r) / df; } // nachschärfen
   // Bruch mit kleinem Nenner, der die Gleichung genau erfüllt: exakt weiterrechnen
   const fr = nearFraction(r, 1e5);

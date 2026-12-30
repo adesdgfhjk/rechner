@@ -13,12 +13,22 @@ export const VAR: Font = { name: 'var', ...(varJ as any) };
 /** Mittlere Schrift der Umrechnungs-Untermenüs: 10 Zeilen, Breite je Zeichen */
 export const MEDIUM: Font = { name: 'medium', ...(mediumJ as any) };
 
+/** Kleine Schrift: Zeichen mit derselben Form wie ein vorhandenes (Hex-Ziffern, Konstantensymbole c, g, h, ε) */
+const SAME: Record<string, string> = { Ａ: 'A', Ｂ: 'B', Ｃ: 'C', Ｄ: 'D', Ｅ: 'E', Ｆ: 'F', '\ue000': 'c', '\ue001': 'g', '\ue002': 'h', '\ue004': 'ε', '\ue006': 'C' };
 const SPACE: Glyph = { t: 0, r: [], a: 0 };
 
+/** Zeichen, für die eine Form fehlte (die Tests verlangen, dass die Menge leer bleibt) */
+export const MISSING = new Set<string>();
 export function glyph(f: Font, ch: string): Glyph {
   if (ch === ' ') return { ...SPACE, a: f.cell };
   const g = f.glyphs[ch];
   if (g) return g;
+  if (ch === 'ᶜ') return SPACE; // unsichtbare Kennung der klassischen Eingabe (editor/classic.ts)
+  if (f === SMALL) {
+    if (SAME[ch]) return glyph(f, SAME[ch]);
+    if (MEDIUM.glyphs[ch]) return MEDIUM.glyphs[ch]; // gleiche Höhe
+  }
+  MISSING.add(f.name + ' ' + ch);
   // Fallback: Zeichen aus der großen Schrift oder Kästchen, damit Lücken sofort auffallen
   if (f !== BIG && BIG.glyphs[ch] && f.h === BIG.h) return BIG.glyphs[ch];
   const box = ['#'.repeat(f.cell - 2)].concat(Array(f.h - 2).fill('#' + '.'.repeat(f.cell - 4) + '#'), ['#'.repeat(f.cell - 2)]);

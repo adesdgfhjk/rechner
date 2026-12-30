@@ -76,7 +76,7 @@ Bedienung: Pfeile wählen, `enter` übernimmt, `clear` oder `2nd mode` (quit) zu
 | `2nd 8` (convert) | CONVERSIONS: 1:English-Metric 2:Temperature 3:Speed, Length 4:Pressure 5:Power, Energy. Untermenü: Titel invertiert, zwei Spalten in mittlerer Schrift (links hin, rechts zurück), 4 Zeilen je Seite, ↑ oben rechts immer, ↓ unten rechts bei weiteren Seiten. English-Metric: in/cm, ft/m, yd/m, mile/km · acre/m², gal US/L, gal UK/L, oz/gm · lb/kg. Temperature: °F/°C, °C/K. Speed, Length: km/h / m/s, LitYr/m, pc/m, Ang/m. Pressure: atm/Pa, mmHg/Pa. Power, Energy: J/kWh, J/cal, hp/kW. `enter` fügt ` a▶b` ans Ende der Eingabe, `clear` zurück zu CONVERSIONS. Ergebnis immer dezimal. | S. 69–71, HB-Bilder 69-339 … 71-346, IMG_5128–5131 |
 | `2nd π` (complex) | 1:∠ 2:polar angle 3:magnitude 4:▶r∠θ 5:▶a+bi 6:conjugate 7:real 8:imaginary | S. 72–73 |
 
-Exakte Schreibweise, Reiternamen und Zeilenumbrüche werden vor der Umsetzung je Menü per Foto geprüft. **[offen: Fotos aller Menüs, soweit noch nicht in Referenzfotos]**
+Exakte Schreibweise, Reiternamen und Zeilenumbrüche werden vor der Umsetzung je Menü per Foto geprüft. Erledigt: MATH, DMS, R◂▸P, COMPLEX, Konstanten (NAMES und UNITS) und Umrechnungen am 30.12. mit den Fotos verglichen (IMG_4840–4855, 5114–5133, 5173), keine Abweichung.
 
 ## 2.6 Anwendungen
 
@@ -178,7 +178,7 @@ Ein- und Ausgabe stehen in einer Zeile, es gibt keine Vorlagen mit Feldern. Jede
 - Listen werden gespeichert; Reset leert sie.
 - Lange Dezimalzahlen werden in der Zelle auf 60 Pixel Breite gerundet (Ziffer 8, Punkt 4 Pixel): 1÷3 steht als `0.333333`. Die Bearbeitungszeile zeigt den Wert der markierten Zelle in voller Länge: `L1(1)=0.3333333333333` (IMG_5193).
 - Beim erneuten Öffnen ist wieder L1(1) markiert, die Daten bleiben (IMG_5194).
-- **[offen]** ◀▶≈ und `sto` auf einer Zelle (6b); Editor nur im Modus DEC; Assistenten für Sort Sm-Lg und Sort Lg-Sm (kein Handbuch-Bild).
+- **[offen]** ◀▶≈ und `sto` auf einer Zelle (6b); Assistenten für Sort Sm-Lg und Sort Lg-Sm (kein Handbuch-Bild).
 
 ## 2.17 Dateneditor, Schritt 6b Teil 1: Assistenten Sortieren und Summe (HB S. 49–50, Bilder 50-232, 50-233; IMG_5195, IMG_5196)
 
@@ -198,7 +198,7 @@ Ein- und Ausgabe stehen in einer Zeile, es gibt keine Vorlagen mit Feldern. Jede
 - Die Formel wird Zeile für Zeile über die Länge der verwendeten Listen gerechnet; `▶f↔d` am Ende wandelt Brüche in Dezimalzahlen. Ändert sich eine verwendete Liste, rechnen die Formel-Listen nach.
 - Liste mit Formel: der Zellname unten ist invertiert, solange nichts getippt ist. `enter` auf einer Zelle mit Wert holt den Wert in die Bearbeitungszeile; mit `sto` und einer Variablen wird er gespeichert (Bild 51-241). Die Zellen einer Formel-Liste lassen sich nicht von Hand überschreiben oder löschen **[offen: am Gerät nicht geprüft]**.
 - FORMULA → 2–4 löscht die Formel einer Liste, 5 alle; die Werte bleiben stehen.
-- Verweis auf die eigene Liste: Fehler `Formula` (IMG_5201). Verschieden lange Listen in einer Formel: Dimension mismatch **[offen]**.
+- Verweis auf die eigene Liste: Fehler `Formula` (IMG_5201). Formel ohne L1, L2 oder L3: ebenfalls `Formula` (HB S. 76). Verschieden lange Listen in einer Formel: Dimension mismatch **[offen]**.
 - Klassische Zeile in kleiner Schrift: Malzeichen 10 px breit, Geteiltstrich 2 px stark, Variablen als gerade Buchstaben, Cursor-Block einen Pixel weiter links (Bilder 51-238, 51-241).
 - `2nd recall` ist im Listen-Bildschirm erlaubt und fügt den Variablenwert in die Bearbeitungszeile ein (Bild 51-242). ◀▶≈ auf einer markierten Zelle wechselt zwischen Bruch und Dezimalzahl (HB S. 48) **[offen: Anzeige am Gerät nicht geprüft]**.
 
@@ -223,7 +223,7 @@ Stand 14.12.: (a) bis (c) für **eine Liste** eingebaut – Menü `2nd data`, As
 ### Regressionen (HB S. 32–33, 40–41; Bilder 41-183 … 41-190 pixelgenau außer den unten genannten; IMG_5220–5222)
 - Menüeinträge mit kursivem x: `LinReg  ax+b`, `PropReg ax`, `RecipReg a/x+b`, `QuadraticReg`, `CubicReg`, `LnReg a+blnx`, `PwrReg ax^b`, `ExpReg ab^x`, `expReg ae^(bx)` (kursives e). Belegt sind LinReg, PwrReg, ExpReg, expReg (Bilder 41-183, 41-188); die Abstände der übrigen sind angenommen **[offen]**.
 - Assistent ohne Titel: `xDATA:`, `yDATA:`, `FREQ:`, `RegEQ→: NO f(x) g(x)`, unten links die Modellgleichung in mittlerer Schrift (`y=ax+b`, `y=ab^x` belegt), rechts `CALC`.
-- Ergebnisliste direkt nach CALC: nur die Regressionswerte, Titel `ax+b:L1,L2,1` (IMG_5221, IMG_5222: a, b, r², r). StatVars zeigt danach diese Werte und dahinter die Kennwerte der beiden Listen; ȳ steht damit an 9. Stelle (HB S. 41) **[offen: genaue Reihenfolge dahinter]**.
+- Ergebnisliste direkt nach CALC: nur die Regressionswerte, Titel `ax+b:L1,L2,1` (IMG_5221, IMG_5222: a, b, r², r). StatVars zeigt danach diese Werte und dahinter die Kennwerte der beiden Listen; ȳ steht damit an 9. Stelle (HB S. 41).
 - a, b, c, d, r², r, R² erscheinen mit der größten Genauigkeit, die in 12 Zeichen passt (Vorzeichen zählt mit); was über Spalte 16 hinausragt, schneidet der Bildrand ab (`r²=0.994360902`). Die App rundet auf 12 Zeichen wie auf den Fotos; die Handbuch-Bilder 40-178 und 40-179 zeigen in der letzten Stelle abgeschnittene Werte und sind deshalb nicht als Sollbilder aufgenommen.
 - Rechenwege: LinReg exakt wie 2-VAR STATS; PropReg a = Σxy/Σx²; RecipReg Gerade in 1/x; LnReg Gerade in ln x (a Achsenabschnitt, b Steigung); PwrReg Gerade in ln x und ln y; ExpReg und expReg Gerade in x und ln y; Quadratic/Cubic über die Normalgleichungen mit R². Prüfwert: ExpReg für {0…4}, {10,14,23,35,48} ergibt a = 9.8752598923, b = 1.4998307325 wie Bild 41-190.
 - `RegEQ→` f(x) oder g(x) speichert die Gleichung für die Funktionstabelle (Schritt 6e); bis dahin ohne sichtbare Wirkung.
@@ -259,14 +259,14 @@ Quellen: Handbuch S. 33–34 (Beschreibung), S. 42–43 (Beispiel, Bilder 42-196
 - Die mittlere Schrift der Assistenten hat ein eigenes G (in `SINGLE`). Das kleine v (in `invNormal`) ist vom Foto IMG_5244 abgelesen.
 - Listenseite bei ALL (IMG_5249): Leerzeile, `SAVE FOR 0≤x≤n`, darunter `SAVE TO: L1 L2 L3` mit L1 vorgewählt, CALC.
 - Ergebnisseite, am Gerät geprüft (Philipp 14.12., IMG_5248): `▼` von STORE nach unten, `▶` wechselt zwischen SOLVE AGAIN und QUIT, SOLVE AGAIN führt zur ersten Seite der Verteilung.
-- **[offen]** Grenze, ab der VALUE mit Exponent erscheint; ob x von Binomial und Poisson dasselbe Feld ist und ob mu/sigma zwischen den Normal-Funktionen geteilt werden; Fehlertexte bei p außerhalb 0…1, mu ≤ 0, leerer x-Liste; Zeilenumbruch der Fehlertexte; genaue Pixel der Feldseiten ohne Handbuch-Bild.
+- **[offen]** Grenze, ab der VALUE mit Exponent erscheint; ob x von Binomial und Poisson dasselbe Feld ist und ob mu/sigma zwischen den Normal-Funktionen geteilt werden; Fehlertext bei leerer x-Liste; genaue Pixel der Feldseiten ohne Handbuch-Bild.
 
 ## 2.21 Funktionstabelle (Schritt 6e, 14.12.2026)
 
 Quelle: Handbuch S. 51–53, Bilder 52-243 … 54-255 und 42-192 … 42-194 (alle 16 pixelgenau).
 
 - Taste `table`: Menü `FUNCTION TABLE` mit `1:Add/Edit Func`, `2:f(`, `3:g(` (Bild 53-250).
-- `f(` und `g(` fügen den Funktionsaufruf in die Rechenzeile ein; `f(8)` liefert den Wert, die Variable x bleibt unverändert (Bild 53-251). Nicht definierte Funktion → `Invalid function` **[offen]**.
+- `f(` und `g(` fügen den Funktionsaufruf in die Rechenzeile ein; `f(8)` liefert den Wert, die Variable x bleibt unverändert (Bild 53-251). Nicht definierte Funktion → `Invalid function` (HB S. 76).
 - Add/Edit Func: Seite `f(x)=`, dann Seite `g(x)=`, jeweils Rechenzeile in großer Schrift (MathPrint), Pfeile ▲▼ in der rechten Spalte. Die Klammern von `f(x)` sind die geraden der Textschrift. `enter`/`▼` weiter, `▲` zurück, `clear` leert die Funktion, `2nd quit` zum Hauptbildschirm. Beim Öffnen steht der Cursor am Zeilenanfang.
 - Zu lange Funktion (Bild 42-192): Ausschnitt bis Spalte 175, dahinter ein Dreieck (12 Zeilen, ab Spalte 175, zwei Zeilen über den Ziffern beginnend); um das Dreieck ist ein Bereich freigestellt.
 - TABLE SETUP (Bild 52-244): Titel `TABLE  SETUP` (zwei Leerstellen), Felder `Start=` und `Step=`, Zeile `Auto` (x = 1) und `x = ?` (x = 66), Schaltfläche CALC. `enter`/`▼` weiter; in der Auswahlzeile `◀▶` wählen, `enter` übernimmt und springt auf CALC. Werte bleiben bis zum Reset erhalten (Vorbelegung 0, 1, Auto).
@@ -310,7 +310,7 @@ Quellen: Handbuch S. 54–56, Bilder 55-256 … 56-268 (12 Bilder; 11 pixelgenau
 - Matrizen bleiben gespeichert; Reset löscht sie.
 - Am Gerät geprüft (IMG_6147–6153, 25.12.2026): EDIT hat drei Einträge mit `3:` (das Handbuch-Bild 55-256 zeigt `3↓`, das Gerät geht vor) und zeigt wie NAMES die Größe. Pfeile bewegen die Markierung in ihre Richtung (`▼` von (1,1) nach (2,1)); `enter` geht in Leserichtung weiter. Die Tastenfolge `1 ▼ 2 ▼ 3 ▼ 4 ▼` aus dem Handbuch passt dazu nicht. Ein Matrix-Ergebnis erzeugt im Protokoll einen Eintrag mit dem Ergebnis `[Ans]`. NAMES zeigt `[Ans] 2×2`. Eine 3×3-Matrix füllt die Bildbreite, wie gebaut.
 - Die Menüs matrix und vector lassen sich direkt aus dem Matrix-Bildschirm öffnen (Handbuch S. 57).
-- **[offen]** `◀▶≈` in einer Zelle; Verhalten beim Verkleinern; Fehlertext bei nicht quadratischer Matrix (jetzt `Invalid Dimension`); Pivotwahl bei ref; das Malkreuz der Größenangabe ist vom Foto abgelesen.
+- **[offen]** `◀▶≈` in einer Zelle; Verhalten beim Verkleinern; Pivotwahl bei ref; das Malkreuz der Größenangabe ist vom Foto abgelesen.
 
 ## 2.24 Vektoren (Schritt 7b, 25.12.2026)
 
@@ -335,7 +335,7 @@ Quelle: Handbuch S. 59–60, Bilder 59-281 … 60-290 (alle 10 pixelgenau).
 - Lösungsseite (Bilder 60-289, 60-290): Titel `NUMERIC SOLVER SOLUTION`, `b=Wert` in großer Schrift mit fester Grundlinie (Ziffern in den Zeilen 23–36), 13 Stellen, reicht bis an den Bildrand; unten `LEFT-RIGHT=` und die Differenz beider Seiten. `◀▶≈` schaltet auf den Bruch um, wenn die Lösung ein Bruch mit kleinem Nenner ist, der die Gleichung genau erfüllt. Die Lösung steht danach in der Variablen.
 - Verfahren (`eval/solve.ts`): Sekantenschritte vom Startwert (dem gespeicherten Wert der Lösungsvariablen), sonst Suche nach einem Vorzeichenwechsel in wachsenden Schritten innerhalb der Grenzen, dann Regula falsi. Das Verfahren des Geräts ist nicht dokumentiert; bei mehreren Lösungen kann die App eine andere finden als das Gerät.
 - Am Gerät geprüft (IMG_6157–6159, Philipp 25.12.): keine Lösung → `No sign change found. Try new guess.` (drei Zeilen). `clear` leert nur die Seite der Gleichung, in der der Cursor steht; beim Öffnen steht er links. Eine Lösung, die länger ist als die Zeile, endet nach ganzen Zeichen mit einem Dreieck (`x=⁻1.4142135623▸`). Vom Startwert −5 findet x² = 2 die negative Lösung, LEFT-RIGHT = 0. Nach der Lösung folgt mit `enter` die Seite `NUMERIC SOLVER` mit `SOLVE AGAIN` (pulsiert) und `QUIT` in der dritten Zeile.
-- **[offen]** Gleichung ohne Variable oder mit leerer Seite (jetzt bleibt `enter` wirkungslos); genaue Pixel des Dreiecks auf der Lösungsseite; Verfahren bei mehreren Lösungen.
+- **[offen]** genaue Pixel des Dreiecks auf der Lösungsseite; Verfahren bei mehreren Lösungen.
 
 ## 2.26 Polynom-Löser: `2nd` `cos` (Schritt 7d, 25.12.2026)
 

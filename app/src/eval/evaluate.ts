@@ -197,6 +197,8 @@ function evalR(n: Node, env: Env): Real {
     case 'num': {
       // in HEX/BIN/OCT sind Zahlen ohne Kennbuchstabe Ziffern des eingestellten Systems
       if (env.base !== 'dec') { if (!/^\d+$/.test(n.s)) throw new CalcError('SYNTAX'); return R.int(parseBase(n.s, env.base)); }
+      // zwei Kommas, Komma im Exponenten, Exponent ohne Ziffern (1.2.3, 1ᴇ.5, 1ᴇᴇ5): Syntaxfehler
+      if (!/^(\d+\.?\d*|\.\d+)(E-?\d+)?$/.test(n.s)) throw new CalcError('SYNTAX');
       const v = Dec.parse(n.s);
       // Ganze Zahlen und Zahlen ohne Komma sind exakt; Dezimalpunkt macht dezimal (HB S. 14)
       if (n.s.includes('.') || n.s.includes('E')) {

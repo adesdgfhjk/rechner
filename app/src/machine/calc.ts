@@ -242,6 +242,7 @@ export class Calc {
       if (k === 'enter') { this.pasteSel(); return; }
       if (k === 'clear' || k === 'left' || k === 'right') { this.histSel = null; if (k === 'clear') return; }
     }
+    if (this.needsDec(k, second)) return;
     if (second) return this.homeSecond(k);
     if (/^[0-9]$/.test(k)) return this.typeChar(k);
     const multi = this.variants(k);
@@ -305,6 +306,17 @@ export class Calc {
     }
   }
 
+  /** Apps, die nur im Modus DEC verfügbar sind (HB S. 74–75): Tasten ohne und mit 2nd */
+  private needsDec(k: Key, second: boolean): boolean {
+    if (this.mode.base === 'dec' || this.screen !== 'home') return false;
+    const keys: Key[] = second ? ['table', '8', 'data', 'sin', 'cos', 'tan', 'math', 'ee'] : ['table', 'data'];
+    if (!keys.includes(k)) return false;
+    this.leaveHist();
+    this.ret = 'home';
+    this.error = { code: 'CHANGE_MODE' };
+    this.screen = 'error';
+    return true;
+  }
   private homeSecond(k: Key) {
     const e = this.ed;
     switch (k) {
@@ -438,7 +450,12 @@ export class Calc {
   }
 
   private errorKey(k: Key, second: boolean) {
-    if (second && k === 'mode') { this.screen = this.ret; this.error = null; this.ed.clear(); return; }
+    if (second && k === 'mode') {
+      // quit führt immer zum Hauptbildschirm (HB S. 74): eine App, zu der clear zurückkehren würde, wird dabei verlassen
+      this.screen = this.ret; this.error = null;
+      if (this.ret === 'home') this.ed.clear(); else { this.press('2nd'); this.press('mode'); }
+      return;
+    }
     if (k === 'clear' || k === 'left' || k === 'right' || k === 'del') { this.screen = this.ret; this.error = null; return; }
   }
 
@@ -1143,11 +1160,13 @@ export class Calc {
     if (ns.step === 'eq') {
       if (!second && (k === 'enter' || k === 'down')) {
         const [l, r] = this.nsSides();
-        if (!l.length || !r.length) return;
+        // leere Seite oder keine Variable (1000=10000): Fehler, clear führt zur Gleichung zurück (HB S. 74, 76)
+        const bad = () => { this.ret = 'nsolv'; this.error = { code: 'INVALID_EQ' }; this.screen = 'error'; };
+        if (!l.length || !r.length) return bad();
         const used: string[] = [];
         const walk = (ln: Line) => ln.forEach(n => { if (is2D(n)) n.k.forEach(walk); else if (n.s.length === 1 && 'xyztabcd'.includes(n.s) && !used.includes(n.s)) used.push(n.s); });
         walk(l); walk(r);
-        if (!used.length) return; // ohne Variable gibt es nichts zu lösen [offen: Meldung am Gerät]
+        if (!used.length) return bad();
         ns.vars = used; ns.target = 0;
         this.nsVarEds = used.map(v => { const e = new Editor(), val = this.env.vars[v]; e.load(this.toLine(isExact(val) ? formatReal(val, this.numMode()) : fullDec(val))); return e; });
         return this.nsVarPage(0);
@@ -1194,8 +1213,9 @@ export class Calc {
       // Differenz linke − rechte Seite an der Stelle v; exakt, solange v exakt ist
       const diff = (v: Real): Real => { this.env.vars[name] = v; const a = run(pl, this.env, this.numMode()).value, b = run(pr, this.env, this.numMode()).value; if (a.t === 'cx' || b.t === 'cx') throw new CalcError('DOMAIN'); return sub(a, b); };
       const f = (x: number) => { try { return numOf(diff(realOf(x))); } catch (err) { if (err instanceof CalcError) return NaN; throw err; } };
+      if (numOf(old) < lo || numOf(old) > hi) throw new CalcError('BAD_GUESS'); // Startwert außerhalb der Grenzen (HB S. 74)
       const x = solve1(f, numOf(old), lo, hi);
-      if (x === null) throw new CalcError('NO_SOLUTION');
+      if (typeof x !== 'number') throw new CalcError(x);
       // Lösung, die ein Bruch mit kleinem Nenner ist und die Gleichung genau erfüllt, wird als Bruch gespeichert (HB-Bild 60-290: 149⁄24)
       let value: Real = realOf(x), exact = false;
       const fr = nearFraction(x);
@@ -1573,7 +1593,7 @@ export class Calc {
   /** Wert von f oder g an der Stelle x; die Variable x bleibt unverändert */
   private callFn(name: 'f' | 'g', x: Real): Real {
     const line = this.funcEds[name === 'f' ? 0 : 1].line;
-    if (!line.length) throw new CalcError('INVALID_FUNC'); // [offen: Fehlertext bei nicht definierter Funktion]
+    if (!line.length) throw new CalcError('INVALID_FUNC'); // HB S. 76
     const old = this.env.vars.x;
     try {
       this.env.vars.x = x;
@@ -1667,7 +1687,7 @@ export class Calc {
   }
   /** Spalten der Ansicht: definierte Funktionen in der Reihenfolge f, g */
   tableCols(): ('f' | 'g')[] { return (['f', 'g'] as const).filter((_, i) => !this.funcEds[i].isEmpty()); }
-  /** Zellentext einer Funktion in Zeile i; Fehler bei der Auswertung erscheinen als Text [offen: Anzeige am Gerät] */
+  /** Zellentext einer Funktion in Zeile i; Fehler bei der Auswertung erscheinen als „Error“ in der Zelle (IMG_5265) */
   tableCell(name: 'f' | 'g', i: number): string {
     const x = this.tableX(i);
     if (x === null) return '';
@@ -1821,13 +1841,13 @@ export class Calc {
     const cdf = this.distName.endsWith('cdf');
     if (this.distKind === 'binom') {
       const n = this.distNN(this.distNum('n')), p = numOf(this.distNum('p'));
-      if (p < 0 || p > 1) throw new CalcError('DOMAIN'); // [offen: Fehlertext am Gerät]
+      if (p < 0 || p > 1) throw new CalcError('PROBABILITY'); // HB S. 77
       if (this.distMode === 2 && n > 49) throw new CalcError('TRIALS');
       this.distN = n;
       return x => (cdf ? binomCdf(n, p, x) : binomPdf(n, p, x));
     }
     const mu = numOf(this.distNum('pmu'));
-    if (mu <= 0) throw new CalcError('DOMAIN'); // [offen: Fehlertext am Gerät]
+    if (mu <= 0) throw new CalcError('MEAN'); // HB S. 77
     return x => (cdf ? poissonCdf(mu, x) : poissonPdf(mu, x));
   }
   private distN = 0;
@@ -1920,7 +1940,7 @@ export class Calc {
       this.env.cmode = this.mode.complex;
       const val = (l: Line) => { const v = run(parse(toTokens(l)), this.env, this.numMode()).value; if (v.t === 'cx') throw new CalcError('DATA_TYPE'); return v; };
       const start = val(lines[1]), end = val(lines[2]), step = val(lines[3]);
-      if (sign(step) === 0) throw new CalcError('DOMAIN');
+      if (sign(step) === 0) throw new CalcError('STEP0'); // HB S. 78
       const out: Real[] = [];
       for (let x: Real = start; sign(step) > 0 ? cmp(x, end) <= 0 : cmp(x, end) >= 0; x = add(x, step)) {
         if (out.length >= 50) throw new CalcError('LIST_DIM');
@@ -2039,7 +2059,8 @@ export class Calc {
     const name = (n: Line[number]) => (!is2D(n) && /^L[123]$/.test(n.s) ? n.s : '');
     try {
       // eine Formel darf nicht auf ihre eigene Liste verweisen (HB S. 48): Fehler Formula (IMG_5201)
-      if (line.some(n => name(n) === `L${c + 1}`)) throw new CalcError('FORMULA');
+      // … und muss mindestens eine Liste enthalten (HB S. 76)
+      if (line.some(n => name(n) === `L${c + 1}`) || (line.length && !line.some(n => name(n)))) throw new CalcError('FORMULA');
       this.formulas[c] = line.length ? line : null;
       this.recalc(true);
       this.dataFormula = false;

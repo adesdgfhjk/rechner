@@ -17,7 +17,7 @@ const sub = (a: Real, b: Real) => add(a, mul(b, R.int(-1)));
 export function oneVar(xs: Real[], freq: Real[] | null): [string, Real | 'Error'][] {
   if (!xs.length || (freq && freq.length !== xs.length)) throw new CalcError('STATISTICS');
   const f = freq ?? xs.map(() => R.int(1));
-  if (f.some(w => sign(w) < 0)) throw new CalcError('DOMAIN');
+  if (f.some(w => sign(w) < 0)) throw new CalcError('FREQUENCY'); // HB S. 76
   let n: Real = R.int(0), sx: Real = R.int(0), sxx: Real = R.int(0);
   xs.forEach((x, i) => { n = add(n, f[i]); sx = add(sx, mul(f[i], x)); sxx = add(sxx, mul(f[i], mul(x, x))); });
   if (sign(n) <= 0) throw new CalcError('DOMAIN');
@@ -58,7 +58,7 @@ export function oneVar(xs: Real[], freq: Real[] | null): [string, Real | 'Error'
 export function twoVar(xs: Real[], ys: Real[], freq: Real[] | null): [string, Real | null][] {
   if (!xs.length || xs.length !== ys.length || (freq && freq.length !== xs.length)) throw new CalcError('STATISTICS');
   const f = freq ?? xs.map(() => R.int(1));
-  if (f.some(w => sign(w) < 0)) throw new CalcError('DOMAIN');
+  if (f.some(w => sign(w) < 0)) throw new CalcError('FREQUENCY'); // HB S. 76
   const Z = R.int(0);
   let n: Real = Z, sx: Real = Z, sxx: Real = Z, sy: Real = Z, syy: Real = Z, sxy: Real = Z;
   xs.forEach((x, i) => {

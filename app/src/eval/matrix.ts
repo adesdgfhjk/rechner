@@ -38,7 +38,7 @@ export function matMul(a: Mat, b: Mat): Mat {
   return a.map(r => b[0].map((_, j) => r.reduce<Real>((s, x, k) => add(s, mul(x, b[k][j])), ZERO)));
 }
 export const transpose = (a: Mat): Mat => a[0].map((_, j) => a.map(r => r[j]));
-const square = (a: Mat) => { if (a.length !== a[0].length) throw new CalcError('INVALID_DIM'); }; // [offen: Fehlertext am Gerät]
+const square = (a: Mat) => { if (a.length !== a[0].length) throw new CalcError('INVALID_DIM'); }; // HB S. 76
 export function det(a: Mat): Real {
   square(a);
   if (a.length === 1) return a[0][0];

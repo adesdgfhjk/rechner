@@ -1,6 +1,8 @@
 // Testkatalog über Tastenfolgen (Spezifikation 05), Ausgabe wie auf dem Display
 import { Calc, Key } from '../src/machine/calc';
 import { render } from '../src/machine/screen';
+import { ERR_TEXT } from '../src/num/errors';
+import { BIG, textWidth } from '../src/lcd/font';
 
 /** Tastenfolge: Leerzeichen-getrennt; Ziffernfolgen werden zerlegt; 2nd als "2nd" */
 function keys(c: Calc, seq: string) {
@@ -337,14 +339,14 @@ describe('Tastenfolgen', () => {
     keys(c, 'xvar enter'); expect(last(c)).toBe('1/2');
     // die Gleichung bleibt gespeichert; clear leert sie
     keys(c, '2nd sin enter'); expect(c.ns.step).toBe('var'); expect(c.ns.vars).toEqual(['x', 'a', 'b']);
-    keys(c, 'up clear enter'); expect(c.ns.step).toBe('eq'); // linke Seite leer: enter bleibt auf der Seite
+    keys(c, 'up clear enter'); expect(c.error!.code).toBe('INVALID_EQ'); keys(c, 'clear'); expect(c.screen).toBe('nsolv'); expect(c.ns.step).toBe('eq'); // linke Seite leer (HB S. 76)
     expect((c.nsEq.line[0] as { k: unknown[][] }).k.map(k => k.length)).toEqual([0, 4]); // clear leert nur die Seite mit dem Cursor
     keys(c, '2nd mode'); expect(c.screen).toBe('home');
     // x² = 2: Startwert 1 → positive Lösung; mit Grenzen [−10, 0] die negative
     const Q = '2nd sin xvar sq right 2 enter ';
     const p = calc(Q + '1 enter enter down down enter');
     expect(c.valueText.call(p, p.ns.sol!.value)).toBe('1.414213562373'); expect(p.ns.sol!.exact).toBe(false);
-    const n = calc(Q + '1 enter enter neg 10 enter 0 enter enter');
+    const n = calc(Q + 'neg 3 enter enter neg 10 enter 0 enter enter'); // der Startwert muss in den Grenzen liegen (HB S. 74)
     expect(n.valueText(n.ns.sol!.value)).toBe('-1.414213562373');
     // nach der Lösung: SOLVE AGAIN / QUIT (IMG_6159)
     keys(n, 'enter'); expect(n.ns.step).toBe('again'); keys(n, 'up'); expect(n.ns.step).toBe('sol');
@@ -357,6 +359,28 @@ describe('Tastenfolgen', () => {
     expect(calc(Q + '1 enter enter 5 enter 0 enter enter').error!.code).toBe('BOUNDS');
     // der Cursor lässt sich nicht aus der Gleichung bewegen, die Gleichung nicht löschen
     const g = calc('2nd sin left left del del right right right right'); expect(g.nsEq.line.length).toBe(1); expect(g.nsEq.cur.path.length).toBe(1);
+  });
+  test('Fehlermeldungen des Handbuchs (HB S. 74–78)', () => {
+    const err = (s: string) => calc(s).error?.code;
+    // Gleichungslöser: ohne Variable, Startwert außerhalb der Grenzen, Polstelle
+    expect(err('2nd sin 1 right 2 enter')).toBe('INVALID_EQ');
+    const q = calc('2nd sin 1 right 2 enter 2nd mode'); expect(q.screen).toBe('home'); expect(q.ed.isEmpty()).toBe(true);
+    expect(err('2nd sin xvar sq right 2 enter 9 enter enter 0 enter 5 enter enter')).toBe('BAD_GUESS');
+    expect(err('2nd sin 1 div xvar right 0 enter 0 enter enter down down enter')).toBe('SINGULARITY');
+    expect(err('2nd sin 1 div xvar right 0 enter 1 enter enter neg 1 enter 2 enter enter')).not.toBe(undefined);
+    // Listenformel ohne Listennamen
+    expect(err('data data right 1 5 enter')).toBe('FORMULA');
+    // Verteilungen, Häufigkeiten, Folge
+    expect(err('2nd data right 4 enter 5 enter 2 enter 1 enter enter')).toBe('PROBABILITY');
+    expect(err('2nd data right 6 enter 0 enter 3 enter enter')).toBe('MEAN');
+    expect(err('data 5 enter 6 enter right neg 1 enter 2 enter 2nd mode 2nd data 2 enter right right enter enter')).toBe('FREQUENCY');
+    expect(err('data data left 3 enter xvar enter 1 enter 5 enter 0 enter enter')).toBe('STEP0');
+    // Apps, die es nur im Modus DEC gibt
+    const HEX = 'mode down down down down right enter clear ';
+    for (const s of ['table', 'data', '2nd table', '2nd 8', '2nd data', '2nd sin', '2nd cos', '2nd tan', '2nd math', '2nd ee']) expect(err(HEX + s)).toBe('CHANGE_MODE');
+    const h = calc(HEX + '1 2 data clear'); expect(h.screen).toBe('home'); expect(h.ed.line.length).toBe(2); // Eingabe bleibt
+    expect(err(HEX + 'math')).toBe(undefined); expect(err('data')).toBe(undefined);
+    for (const l of Object.values(ERR_TEXT)) for (const t of l) expect(textWidth(BIG, t)).toBeLessThanOrEqual(192);
   });
   test('Polynom-Löser: 2nd cos (HB S. 60–61)', () => {
     const roots = (c: ReturnType<typeof calc>) => c.ps.roots.map((_, i) => c.psRootText(i));

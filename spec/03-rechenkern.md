@@ -27,7 +27,7 @@ Regeln:
 | SCI | Eine Stelle vor dem Komma + E-Exponent. Gilt auch für ganze Zahlen (2ᴇ5) und Null (0ᴇ0); Brüche bleiben Brüche (HB-Bilder 12-053, 17-074, 17-076) |
 | ENG | Mantisse 1–999, Exponent Vielfaches von 3 |
 | FIX 0–9 | Feste Nachkommastellen, gerundet |
-| Dezimalpunkt | Punkt `.`; führende Null bei 0,x **[offen: Gerät zeigt „0.036…“ (IMG_4987) – Ergebnis ja; Eingabe „.5“ bleibt „.5“]** |
+| Dezimalpunkt | Punkt `.`; führende Null bei 0,x beim Ergebnis (IMG_4987); die Eingabe „.5“ bleibt „.5“ |
 
 ## 3.3 Rangfolge (EOS, HB S. 8–9)
 
@@ -66,7 +66,7 @@ Gleiche Ebene: links nach rechts. Endoperatoren (▶Bin, ▶DMS, ▶Pfactor, ▶
 | Matrizen | + − × Skalar, det, Transponierte, Inverse, ref, rref | |
 | Vektoren | + − Skalar, DotP, CrossP, norm | |
 | Löser | numerisch, Polynom Grad 2/3, LGS 2×2/3×3 | |
-| Zahlensysteme | HEX BIN OCT DEC, and or xor xnor not 2's nand | Wortbreiten HEX mindestens 32 Bit ohne Vorzeichen: FFFFFFFFh = 4294967295 (Philipp 30.12.) **[offen: Grenze darüber, BIN]** |
+| Zahlensysteme | HEX BIN OCT DEC, and or xor xnor not 2's nand | Wortbreiten HEX mindestens 32 Bit ohne Vorzeichen: FFFFFFFFh = 4294967295 (Philipp 30.12.) ; Wortbreiten HEX 40, OCT 30, BIN 10 Bit nach HB-Bildern 66-325/66-326 |
 | Komplex | ∠, angle, abs, ▶r∠θ, ▶a+bi, conj, real, imag | |
 | Konstanten | 20 Werte wie HB S. 68–69 (c, g, h, NA, R, me, mp, mn, mμ, G, F, a0, re, k, e, u, atm, ε0, μ0, Cc) | Werte genau wie HB |
 | Umrechnungen | 20 Paare (40 Richtungen) HB S. 69–70 | Faktoren aus HB-Tabellen bzw. Normwerten |
