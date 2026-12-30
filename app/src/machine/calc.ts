@@ -736,7 +736,7 @@ export class Calc {
     cur.r = Math.max(0, Math.min(cur.r + dr, this.lists[cur.c].length, 49));
     this.dataScroll();
   }
-  /** unterste Zeile zeigt den Bruch der markierten Zelle als Dezimalzahl */
+  /** unterste Zeile (Listen, Matrix, Vektor) zeigt den Bruch der markierten Zelle als Dezimalzahl */
   dataDec = false;
   private dataKey(k: Key, second: boolean, wasMulti: { key: Key; idx: number } | null) {
     const editing = !this.ed.isEmpty(), cur = this.dataCur, L = this.lists[cur.c], wasDec = this.dataDec;
@@ -1010,7 +1010,10 @@ export class Calc {
     }
   }
   private matrixKey(k: Key, second: boolean, wasMulti: { key: Key; idx: number } | null) {
-    const x = this.mx, m = this.mxMat(), rows = m.length, cols = m[0].length;
+    const x = this.mx, m = this.mxMat(), rows = m.length, cols = m[0].length, wasDec = this.dataDec;
+    this.dataDec = false;
+    // ◀▶≈ zeigt den Bruch der markierten Zelle unten als Dezimalzahl, wie im Listen-Bildschirm (Philipp am Gerät, 30.12.)
+    if (k === 'toggle' && !second && this.ed.isEmpty()) { if (isExact(m[x.r][x.c])) this.dataDec = !wasDec; return; }
     if (second && k === 'mode') { this.ed.clear(); return this.mxExit(); }
     // Die Menüs matrix und vector lassen sich direkt aus dem Bildschirm öffnen (HB S. 57: [v] gleich nach [u] definieren)
     if (second && (k === 'math' || k === 'ee')) { this.ed.clear(); this.mxExit(); return this.openMenu(k === 'math' ? 'matrix' : 'vector'); }

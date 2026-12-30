@@ -310,7 +310,8 @@ Quellen: Handbuch S. 54–56, Bilder 55-256 … 56-268 (12 Bilder; 11 pixelgenau
 - Matrizen bleiben gespeichert; Reset löscht sie.
 - Am Gerät geprüft (IMG_6147–6153, 25.12.2026): EDIT hat drei Einträge mit `3:` (das Handbuch-Bild 55-256 zeigt `3↓`, das Gerät geht vor) und zeigt wie NAMES die Größe. Pfeile bewegen die Markierung in ihre Richtung (`▼` von (1,1) nach (2,1)); `enter` geht in Leserichtung weiter. Die Tastenfolge `1 ▼ 2 ▼ 3 ▼ 4 ▼` aus dem Handbuch passt dazu nicht. Ein Matrix-Ergebnis erzeugt im Protokoll einen Eintrag mit dem Ergebnis `[Ans]`. NAMES zeigt `[Ans] 2×2`. Eine 3×3-Matrix füllt die Bildbreite, wie gebaut.
 - Die Menüs matrix und vector lassen sich direkt aus dem Matrix-Bildschirm öffnen (Handbuch S. 57).
-- **[offen]** `◀▶≈` in einer Zelle; Verhalten beim Verkleinern; Pivotwahl bei ref; das Malkreuz der Größenangabe ist vom Foto abgelesen.
+- `◀▶≈` auf einer Zelle zeigt den Bruch in der untersten Zeile als Dezimalzahl, wie im Listen-Bildschirm (Philipp 30.12.); für Vektoren ebenso angenommen.
+- **[offen]** Verhalten beim Verkleinern; Pivotwahl bei ref; das Malkreuz der Größenangabe ist vom Foto abgelesen.
 
 ## 2.24 Vektoren (Schritt 7b, 25.12.2026)
 
@@ -322,7 +323,7 @@ Quelle: Handbuch S. 56–59, Bilder 58-269 … 59-280 (12 Bilder; 11 pixelgenau,
 - Rechnen: Vektor ± Vektor, Zahl × Vektor, Matrix × Vektor (Vektor als Spalte), DotP, CrossP, norm; exakt (norm([2 3]) = √13). `[Ans]` ist das letzte Matrix- oder Vektor-Ergebnis.
 - Fehler: `Dimension mismatch`, `Undefined`, `Invalid data type` (z. B. Vektor × Vektor).
 - Am Gerät geprüft (IMG_6154–6156): Das Menü zeigt `[u] dim=1`; das w im Vektor-Bildschirm ist 10 Pixel breit (Index ab x = 13) und nach der Nahaufnahme gezeichnet; `CrossP` mit Vektoren verschiedener Dimension meldet `Invalid dimension` (zwei Zeilen, kleines d).
-- **[offen]** Kreuzprodukt zweier zweidimensionaler Vektoren (jetzt mit z = 0 gerechnet, Ergebnis dreidimensional); `◀▶≈` in einer Zelle.
+- **[offen]** Kreuzprodukt zweier zweidimensionaler Vektoren (jetzt mit z = 0 gerechnet, Ergebnis dreidimensional).
 
 ## 2.25 Numerischer Gleichungslöser: `2nd` `sin` (Schritt 7c, 25.12.2026)
 

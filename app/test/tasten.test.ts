@@ -381,6 +381,11 @@ describe('Tastenfolgen', () => {
     expect(err(HEX + 'math')).toBe(undefined); expect(err('data')).toBe(undefined);
     for (const l of Object.values(ERR_TEXT)) for (const t of l) expect(textWidth(BIG, t)).toBeLessThanOrEqual(192);
   });
+  test('◂▸≈ in einer Matrix-Zelle: Dezimalzahl nur unten (Philipp 30.12.)', () => {
+    const c = calc('2nd math left enter down down enter 1 frac 3 enter toggle');
+    expect(c.dataDec).toBe(true); expect(c.cellFull(c.mxMat()[0][0])).toBe('1/3');
+    keys(c, 'enter'); expect(c.dataDec).toBe(false);
+  });
   test('Wert in einer Formel-Liste überschreiben: Zelle neu, Formel weg (IMG_6405)', () => {
     const c = calc('data data 4 1 enter 2 enter right data right 1 data 1 add 1 enter enter 9 enter');
     expect(c.lists[1].map(v => c.cellText(v))).toEqual(['9', '3']);

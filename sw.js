@@ -1,7 +1,7 @@
 // Offline-Speicher der App (Spezifikation 06, 6.4). Vorlage: vite.config.ts setzt VERSION, FILES und ENTRY beim Bauen ein.
-const VERSION = 'dcc170412d39';
-const FILES = ["./","assets/index-bZs8QtMI.js","icon-180-v2.png","icon-512-v2.png","manifest.webmanifest"]; // alle Dateien der App, './' ist die Startseite
-const ENTRY = 'assets/index-bZs8QtMI.js'; // Programmdatei, auf die die Startseite verweisen muss
+const VERSION = 'c80c9e27038a';
+const FILES = ["./","assets/index-CA5Gh0Q3.js","icon-180-v2.png","icon-512-v2.png","manifest.webmanifest"]; // alle Dateien der App, './' ist die Startseite
+const ENTRY = 'assets/index-CA5Gh0Q3.js'; // Programmdatei, auf die die Startseite verweisen muss
 // Die App liegt an zwei Adressen (/rechner/ und /rechner/v2/); jede hat ihren eigenen Speicher
 const HOME = new URL(self.registration.scope).pathname;
 const PREFIX = 'rechner-offline|' + HOME + '|';

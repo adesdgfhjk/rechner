@@ -364,7 +364,7 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
     if (x.view) fb.invert(0, 52, eq + 7, 12);
     const vx = eq + 8;
     if (!c.ed.isEmpty()) { const b = layoutLine(c.ed.line, 'small', { cur: c.ed.cur, blinkOff, insert: c.ed.insert }); b.draw(fb, vx, 53 + b.asc); }
-    else drawText(fb, SMALL, classicText(c.cellFull(m[x.r][x.c])), vx, 53);
+    else drawText(fb, SMALL, classicText(c.dataDec ? fullDec(m[x.r][x.c]) : c.cellFull(m[x.r][x.c])), vx, 53);
     return { fb, status };
   }
   if (c.screen === 'table') {
