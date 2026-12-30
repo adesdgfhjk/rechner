@@ -10,7 +10,8 @@ Quelle: Handbuch (HB), ergänzt um Fotos. Jede Anwendung hat einen eigenen Absch
 | Mehrfachbelegung: wiederholtes Drücken wechselt die Funktion an der Cursorstelle. ▶ beendet. Tasten: `x yzt abcd`, `sin`, `cos`, `tan`, `ln log`, `e□ 10□`, `! nCr nPr`, `π e i`. | HB S. 5 |
 | `on` schaltet ein bzw. bricht laufende Berechnung ab (Fehler „Break“). `2nd on` = aus. Beim Wiedereinschalten bleiben Anzeige, Verlauf, Einstellungen, Speicher erhalten. | HB S. 1 |
 | Automatische Abschaltung nach ca. 3 min: in der App **nicht** nachgebildet (App-Sitzung bleibt). Zustand wird beim Schließen gespeichert. | HB S. 1, Entscheidung |
-| Kontrast: `2nd −` (◀◐) dunkler/heller über `2nd +` (◐▶). In der App ändert das die Pixelfarbe in Stufen. | HB S. 1, Tastenbeschriftung |
+| Kontrast: `2nd` `+` (◐▶) macht die Anzeige eine Stufe dunkler, `2nd` `−` (◀◐) eine Stufe heller. Je Stufe muss `2nd` neu gedrückt werden. | HB S. 1, Tastenbeschriftung |
+| Kontrast in der App: neun Stufen (−4 … +4, Anfang 0 = bisheriges Aussehen); an den Enden passiert nichts mehr. Heller: Pixel und Statuszeile werden blasser, bleiben aber lesbar. Dunkler: Pixel fast schwarz, die nicht gesetzten Pixel scheinen durch. Die Stufe wird gespeichert. Wirkt auf jedem Bildschirm und ändert sonst nichts (Eingabe, Menü, Meldung bleiben). [offen: Zahl der Stufen am Gerät, Aussehen der Endstufen, ob Reset den Kontrast zurückstellt – jetzt bleibt er] | Entscheidung |
 | Tastenfeedback: kurzes optisches Eindrücken. Vibration ist in iOS-Safari nicht verfügbar. | Technische Grenze |
 
 ## 2.2 Editor (Hauptbildschirm)

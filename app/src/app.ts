@@ -1,7 +1,7 @@
 // App: verbindet Rechenautomat, Pixeldisplay und Tastatur (Spezifikation 04, 4.5)
 import { Calc, Key } from './machine/calc';
 import { render } from './machine/screen';
-import { paint } from './lcd/render';
+import { contrastStyle, paint } from './lcd/render';
 import { KEYS, LABELS, NAV, VIEW } from './keypad/traced';
 import { load, save } from './machine/store';
 
@@ -121,7 +121,9 @@ function draw() {
   const { fb, status } = render(calc, false);
   const off = alpha < 1 ? render(calc, true).fb : undefined;
   const scr = document.getElementById('screen')!, cs = getComputedStyle(scr);
-  paint(lcd, fb, undefined, scr.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), off, alpha);
+  const look = contrastStyle(calc.contrast);
+  scr.style.setProperty('--ink', look.ink);
+  paint(lcd, fb, look, scr.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), off, alpha);
   st('s2nd').style.visibility = status.second ? 'visible' : 'hidden';
   st('sfix').style.visibility = status.fix ? 'visible' : 'hidden';
   // feste Felder der Statuszeile: nur ein- und ausschalten
@@ -274,6 +276,7 @@ window.addEventListener('resize', () => note('resize'));
     box.style.cssText = 'position:fixed;left:0;right:0;bottom:0;margin:0;padding:10px;z-index:9;background:#fff;color:#000;font:10px/1.35 ui-monospace,Menlo,monospace;white-space:pre-wrap;max-height:70%;overflow:auto';
     box.textContent = [`Stand ${__BUILD__}`, `Bildschirm ${screen.width}x${screen.height}, Home-Bildschirm-App: ${fixedApp}`,
       `u ${st.getPropertyValue('--u')}, oben ${st.getPropertyValue('--st')}, unten ${st.getPropertyValue('--sb')}, Höhe ${st.getPropertyValue('--sh')}`,
+      `Offline-Speicher: ${navigator.serviceWorker?.controller ? 'aktiv' : 'nicht aktiv'}`,
       `gemerkt ${localStorage.getItem(SIZE_KEY)}`, ...diag, '(antippen schließt)'].join('\n');
     box.addEventListener('pointerdown', e => { e.stopPropagation(); box.remove(); });
     document.body.appendChild(box);
@@ -310,3 +313,10 @@ fit();
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(calc); });
 restartBlink();
 draw();
+// Offline-Speicher (Spezifikation 06, 6.4): Die App öffnet aus dem Speicher; eine neue Version wird nebenbei geladen und gilt ab dem
+// nächsten Öffnen. updateViaCache 'none': die Versionsprüfung geht immer ins Netz.
+if ('serviceWorker' in navigator && isSecureContext) {
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => { /* kein Netz */ }); });
+  }).catch(() => { /* ohne Offline-Speicher läuft die App normal weiter */ });
+}

@@ -46,6 +46,9 @@ test/
 - Während der Entwicklung liegt v2 unter `/rechner/v2/`; die alte App (Version 43) bleibt unverändert unter `/rechner/`.
 - Nach Abnahme ersetzt v2 die Startseite; die alte App wird unter `/rechner/alt/` archiviert.
 - Offline-Speicher (Service Worker) mit Versionsnummer; beim Start prüft die App auf eine neue Version und lädt sie beim nächsten Öffnen automatisch. Damit verschwindet das Problem „iPhone zeigt alte Version“.
+  - Umsetzung: Vorlage `app/sw.js`; `vite.config.ts` setzt beim Bauen Version (Prüfsumme aller Dateien) und Dateiliste ein. Geöffnet wird immer aus dem Speicher, die Suche nach einer neuen Version läuft daneben (beim Start und beim Zurückholen der App).
+  - Eine neue Version wird nur ganz oder gar nicht übernommen: fehlt eine Datei oder passt die Startseite nicht zum Programm (Zwischenspeicher bei GitHub), bleibt die alte.
+  - Es werden nur eigene Speicher (`rechner-v2-offline-…`) gelöscht. Der Offline-Speicher der alten App löscht beim Einrichten fremde Speicher; v2 füllt ihren dann beim nächsten Öffnen mit Netz wieder auf.
 - Voraussetzung: Claude-GitHub-App mit Schreibrecht auf `adesdgfhjk/rechner` (fehlt noch).
 
 ## 6.5 Was aus dem Bestand übernommen wird
@@ -188,3 +191,8 @@ Nachtrag 25.12. (Philipp, IMG_6186/6187):
   - ∑ in den Statistiknamen (∑x, ∑xy …): eigenes Zeichen mit doppelten Balken, volle Zeichenhöhe (40-178). Das Summenzeichen der Vorlage `sum(` ist jetzt `\ue02a`.
   - Aus der Ergebnisliste der Statistik führt `data` in den Listen-Bildschirm, Markierung auf L1(1) (39-171).
 - Klassischer Modus: `2π ◂▸ enter` und `√(2) ◂▸ enter` ergeben den Dezimalwert in einer Zeile (04-015, 05-021) – bestätigt die Regel »◂▸ in der Eingabe = andere Darstellung«.
+
+### Kontrast und Offline-Speicher (30.12.)
+
+- Kontrast über `2nd` `+` und `2nd` `−` gebaut (Regeln in 02, 2.1; `contrastStyle` in `lcd/render.ts`, Test `kontrast.test.ts`). 1178 Tests.
+- Offline-Speicher gebaut (6.4). In Chrome geprüft: Öffnen ohne Netz, neue Version ab dem zweiten Öffnen, unpassende Startseite wird abgelehnt, geräumter Speicher füllt sich wieder, Nebeneinander mit dem Offline-Speicher der alten App. [offen: auf dem iPhone bestätigen]

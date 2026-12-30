@@ -12,6 +12,7 @@ import { oneVar, twoVar, regression, REGS, binomPdf, binomCdf, poissonPdf, poiss
 import { run, newEnv, Env, Angle } from '../eval/evaluate';
 import { CalcError, ErrCode } from '../num/errors';
 import { NumMode } from '../num/format';
+import { CONTRAST_MAX } from '../lcd/render';
 import { Real, toDec, R, isExact, cmp, add, sub, mul, div, sign, asInt, isZero as isZeroReal } from '../num/real';
 import type { Wizard, WizRow } from '../layout/screens';
 import { drawWords } from '../layout/screens';
@@ -142,6 +143,8 @@ export class Calc {
     return out;
   }
 
+  /** Kontraststufe, 0 = Grundeinstellung, größer = dunkler. Reset lässt sie stehen [offen] */
+  contrast = 0;
   /** ausgeschaltet (2nd on = off): Anzeige leer, nur die Taste on wirkt */
   off = false;
   press(k: Key) {
@@ -157,6 +160,12 @@ export class Calc {
     this.second = false;
     if (k === '2nd') { this.second = !second; return; }
     if (second && k === 'on') { this.off = true; return; }
+    // Kontrast (HB S. 1): wirkt auf jedem Bildschirm und lässt alles andere stehen
+    if (second && (k === 'add' || k === 'sub')) {
+      this.multi = null;
+      this.contrast = Math.max(-CONTRAST_MAX, Math.min(CONTRAST_MAX, this.contrast + (k === 'add' ? 1 : -1)));
+      return;
+    }
     // Mehrfachtaste fortsetzen?
     const m = this.variants(k);
     if (m && !second && this.multi?.key === k && ['home', 'data', 'wiz', 'func', 'table', 'expr', 'matrix', 'nsolv', 'poly', 'sys'].includes(this.screen)) {

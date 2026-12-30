@@ -3,6 +3,20 @@ import { FB, W, H } from './fb';
 export interface LcdStyle { bg: string; on: string; ghost: string; dot: number }
 export const DEFAULT_STYLE: LcdStyle = { bg: '#aab39b', on: '#141711', ghost: 'rgba(0,0,0,0.012)', dot: 0.9 };
 
+/** Kontraststufen von −CONTRAST_MAX (blass) bis +CONTRAST_MAX (dunkel); 0 = Grundeinstellung (Spezifikation 02, 2.1) */
+export const CONTRAST_MAX = 4;
+const mix = (a: number[], b: number[], f: number) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * f)).join(', ')})`;
+/** Farben zu einer Kontraststufe: Pixel, Schatten der nicht gesetzten Pixel und Schrift der Statuszeile */
+export function contrastStyle(level: number): LcdStyle & { ink: string } {
+  const glass = [170, 179, 155], pixel = [20, 23, 17], ink = [42, 43, 40]; // #aab39b, #141711, #2a2b28
+  if (level === 0) return { ...DEFAULT_STYLE, ink: '#2a2b28' };
+  if (level < 0) {
+    const f = 1 + level * 0.16; // −4: noch 36 % Deckkraft
+    return { ...DEFAULT_STYLE, on: mix(glass, pixel, f), ghost: `rgba(0,0,0,${(0.012 * f).toFixed(4)})`, ink: mix(glass, ink, f) };
+  }
+  return { ...DEFAULT_STYLE, on: mix(pixel, [0, 0, 0], level / CONTRAST_MAX), ghost: `rgba(0,0,0,${(0.012 + level * 0.045).toFixed(3)})`, ink: mix(ink, [0, 0, 0], level / CONTRAST_MAX) };
+}
+
 /** Malt den Pixelpuffer auf ein Canvas, das die verfügbare Breite voll ausnutzt. Pixelkanten liegen immer auf
  *  ganzen Gerätepixeln (gestochen scharf); bei krummem Maßstab sind einzelne LCD-Pixel 1 Gerätepixel breiter. */
 /** off/alpha: zweiter Zustand (blinkender Teil ausgeblendet) und Deckkraft des ersten; unterschiedliche Pixel werden überblendet. */
