@@ -208,3 +208,8 @@ Nachtrag 25.12. (Philipp, IMG_6186/6187):
 - Polynom-Löser Grad 3: im Titel fehlte das Zeichen ³ (Kästchen); Form von IMG_6161 abgelesen.
 - Neuer Test `zufall.test.ts` (1500 zufällige Tastenfolgen). Damit gefunden und behoben: falsch geschriebene Zahlen (`1.2.3`, `1ᴇ.5`, `.`) brachen die Rechnung ohne Meldung ab, jetzt `Syntax`; in Hochzahlen fehlten kleine Formen für %, ¹, ˣ, ″, ∏, ∑, Hex-Ziffern, Konstanten und Vektornamen. Diese kleinen Formen sind aus den großen abgeleitet, nicht vom Gerät.
 - Was jetzt noch [offen] ist, braucht das Gerät oder ist für die Bedienung ohne Bedeutung.
+
+### Zweiter Gerätevergleich (Philipp 30.12., IMG_6403–6412)
+
+- Bestätigt: 1÷1001 mit `◂▸≈` (6403), `5 enter enter`, Matrixzelle (6406/6407).
+- Übernommen: Listenzelle mit Formel (6404/6405), Brüche und Verschieben bei langen komplexen Lösungen im poly-solv (6408/6409), `Highest degree coefficient cannot be zero.` beim Öffnen, `Max iterations reached.` bei 1÷x=0 (6411), Winkel `1∠π/2` (6412).

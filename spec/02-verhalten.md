@@ -138,10 +138,10 @@ Alle Texte wörtlich nach HB S. 74–78 (u. a. Argument, Bad Guess, Bounds, Brea
 - `i` über die Taste π (dritter Druck). Rechnen: + − × ÷, Kehrwert, x², ganzzahlige Potenzen, Betrag, Winkel, Konjugation, Real- und Imaginärteil. Andere Funktionen melden bei komplexem Argument „Invalid data type“.
 - `2nd π` (complex), Titel `COMPLEX`: 1:∠ 2:polar angle → `angle(` 3:magnitude → Betragsvorlage `|□|` 4:`▶r∠θ` 5:`▶a+bi` 6:conjugate → `conj(` 7:real → `real(` 8:imaginary → `imag(`. Titel, Schreibweise und zeilenweises Blättern nach IMG_5172–5174.
 - `r∠θ` gibt eine Zahl in Polarform ein, θ im eingestellten Winkelmaß, Rang wie die Multiplikation.
-- Anzeige: Modus REAL und a+bi zeigen `a+bi`, Modus r∠θ zeigt `r∠θ` mit dezimalem Winkel. `▶r∠θ` / `▶a+bi` am Ende der Eingabe hat Vorrang. Verschwindet der Imaginärteil, ist das Ergebnis reell.
+- Anzeige: Modus REAL und a+bi zeigen `a+bi`, Modus r∠θ zeigt `r∠θ` mit dezimalem Winkel (Vielfache von π exakt, siehe unten). `▶r∠θ` / `▶a+bi` am Ende der Eingabe hat Vorrang. Verschwindet der Imaginärteil, ist das Ergebnis reell.
 - Wurzel aus einer negativen Zahl: im Modus REAL Fehler Domain, in a+bi und r∠θ das imaginäre Ergebnis (HB S. 18).
 - Komplexe Werte lassen sich in Variablen speichern.
-- Komplexe Ergebnisse sind dezimal, nie Bruch oder Wurzel: `(1+i)/2` = `0.5+0.5i` (IMG_5175). Ganze Zahlen bleiben ganz. **[offen]** Anzeige des Winkels bei exakten Werten (π/2) am Gerät nicht geprüft.
+- Komplexe Ergebnisse sind dezimal, nie Bruch oder Wurzel: `(1+i)/2` = `0.5+0.5i` (IMG_5175). Ganze Zahlen bleiben ganz. In der Polarform erscheint ein Winkel in RADIAN, der ein Vielfaches von π ist, als Bruch: `i` → `1∠π/2` (IMG_6412).
 
 ## 2.15 Modus CLASSIC (HB S. 4–5, 8, 14–16, 19, 28–30; Bilder 04-013 … 05-023, 16-064 … 16-067)
 
@@ -336,7 +336,7 @@ Quelle: Handbuch S. 59–60, Bilder 59-281 … 60-290 (alle 10 pixelgenau).
 - Lösungsseite (Bilder 60-289, 60-290): Titel `NUMERIC SOLVER SOLUTION`, `b=Wert` in großer Schrift mit fester Grundlinie (Ziffern in den Zeilen 23–36), 13 Stellen, reicht bis an den Bildrand; unten `LEFT-RIGHT=` und die Differenz beider Seiten. `◀▶≈` schaltet auf den Bruch um, wenn die Lösung ein Bruch mit kleinem Nenner ist, der die Gleichung genau erfüllt. Die Lösung steht danach in der Variablen.
 - Verfahren (`eval/solve.ts`): Sekantenschritte vom Startwert (dem gespeicherten Wert der Lösungsvariablen), sonst Suche nach einem Vorzeichenwechsel in wachsenden Schritten innerhalb der Grenzen, dann Regula falsi. Das Verfahren des Geräts ist nicht dokumentiert; bei mehreren Lösungen kann die App eine andere finden als das Gerät.
 - Am Gerät geprüft (IMG_6157–6159, Philipp 25.12.): keine Lösung → `No sign change found. Try new guess.` (drei Zeilen). `clear` leert nur die Seite der Gleichung, in der der Cursor steht; beim Öffnen steht er links. Eine Lösung, die länger ist als die Zeile, endet nach ganzen Zeichen mit einem Dreieck (`x=⁻1.4142135623▸`). Vom Startwert −5 findet x² = 2 die negative Lösung, LEFT-RIGHT = 0. Nach der Lösung folgt mit `enter` die Seite `NUMERIC SOLVER` mit `SOLVE AGAIN` (pulsiert) und `QUIT` in der dritten Zeile.
-- 1÷x = 0 mit Startwert 0: `Max iterations reached. Try new guess.` (IMG_6411). Nach einer Mehrfachtaste (x, π …) schließt der erste Pfeil nur die Auswahl ab; von der linken zur rechten Seite braucht es dann zweimal `▶` (Philipp 30.12.; HB-Bild 59-282 ebenso). Gilt für alle Eingabezeilen.
+- 1÷x = 0 mit Startwert 0: `Max iterations reached. Try new guess.` (IMG_6411). Nach einer Mehrfachtaste (x, π …) schließt der erste Pfeil nur die Auswahl ab; von der linken zur rechten Seite braucht es dann zweimal `▶` (Philipp 30.12.; HB-Bild 59-282 ebenso). Ohne Mehrfachtaste (`5 ▶`) springt schon der erste Druck auf die rechte Seite (Philipp 30.12.). Gilt für alle Eingabezeilen.
 - **[offen]** genaue Pixel des Dreiecks auf der Lösungsseite; Verfahren bei mehreren Lösungen.
 
 ## 2.26 Polynom-Löser: `2nd` `cos` (Schritt 7d, 25.12.2026)

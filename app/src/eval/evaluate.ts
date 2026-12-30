@@ -446,6 +446,7 @@ function fn(name: string, a: Real[], env: Env, base?: Real): Real {
     case 'RPt': {
       arity(2);
       const [x, y] = a;
+      if (isZero(x) && !isZero(y)) return fromTurns(q(sign(y), 4), ang); // auf der imaginären Achse ±π/2 (IMG_6412)
       if (isExact(x) && isExact(y) && !isZero(x)) {
         const t = exactAtan(div(y, x));
         if (t) {
@@ -534,8 +535,11 @@ export function run(p: Parsed, env: Env, mode: NumMode = DEFAULT_MODE): Result {
     value = cx(d(re(value)), d(im(value)));
   }
   // Anzeige im eingestellten Zahlensystem; ▶Hex ▶Bin ▶Oct ▶Dec am Ende der Eingabe hat Vorrang
-  // Polarform r∠θ: Winkel im eingestellten Maß, dezimal (HB-Bild 73-350: 5∠0.927295218)
-  const polar = () => `${formatReal(cabs(value), mode)}∠${formatReal(R.dec(toDec(fn('RPt', [re(value), im(value)], env))), mode)}`;
+  // Polarform r∠θ: Winkel im eingestellten Maß; dezimal (HB-Bild 73-350: 5∠0.927295218), Vielfache von π als Bruch (IMG_6412: 1∠π/2)
+  const polar = () => {
+    const t = fn('RPt', [re(value), im(value)], env), exact = formatReal(t, mode);
+    return `${formatReal(cabs(value), mode)}∠${exact.includes('π') ? exact : formatReal(R.dec(toDec(t)), mode)}`;
+  };
   const inBase = (b: Base) => {
     if (b === 'dec') return isCx(value) && env.cmode === 'polar' ? polar() : formatReal(value, mode);
     const n = asInt(value);

@@ -130,6 +130,10 @@ describe('Tastenfolgen', () => {
     const RECT = 'mode down down down right enter clear ', POLAR = 'mode down down down right right enter clear ';
     expect(last(calc(RECT + '2nd sq neg 4 right enter'))).toBe('2i');
     expect(last(calc(POLAR + `3 add 4 ${I}enter`))).toBe('5∠53.13010235'); // Winkel im Modus DEG
+    const RAD = 'mode right enter clear ';
+    expect(last(calc(RAD + POLAR + `${I}enter`))).toBe('1∠π/2');          // IMG_6412
+    expect(last(calc(RAD + POLAR + `1 sub ${I}enter`))).toBe('√2∠-π/4');
+    expect(last(calc(RAD + POLAR + `3 add 4 ${I}enter`))).toBe('5∠0.927295218'); // HB-Bild 73-350
     expect(last(calc(POLAR + `3 add 4 ${I}2nd pi 5 enter`))).toBe('3+4i');  // ▶a+bi
     expect(last(calc(`lpar 1 add ${I}rpar div 2 enter`))).toBe('0.5+0.5i');   // IMG_5175: dezimal, kein Bruch
     expect(last(calc(RECT + '2nd sq neg 2 right enter'))).toBe('√2i'); // Wurzeln bleiben stehen (HB-Bild 67-336, IMG_5268)
