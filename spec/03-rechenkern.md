@@ -66,7 +66,7 @@ Gleiche Ebene: links nach rechts. Endoperatoren (▶Bin, ▶DMS, ▶Pfactor, ▶
 | Matrizen | + − × Skalar, det, Transponierte, Inverse, ref, rref | |
 | Vektoren | + − Skalar, DotP, CrossP, norm | |
 | Löser | numerisch, Polynom Grad 2/3, LGS 2×2/3×3 | |
-| Zahlensysteme | HEX BIN OCT DEC, and or xor xnor not 2's nand | Wortbreiten **[offen: HB nennt keine; am Gerät prüfen – vermutlich 32 Bit HEX, 16 Bit BIN]** |
+| Zahlensysteme | HEX BIN OCT DEC, and or xor xnor not 2's nand | Wortbreiten HEX mindestens 32 Bit ohne Vorzeichen: FFFFFFFFh = 4294967295 (Philipp 30.12.) **[offen: Grenze darüber, BIN]** |
 | Komplex | ∠, angle, abs, ▶r∠θ, ▶a+bi, conj, real, imag | |
 | Konstanten | 20 Werte wie HB S. 68–69 (c, g, h, NA, R, me, mp, mn, mμ, G, F, a0, re, k, e, u, atm, ε0, μ0, Cc) | Werte genau wie HB |
 | Umrechnungen | 20 Paare (40 Richtungen) HB S. 69–70 | Faktoren aus HB-Tabellen bzw. Normwerten |

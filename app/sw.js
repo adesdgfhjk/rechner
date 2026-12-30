@@ -2,7 +2,11 @@
 const VERSION = '__VERSION__';
 const FILES = __FILES__; // alle Dateien der App, './' ist die Startseite
 const ENTRY = '__ENTRY__'; // Programmdatei, auf die die Startseite verweisen muss
-const PREFIX = 'rechner-v2-offline-';
+// Die App liegt an zwei Adressen (/rechner/ und /rechner/v2/); jede hat ihren eigenen Speicher
+const HOME = new URL(self.registration.scope).pathname;
+const PREFIX = 'rechner-offline|' + HOME + '|';
+// Speicher früherer Fassungen unter derselben Adresse: v2 vor dem Umzug bzw. die alte App (Version 43)
+const LEGACY = HOME.endsWith('/v2/') ? k => k.startsWith('rechner-v2-offline-') : k => k === 'rechner-v43';
 const CACHE = PREFIX + VERSION;
 
 // ganz oder gar nicht: schlägt eine Datei fehl, bleibt die bisherige Version in Betrieb
@@ -18,8 +22,8 @@ async function install() {
   await self.skipWaiting();
 }
 async function activate() {
-  // nur eigene alte Speicher löschen, nicht den der alten App unter derselben Adresse
-  for (const k of await caches.keys()) if (k.startsWith(PREFIX) && k !== CACHE) await caches.delete(k);
+  // nur eigene alte Speicher löschen, nicht die der anderen Adressen
+  for (const k of await caches.keys()) if ((k.startsWith(PREFIX) && k !== CACHE) || LEGACY(k)) await caches.delete(k);
   await self.clients.claim();
 }
 async function answer(req, key) {
@@ -37,6 +41,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(e.request.url), scope = self.registration.scope;
   if (e.request.method !== 'GET' || !url.href.startsWith(scope)) return;
   const path = (url.origin + url.pathname).slice(scope.length);
-  if (path === 'sw.js') return;
-  e.respondWith(answer(e.request, path === '' || path === 'index.html' ? './' : path));
+  const key = path === '' || path === 'index.html' ? './' : path;
+  // nur die eigenen Dateien; alles andere (z. B. alt/ und v2/ unterhalb der Hauptadresse) geht unverändert ins Netz
+  if (FILES.includes(key)) e.respondWith(answer(e.request, key));
 });

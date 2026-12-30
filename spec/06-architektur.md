@@ -43,12 +43,12 @@ test/
 ## 6.4 Veröffentlichung
 
 - `main` → GitHub Actions: Tests → Bauen → GitHub Pages.
-- Während der Entwicklung liegt v2 unter `/rechner/v2/`; die alte App (Version 43) bleibt unverändert unter `/rechner/`.
-- Nach Abnahme ersetzt v2 die Startseite; die alte App wird unter `/rechner/alt/` archiviert.
+- Seit 30.12. ist die neue App die Hauptversion unter `/rechner/`. Dieselbe Fassung liegt weiter unter `/rechner/v2/`, damit Home-Bildschirm-Symbole aus der Testzeit funktionieren (eine Weiterleitung würde dort aus der App in den Browser führen). Die alte App (Version 43) ist unter `/rechner/alt/` archiviert.
+- Veröffentlichen: `app/tools/publish.sh` (Typprüfung, Tests, Bauen, Kopieren an beide Adressen), dann nach `main` pushen.
 - Offline-Speicher (Service Worker) mit Versionsnummer; beim Start prüft die App auf eine neue Version und lädt sie beim nächsten Öffnen automatisch. Damit verschwindet das Problem „iPhone zeigt alte Version“.
   - Umsetzung: Vorlage `app/sw.js`; `vite.config.ts` setzt beim Bauen Version (Prüfsumme aller Dateien) und Dateiliste ein. Geöffnet wird immer aus dem Speicher, die Suche nach einer neuen Version läuft daneben (beim Start und beim Zurückholen der App).
   - Eine neue Version wird nur ganz oder gar nicht übernommen: fehlt eine Datei oder passt die Startseite nicht zum Programm (Zwischenspeicher bei GitHub), bleibt die alte.
-  - Es werden nur eigene Speicher (`rechner-v2-offline-…`) gelöscht. Der Offline-Speicher der alten App löscht beim Einrichten fremde Speicher; v2 füllt ihren dann beim nächsten Öffnen mit Netz wieder auf.
+  - Jede Adresse hat einen eigenen Speicher (`rechner-offline|Adresse|Version`) und löscht nur ihre eigenen alten. An der Hauptadresse löst sie den Offline-Speicher der alten App ab (`rechner-v43`).
 - Voraussetzung: Claude-GitHub-App mit Schreibrecht auf `adesdgfhjk/rechner` (fehlt noch).
 
 ## 6.5 Was aus dem Bestand übernommen wird
@@ -195,6 +195,7 @@ Nachtrag 25.12. (Philipp, IMG_6186/6187):
 ### Kontrast und Offline-Speicher (30.12.)
 
 - Kontrast über `2nd` `+` und `2nd` `−` gebaut (Regeln in 02, 2.1; `contrastStyle` in `lcd/render.ts`, Test `kontrast.test.ts`). 1178 Tests.
-- Offline-Speicher gebaut (6.4). In Chrome geprüft: Öffnen ohne Netz, neue Version ab dem zweiten Öffnen, unpassende Startseite wird abgelehnt, geräumter Speicher füllt sich wieder, Nebeneinander mit dem Offline-Speicher der alten App. [offen: auf dem iPhone bestätigen]
-- Vergleich mit dem Gerät (Philipp 30.12., IMG_6390–6396), drei Abweichungen behoben: Cursorbewegung beendet das Einfügen (6390); `◂▸≈` nach einem Dezimalergebnis liefert den Bruch (6392); `2nd quit` im Assistenten des Listen-Bildschirms führt auf den Hauptbildschirm (6396). Dazu stellt ein Reset den Kontrast zurück. Bestätigt: Eingabe nach Aus- und Einschalten weg (6391), `0.125◂▸` = 1/8 (6394), 8 Kontrastschritte. Der Eintrag »angefangene Eingabe« oben ist damit erledigt. 1181 Tests. [offen: größte Hex-Zahl – IMG_6395 zeigt nur sechs F, FFFFFFh = 16777215 wie in der App]
+- Offline-Speicher gebaut (6.4). In Chrome geprüft: Öffnen ohne Netz, neue Version ab dem zweiten Öffnen, unpassende Startseite wird abgelehnt, geräumter Speicher füllt sich wieder, Nebeneinander mit dem Offline-Speicher der alten App. Auf dem iPhone bestätigt: öffnet und rechnet im Flugmodus, Kontrast bleibt gespeichert (Philipp 30.12.).
+- Vergleich mit dem Gerät (Philipp 30.12., IMG_6390–6396), drei Abweichungen behoben: Cursorbewegung beendet das Einfügen (6390); `◂▸≈` nach einem Dezimalergebnis liefert den Bruch (6392); `2nd quit` im Assistenten des Listen-Bildschirms führt auf den Hauptbildschirm (6396). Dazu stellt ein Reset den Kontrast zurück. Bestätigt: Eingabe nach Aus- und Einschalten weg (6391), `0.125◂▸` = 1/8 (6394), 8 Kontrastschritte. Der Eintrag »angefangene Eingabe« oben ist damit erledigt. 1181 Tests. FFFFFFFFh = 4294967295 wie in der App (Philipp, zweiter Durchgang).
 - Statuszeile neu als eine Zeichnung in LCD-Koordinaten (`index.html`, 192 × 15,6). IMG_6397 (höchster Kontrast) zeigt erstmals alle Anzeigen auf einmal; daraus die Spalten: L1 0–9, 2ND 12–24, FIX 28–37, H 40–44, B 45–48, O 49–53, L2 63–72, SCI 75–84, ENG 86–98, DEG 102–115, RAD 116–128, L3 131–140, Batterie 147–157, Sanduhr 161–167, ◀ 171–174, ▲ 177–181, ▼ 182–187, ▶ 189–192. Damit sind die Lage von O erledigt und 2ND berichtigt (saß an der Stelle von L1; IMG_4993 zeigt 2ND ebenfalls bei 9 %). DEG liegt am Gerät 1–2 Spalten weiter rechts als im Handbuch; das Gerät hat Vorrang. [offen: wann Batterie und ◀ leuchten]
+- Umzug auf die Hauptadresse nach bestandenem Vergleich (Aufgaben 1–8, Philipp 30.12.).
