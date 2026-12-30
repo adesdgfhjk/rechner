@@ -336,6 +336,7 @@ Quelle: Handbuch S. 59–60, Bilder 59-281 … 60-290 (alle 10 pixelgenau).
 - Lösungsseite (Bilder 60-289, 60-290): Titel `NUMERIC SOLVER SOLUTION`, `b=Wert` in großer Schrift mit fester Grundlinie (Ziffern in den Zeilen 23–36), 13 Stellen, reicht bis an den Bildrand; unten `LEFT-RIGHT=` und die Differenz beider Seiten. `◀▶≈` schaltet auf den Bruch um, wenn die Lösung ein Bruch mit kleinem Nenner ist, der die Gleichung genau erfüllt. Die Lösung steht danach in der Variablen.
 - Verfahren (`eval/solve.ts`): Sekantenschritte vom Startwert (dem gespeicherten Wert der Lösungsvariablen), sonst Suche nach einem Vorzeichenwechsel in wachsenden Schritten innerhalb der Grenzen, dann Regula falsi. Das Verfahren des Geräts ist nicht dokumentiert; bei mehreren Lösungen kann die App eine andere finden als das Gerät.
 - Am Gerät geprüft (IMG_6157–6159, Philipp 25.12.): keine Lösung → `No sign change found. Try new guess.` (drei Zeilen). `clear` leert nur die Seite der Gleichung, in der der Cursor steht; beim Öffnen steht er links. Eine Lösung, die länger ist als die Zeile, endet nach ganzen Zeichen mit einem Dreieck (`x=⁻1.4142135623▸`). Vom Startwert −5 findet x² = 2 die negative Lösung, LEFT-RIGHT = 0. Nach der Lösung folgt mit `enter` die Seite `NUMERIC SOLVER` mit `SOLVE AGAIN` (pulsiert) und `QUIT` in der dritten Zeile.
+- 1÷x = 0 mit Startwert 0: `Max iterations reached. Try new guess.` (IMG_6411). Nach einer Mehrfachtaste (x, π …) schließt der erste Pfeil nur die Auswahl ab; von der linken zur rechten Seite braucht es dann zweimal `▶` (Philipp 30.12.; HB-Bild 59-282 ebenso). Gilt für alle Eingabezeilen.
 - **[offen]** genaue Pixel des Dreiecks auf der Lösungsseite; Verfahren bei mehreren Lösungen.
 
 ## 2.26 Polynom-Löser: `2nd` `cos` (Schritt 7d, 25.12.2026)
@@ -350,7 +351,9 @@ Quelle: Handbuch S. 60–61, Bilder 60-291 … 61-298 (alle 8 pixelgenau).
 - Danach bei Grad 2 die Scheitelpunktform (Bild 61-298): Titel `FORM:  a(x−h)²+k=0`, Zeilen `a=`, `h=`, `k=`, unten `SOLVE AGAIN` (pulsiert, wenn gewählt) und `QUIT`. SOLVE AGAIN führt zum Menü, QUIT zum Hauptbildschirm.
 - Grad 3 am Gerät geprüft (IMG_6160–6164, 25.12.): x³−6x²+11x−6 liefert x1=3, x2=2, x3=1 (reelle Lösungen von groß nach klein). Die Seite STORE hat vier Zeilen (`STORE x1:` … `STORE x3:`, `CubicEQ→:`), darunter direkt `SOLVE AGAIN` und `QUIT`; eine Schaltfläche STORE und eine weitere Seite gibt es nicht. `▼` führt von der letzten Zeile auf SOLVE AGAIN.
 - Gespeichert wird bei Grad 3 mit `enter` auf QUIT (IMG_6185), nicht schon beim Auswählen (IMG_6166).
-- **[offen]** Reihenfolge bei komplexen Lösungen (jetzt reelle zuerst); ob `▼` im letzten Koeffizienten rechnet (jetzt ja).
+- Komplexe Lösungen (IMG_6408, 6409, x³ − 1 = 0): reelle Lösung zuerst; der Realteil bleibt ein Bruch, der Imaginärteil ist dezimal (`x2=⁻1/2+0.8660254…i`). Zu lange Lösungen verschieben `▶` und `◀` um je 12 Spalten, `x2=` bleibt stehen; rechts ▶, links ◀. Die letzten Stellen (0.866025404) sind nicht fotografiert, für Grad 2 ist dasselbe angenommen.
+- Ist a beim Öffnen 0, meldet das Gerät `Highest degree coefficient cannot be zero.`, bevor a eingegeben ist (HB S. 76, Philipp 30.12.); nach `clear` steht `a=0`. Umgesetzt, wenn a beim Öffnen 0 ist.
+- **[offen]** ob `▼` im letzten Koeffizienten rechnet (jetzt ja).
 
 ## 2.27 Gleichungssysteme: `2nd` `tan` (Schritt 7e, 25.12.2026)
 

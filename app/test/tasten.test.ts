@@ -365,8 +365,8 @@ describe('Tastenfolgen', () => {
     expect(err('2nd sin 1 right 2 enter')).toBe('INVALID_EQ');
     const q = calc('2nd sin 1 right 2 enter 2nd mode'); expect(q.screen).toBe('home'); expect(q.ed.isEmpty()).toBe(true);
     expect(err('2nd sin xvar sq right 2 enter 9 enter enter 0 enter 5 enter enter')).toBe('BAD_GUESS');
-    expect(err('2nd sin 1 div xvar right 0 enter 0 enter enter down down enter')).toBe('SINGULARITY');
-    expect(err('2nd sin 1 div xvar right 0 enter 1 enter enter neg 1 enter 2 enter enter')).not.toBe(undefined);
+    expect(err('2nd sin 1 div xvar right right 0 enter 0 enter enter down down enter')).toBe('MAX_ITER'); // IMG_6411; der erste ▶ schließt nur die Taste x ab
+    expect(err('2nd sin 1 div xvar right right 0 enter 1 enter enter neg 1 enter 2 enter enter')).not.toBe(undefined);
     // Listenformel ohne Listennamen
     expect(err('data data right 1 5 enter')).toBe('FORMULA');
     // Verteilungen, Häufigkeiten, Folge
@@ -380,6 +380,15 @@ describe('Tastenfolgen', () => {
     const h = calc(HEX + '1 2 data clear'); expect(h.screen).toBe('home'); expect(h.ed.line.length).toBe(2); // Eingabe bleibt
     expect(err(HEX + 'math')).toBe(undefined); expect(err('data')).toBe(undefined);
     for (const l of Object.values(ERR_TEXT)) for (const t of l) expect(textWidth(BIG, t)).toBeLessThanOrEqual(192);
+  });
+  test('Polynom-Löser: lange komplexe Lösung mit Bruch, seitlich verschiebbar (IMG_6408, 6409)', () => {
+    const c = calc('2nd cos 2 clear 1 enter 0 enter 0 enter neg 1 enter');
+    expect(c.ps.roots.map((_, i) => c.psRootText(i))).toEqual(['1', '-1/2+0.866025404i', '-1/2-0.866025404i']);
+    keys(c, 'right'); expect(c.ps.sx).toBe(0);           // x1=1 passt ganz
+    keys(c, 'down right'); expect(c.ps.sx).toBe(12);
+    keys(c, 'left left'); expect(c.ps.sx).toBe(0);
+    keys(c, 'right right right right right right right'); const max = c.ps.sx; keys(c, 'right'); expect(c.ps.sx).toBe(max);
+    keys(c, 'down'); expect(c.ps.sx).toBe(0);
   });
   test('◂▸≈ in einer Matrix-Zelle: Dezimalzahl nur unten (Philipp 30.12.)', () => {
     const c = calc('2nd math left enter down down enter 1 frac 3 enter toggle');
@@ -400,7 +409,7 @@ describe('Tastenfolgen', () => {
   test('Polynom-Löser: 2nd cos (HB S. 60–61)', () => {
     const roots = (c: ReturnType<typeof calc>) => c.ps.roots.map((_, i) => c.psRootText(i));
     // x²−2x+2 = 0: 1+i und 1−i (Bilder 61-295, 61-296); Scheitelpunktform a=1, h=1, k=1 (Bild 61-298)
-    const c = calc('2nd cos enter 1 down neg 2 down 2 enter');
+    const c = calc('2nd cos enter clear 1 down neg 2 down 2 enter');
     expect(c.ps.step).toBe('root'); expect(roots(c)).toEqual(['1+i', '1-i']);
     keys(c, 'down down'); expect(c.wiz!.id).toBe('pstore'); expect(c.wiz!.rows.map(r => r.label)).toEqual(['STORE x1:', 'STORE x2:', 'QuadEQ→:']);
     // x1 nach z, Polynom nach f(x) speichern
@@ -412,21 +421,21 @@ describe('Tastenfolgen', () => {
     keys(c, '2nd cos 1'); expect(c.ed.line.map(n => (n as { s: string }).s).join('')).toBe('1');
     keys(c, 'enter'); expect(c.ed.line.map(n => (n as { s: string }).s).join('')).toBe('~2');
     // reelle Lösungen: x²−5x+6 → 3 und 2; x²−2 → √2 und −√2; ◀▶≈ schaltet um
-    expect(roots(calc('2nd cos 1 1 enter neg 5 enter 6 enter'))).toEqual(['3', '2']);
-    const w = calc('2nd cos 1 1 enter 0 enter neg 2 enter'); expect(roots(w)).toEqual(['√2', '-√2']);
+    expect(roots(calc('2nd cos 1 clear 1 enter neg 5 enter 6 enter'))).toEqual(['3', '2']);
+    const w = calc('2nd cos 1 clear 1 enter 0 enter neg 2 enter'); expect(roots(w)).toEqual(['√2', '-√2']);
     keys(w, 'toggle'); expect(w.psRootText(0)).toBe('1.414213562');
     // Grad 3: x³−6x²+11x−6 → 1, 2, 3 (exakt); x³−2 → eine reelle, zwei komplexe Lösungen
-    const k = calc('2nd cos 2 1 enter neg 6 enter 11 enter neg 6 enter'); expect(roots(k)).toEqual(['3', '2', '1']); // Reihenfolge wie am Gerät (IMG_6160–6162)
+    const k = calc('2nd cos 2 clear 1 enter neg 6 enter 11 enter neg 6 enter'); expect(roots(k)).toEqual(['3', '2', '1']); // Reihenfolge wie am Gerät (IMG_6160–6162)
     // Grad 3: Seite STORE mit vier Zeilen, darunter SOLVE AGAIN und QUIT statt der Schaltfläche STORE (IMG_6163, IMG_6164)
     keys(k, 'down down down'); expect(k.wiz!.rows.map(r => r.label)).toEqual(['STORE x1:', 'STORE x2:', 'STORE x3:', 'CubicEQ→:']); expect(k.wiz!.button).toBe('QUIT');
     keys(k, 'right enter down down down'); expect(k.wiz!.focus).toBe(4); // x1 → x gewählt, ▼ bis SOLVE AGAIN
     keys(k, 'right'); expect(k.wiz!.focus).toBe(5); keys(k, 'enter'); expect(k.screen).toBe('home');
     keys(k, 'xvar enter'); expect(last(k)).toBe('3');
-    const k2 = calc('2nd cos 2 1 enter 0 enter 0 enter neg 2 enter'); expect(k2.psRootText(0)).toBe('1.25992105'); expect(k2.ps.roots.slice(1).every(v => v.t === 'cx')).toBe(true);
+    const k2 = calc('2nd cos 2 clear 1 enter 0 enter 0 enter neg 2 enter'); expect(k2.psRootText(0)).toBe('1.25992105'); expect(k2.ps.roots.slice(1).every(v => v.t === 'cx')).toBe(true);
     // a = 0: Fehler (HB S. 69)
-    expect(calc('2nd cos 1 0 enter 1 enter 1 enter').error!.code).toBe('HIGHEST_DEG');
+    expect(calc('2nd cos 1 clear 0 enter 1 enter 1 enter').error!.code).toBe('HIGHEST_DEG');
     // SOLVE AGAIN führt zum Menü zurück, ▲ von der ersten Lösung zum letzten Koeffizienten
-    const a = calc('2nd cos 1 1 enter 0 enter neg 4 enter up'); expect(a.ps.step).toBe('coef'); expect(a.ps.ci).toBe(2);
+    const a = calc('2nd cos 1 clear 1 enter 0 enter neg 4 enter up'); expect(a.ps.step).toBe('coef'); expect(a.ps.ci).toBe(2);
     keys(a, 'enter down down down down down enter enter'); expect(a.ps.step).toBe('menu');
   });
   test('Klammern wachsen mit dem Inhalt (IMG_6198, Philipp 25.12.)', () => {

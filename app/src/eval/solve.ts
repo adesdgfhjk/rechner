@@ -9,7 +9,14 @@ export function solve1(f: (x: number) => number, guess: number, lo: number, hi: 
   const clamp = (x: number) => Math.min(hi, Math.max(lo, x));
   let x0 = clamp(ok(guess) ? guess : 0), y0 = f(x0);
   if (y0 === 0) return x0;
-  if (!ok(y0)) return 'SINGULARITY'; // schon am Startwert nicht definiert
+  if (!ok(y0)) {
+    // am Startwert nicht definiert (1/x = 0 ab x = 0): knapp daneben beginnen; ohne Lösung meldet das Gerät „Max iterations reached.“ (IMG_6411)
+    for (const h of [1e-3, -1e-3]) {
+      const x = clamp(x0 + Math.max(Math.abs(x0), 1) * h);
+      if (ok(f(x))) { const r = solve1(f, x, lo, hi); return typeof r === 'number' ? r : 'MAX_ITER'; }
+    }
+    return 'SINGULARITY';
+  }
   // 1. Sekantenverfahren vom Startwert aus
   let x1 = clamp(x0 + Math.max(Math.abs(x0), 1) * 1e-3), y1 = f(x1);
   if (x1 === x0) { x1 = clamp(x0 - Math.max(Math.abs(x0), 1) * 1e-3); y1 = f(x1); }

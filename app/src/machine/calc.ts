@@ -5,6 +5,7 @@ import { parse } from '../eval/parse';
 import { GROUPS, gridItems } from '../eval/units';
 import { CONSTS, constNode } from '../eval/consts';
 import type { Mat, Vec } from '../eval/matrix';
+import { resultBox, scrollMax } from '../layout/expr';
 import { solve1, nearFraction } from '../eval/solve';
 import { quadRoots, cubicRoots, vertexForm } from '../eval/poly';
 import { solveLinear } from '../eval/linsys';
@@ -201,11 +202,11 @@ export class Calc {
       case 'data': return this.dataKey(k, second, wasMulti);
       case 'wiz': return this.wizKey(k, second);
       case 'matrix': return this.matrixKey(k, second, wasMulti);
-      case 'poly': return this.polyKey(k, second);
+      case 'poly': return this.polyKey(k, second, wasMulti);
       case 'sys': return this.sysKey(k, second, wasMulti);
-      case 'nsolv': return this.nsolvKey(k, second);
-      case 'expr': return this.exprKey(k, second);
-      case 'func': return this.funcKey(k, second);
+      case 'nsolv': return this.nsolvKey(k, second, wasMulti);
+      case 'expr': return this.exprKey(k, second, wasMulti);
+      case 'func': return this.funcKey(k, second, wasMulti);
       case 'table': return this.tableKey(k, second, wasMulti);
       default: return this.homeKey(k, second, wasMulti);
     }
@@ -273,6 +274,7 @@ export class Calc {
       case 'lpar': return this.typeChar('(');
       case 'rpar': return this.typeChar(')');
       case 'sto': this.startEntry(); return this.typeChar('→');
+      // nach einer Mehrfachtaste (x, π …) schließt der erste Pfeil nur deren Auswahl ab, auch in den Apps (HB-Bild 59-282, Philipp 30.12.)
       case 'left': if (wasMulti) return; e.left(); return;
       case 'right': if (wasMulti) return; e.right(); return;
       case 'up':
@@ -1141,7 +1143,7 @@ export class Calc {
     this.homeKey(k, second, null);
     this.nsBndPage(f);
   }
-  private nsolvKey(k: Key, second: boolean) {
+  private nsolvKey(k: Key, second: boolean, wasMulti: { key: Key; idx: number } | null) {
     const ns = this.ns;
     if (second && k === 'mode') return this.nsExit();
     if (ns.step === 'sol') {
@@ -1184,7 +1186,7 @@ export class Calc {
       if (['mode', 'math', 'data', 'table', 'toggle', 'sto', 'on'].includes(k) || (second && ['0', 'mul', 'rpar', 'sto', 'up', 'down', 'fact', '8', '9', 'lpar', 'sin', 'cos', 'tan'].includes(k))) return;
       // Der Cursor bleibt in der Gleichung: der Knoten lässt sich weder verlassen noch löschen
       const before = { line: clone(this.ed.line), cur: { path: this.ed.cur.path.map(p => [...p] as [number, number]), pos: this.ed.cur.pos } };
-      this.homeKey(k, second, null);
+      this.homeKey(k, second, wasMulti);
       const okShape = this.ed.line.length === 1 && is2D(this.ed.line[0]) && this.ed.line[0].t === 'eqn';
       if (!okShape || this.ed.cur.path.length === 0) { this.ed.line = before.line; this.ed.cur = before.cur; }
       return;
@@ -1199,7 +1201,7 @@ export class Calc {
     if (['mode', 'math', 'data', 'table', 'toggle', 'sto', 'on'].includes(k) || (second && ['0', 'mul', 'rpar', 'sto', 'up', 'down', 'fact', '8', '9', 'lpar', 'sin', 'cos', 'tan'].includes(k))) return;
     if (ns.fresh && !['left', 'right', 'del', '2nd'].includes(k)) this.ed.clear();
     ns.fresh = false;
-    this.homeKey(k, second, null);
+    this.homeKey(k, second, wasMulti);
   }
   /** Gleichung nach der gewählten Variablen lösen (HB-Bild 60-289) */
   private nsSolve() {
@@ -1384,12 +1386,12 @@ export class Calc {
   }
 
   // ---------- Polynom-Löser: 2nd cos (HB S. 60–61, Bilder 60-291 … 61-298) ----------
-  ps: { step: 'menu' | 'coef' | 'root' | 'form'; deg: 2 | 3; sel: number; ci: number; fresh: boolean; co: Real[]; roots: Real[]; ri: number; dec: boolean[]; again: number } =
-    { step: 'menu', deg: 2, sel: 0, ci: 0, fresh: false, co: [], roots: [], ri: 0, dec: [], again: 0 };
+  ps: { step: 'menu' | 'coef' | 'root' | 'form'; deg: 2 | 3; sel: number; ci: number; fresh: boolean; co: Real[]; roots: Real[]; ri: number; /** Verschiebung einer zu langen Lösung */ sx: number; dec: boolean[]; again: number } =
+    { step: 'menu', deg: 2, sel: 0, ci: 0, fresh: false, co: [], roots: [], ri: 0, sx: 0, dec: [], again: 0 };
   private psEds: Editor[] = [];
   private openPoly() {
     if (!this.wizEd) this.wizEd = this.ed;
-    this.ps = { step: 'menu', deg: 2, sel: 0, ci: 0, fresh: false, co: [], roots: [], ri: 0, dec: [], again: 0 };
+    this.ps = { step: 'menu', deg: 2, sel: 0, ci: 0, fresh: false, co: [], roots: [], ri: 0, sx: 0, dec: [], again: 0 };
     this.wiz = null;
     this.screen = 'poly';
   }
@@ -1430,7 +1432,7 @@ export class Calc {
       ps.co = co;
       ps.roots = ps.deg === 2 ? quadRoots(co[0], co[1], co[2]) : cubicRoots(co[0], co[1], co[2], co[3]);
       ps.dec = ps.roots.map(() => false);
-      ps.ri = 0; ps.step = 'root';
+      ps.ri = 0; ps.sx = 0; ps.step = 'root';
       this.ed = this.wizEd ?? this.ed;
     } catch (err) {
       if (err instanceof CalcError) { this.psExit(); this.error = { code: err.code }; this.screen = 'error'; return; }
@@ -1455,7 +1457,7 @@ export class Calc {
       : { id: 'pstore', title: '', rows, foot: 'SOLVE A\ue020AIN', footBtn: true, footX: 1, footBlink: true, button: 'QUIT', focus: 0, cur: 0 };
     this.screen = 'wiz';
   }
-  private polyKey(k: Key, second: boolean) {
+  private polyKey(k: Key, second: boolean, wasMulti: { key: Key; idx: number } | null) {
     const ps = this.ps;
     if (second && k === 'mode') return this.psExit();
     if (ps.step === 'menu') {
@@ -1466,7 +1468,10 @@ export class Calc {
         ps.deg = ps.sel === 0 ? 2 : 3;
         // die Koeffizienten sind die Variablen a, b, c, d (HB S. 60)
         this.psEds = this.psNames.map(v => { const e = new Editor(), val = this.env.vars[v]; e.load(this.toLine(isExact(val) ? formatReal(val, this.numMode()) : fullDec(val))); return e; });
-        return this.psCoefPage(0);
+        this.psCoefPage(0);
+        // steht a noch auf 0, kommt die Meldung schon beim Öffnen; clear führt zu a= (HB S. 76, Philipp am Gerät 30.12.)
+        if (isZeroReal(this.env.vars[this.psNames[0]])) { this.ret = 'poly'; this.error = { code: 'HIGHEST_DEG' }; this.screen = 'error'; }
+        return;
       }
       return;
     }
@@ -1482,11 +1487,17 @@ export class Calc {
       if (['mode', 'math', 'data', 'table', 'toggle', 'sto', 'on'].includes(k) || (second && ['0', 'mul', 'rpar', 'xvar', 'sto', 'up', 'down', 'fact', '8', '9', 'lpar', 'sin', 'cos', 'tan'].includes(k))) return;
       if (ps.fresh && !['left', 'right', 'del', '2nd'].includes(k)) this.ed.clear();
       ps.fresh = false;
-      this.homeKey(k, second, null);
+      this.homeKey(k, second, wasMulti);
       return;
     }
     if (second) return;
     if (ps.step === 'root') {
+      if (k === 'left' || k === 'right') {
+        // eine zu lange Lösung lässt sich zeichenweise verschieben (IMG_6408, 6409); der Name »x2=« ist 36 Spalten breit
+        ps.sx = Math.max(0, Math.min(scrollMax(resultBox(this.psRootText(ps.ri)).w, 37), ps.sx + (k === 'right' ? 12 : -12)));
+        return;
+      }
+      ps.sx = 0;
       if (k === 'toggle') ps.dec[ps.ri] = !ps.dec[ps.ri]; // ◀▶≈ schaltet das Zahlenformat der Lösung um (HB S. 61)
       else if (k === 'down' || k === 'enter') { if (ps.ri < ps.roots.length - 1) ps.ri++; else this.psStorePage(); }
       else if (k === 'up') { if (ps.ri > 0) ps.ri--; else this.psCoefPage(this.psNames.length - 1); }
@@ -1539,7 +1550,7 @@ export class Calc {
     if (this.wizEd) { this.ed = this.wizEd; this.wizEd = null; }
     this.screen = 'home';
   }
-  private exprKey(k: Key, second: boolean) {
+  private exprKey(k: Key, second: boolean, wasMulti: { key: Key; idx: number } | null) {
     if (second && k === 'mode') return this.exprExit();
     if (!second && (k === 'enter' || k === 'down')) {
       if (this.exprStep < 0) {
@@ -1557,7 +1568,7 @@ export class Calc {
     if (!second && k === 'up') { if (this.exprStep >= 0) this.exprShow(this.exprStep - 1); return; }
     if (!second && k === 'clear') { this.ed.clear(); return; }
     if (['mode', 'math', 'data', 'table', 'toggle', 'sto', 'on'].includes(k) || (second && ['0', 'mul', 'rpar', 'sto', 'up', 'down', 'fact', '8', '9', 'lpar'].includes(k))) return;
-    this.homeKey(k, second, null);
+    this.homeKey(k, second, wasMulti);
   }
   /** Wert der abgefragten Variablen speichern, dann die nächste Variable oder das Ergebnis */
   private exprStore(run_: boolean) {
@@ -1612,13 +1623,13 @@ export class Calc {
     this.menu = null;
     this.screen = 'func';
   }
-  private funcKey(k: Key, second: boolean) {
+  private funcKey(k: Key, second: boolean, wasMulti: { key: Key; idx: number } | null) {
     if (second && k === 'mode') return this.tableExit();
     if (!second && (k === 'enter' || k === 'down')) return this.funcIdx === 0 ? this.openFunc(1) : this.openTset(0);
     if (!second && k === 'up') { if (this.funcIdx === 1) this.openFunc(0); return; }
     if (!second && k === 'clear') { this.ed.clear(); return; }
     if (['mode', 'math', 'data', 'table', 'toggle', 'sto', 'on'].includes(k) || (second && ['0', 'mul', 'rpar', 'xvar', 'sto', 'up', 'down', 'fact', '8', '9', 'pi', 'lpar'].includes(k))) return;
-    this.homeKey(k, second, null);
+    this.homeKey(k, second, wasMulti);
   }
   private tableExit() {
     if (this.wizEd) { this.ed = this.wizEd; this.wizEd = null; }

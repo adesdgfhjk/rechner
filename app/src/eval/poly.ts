@@ -5,11 +5,11 @@ import { realOf } from './stats';
 
 const num = (x: Real) => Number(toDec(x).toString());
 const two = R.int(2), four = R.int(4);
-/** komplexe Zahl; Brüche werden wie bei komplexen Ergebnissen dezimal gezeigt, ganze Wurzelvielfache bleiben (02, 2.22) */
+/** komplexe Zahl; Brüche bleiben Brüche (IMG_6408: −1/2+0.8660254…i), Wurzeln mit Nenner werden dezimal, ganze Wurzelvielfache bleiben (02, 2.22) */
 function cx(re: Real, im: Real): Real {
   if (isZero(im)) return re;
   const whole = (x: Real) => x.t === 'r' && x.terms.every(t => t.c.d === 1n);
-  const d = (x: Real): Real => (asInt(x) !== null || whole(x) ? x : R.dec(toDec(x)));
+  const d = (x: Real): Real => (asInt(x) !== null || x.t === 'q' || whole(x) ? x : R.dec(toDec(x)));
   return { t: 'cx', re: d(re), im: d(im) };
 }
 /** Nullstellen von ax²+bx+c, exakt: zuerst die mit +√ (HB-Bild 61-295: x1 = 1+i, x2 = 1−i) */

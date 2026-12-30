@@ -360,10 +360,18 @@ export function resultBox(s: string, classic = false, noPad = false): Box {
     if (num.startsWith('-') && !num.slice(1).match(/[+\-]/)) { neg = true; num = num.slice(1); }
     if (num.startsWith('(') && num.endsWith(')')) num = num.slice(1, -1);
     const fr = frac(numPart(num, 'small'), numPart(den, 'small'), 'big');
-    return pad2(neg ? row([text('⁻', 'big'), fr]) : fr);
+    const all = neg ? row([text('⁻', 'big'), fr]) : fr;
+    return noPad ? all : pad2(all); // vor + und − ohne Randabstand (IMG_6408)
   }
   const nb = numPart(s, 'big');
   return /√\d+$/.test(s) && !noPad ? pad2(nb) : nb;
 }
 
 export { MID, FONT };
+
+/** letzte Spalte + 1 vor dem Dreieck ▶ */
+export const SCROLL_END = 182;
+/** größte Verschiebung eines Ergebnisses, das bei x0 beginnt (in Schritten zu 12 Spalten); 0 = passt ganz */
+export function scrollMax(w: number, x0: number): number {
+  return x0 + w - 1 <= 192 ? 0 : Math.ceil((x0 + w - 1 - SCROLL_END) / 12) * 12;
+}

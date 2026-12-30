@@ -2,7 +2,7 @@
 import { FB, W, H } from '../lcd/fb';
 import { BIG, SMALL, textWidth, drawText } from '../lcd/font';
 import { Box, row, text, variable } from '../layout/box';
-import { layoutLine, resultBox, classicText, STYLE } from '../layout/expr';
+import { layoutLine, resultBox, classicText, STYLE, scrollMax, SCROLL_END } from '../layout/expr';
 import { drawMenu, drawMode, drawGrid, drawWizard, drawWords } from '../layout/screens';
 import { formatReal } from '../num/format';
 import { R, toDec, type Real } from '../num/real';
@@ -33,6 +33,25 @@ function metrics(r: Row) {
   let rBottom = 0;
   if (r.right) rBottom = Math.max(inBottom, 1 + Math.max(r.right.asc, r.left ? 0 : 14) + r.right.desc);
   return { asc, desc, h: Math.max(inBottom, rBottom) + 1, rBase: r.right ? rBottom - r.right.desc : 0 };
+}
+
+/**
+ * Ergebnis hinter einem festen Namen (»x2=«), bei Bedarf seitlich verschoben (IMG_6408, 6409): je Druck 12 Spalten,
+ * rechts ▶, solange etwas folgt; links überdeckt ◀ ein Feld von 10 × 14 Bildpunkten, darüber und darunter bleiben Reste stehen.
+ */
+function drawScrolled(fb: FB, b: Box, x0: number, base: number, sx: number) {
+  const max = scrollMax(b.w, x0);
+  if (!max) { b.draw(fb, x0, base); return; }
+  sx = Math.min(sx, max);
+  const off = new FB(b.w + 24, 64);
+  b.draw(off, 0, 40);
+  fb.blit(off, sx, 0, (sx < max ? SCROLL_END : W) - x0, 64, x0, base - 40);
+  const TRI = [1, 2, 3, 4, 5, 6, 6, 5, 4, 3, 2, 1];
+  if (sx > 0) {
+    for (let y = base - 14; y < base; y++) for (let x = x0; x < x0 + 10; x++) fb.set(x, y, 0);
+    TRI.forEach((n, i) => fb.fill(x0 + 10 - n, base - 13 + i, n, 1));
+  }
+  if (sx < max) TRI.forEach((n, i) => fb.fill(183, base - 13 + i, n, 1));
 }
 
 function drawRow(fb: FB, r: Row, top: number) {
@@ -232,7 +251,8 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
     if (ps.step === 'root') {
       fb.invert(0, 0, drawWords(fb, EQ, 1, 1), 12);
       const pre = row([variable('x', 'big'), text(String(ps.ri + 1) + '=', 'big')]);
-      pre.draw(fb, 1, 39); resultBox(c.psRootText(ps.ri)).draw(fb, 1 + pre.w, 39);
+      pre.draw(fb, 1, 39);
+      drawScrolled(fb, resultBox(c.psRootText(ps.ri)), 1 + pre.w, 39, ps.sx);
       arrows(true, true);
       return { fb, status };
     }
