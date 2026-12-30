@@ -222,13 +222,12 @@ describe('Tastenfolgen', () => {
     expect(c.lists[1].map(v => c.cellText(v))).toEqual(['46.4', '30.2', '39.2', '69.8']);
     keys(c, 'up right enter 2nd right sto xvar xvar xvar enter');                      // 69.8 → z
     expect(c.lists[1].length).toBe(4);                                                 // die Formel-Liste bleibt unverändert
-    keys(c, '5'); expect(c.ed.isEmpty()).toBe(true);                                   // Zellen einer Formel-Liste lassen sich nicht überschreiben
     keys(c, 'data right 1 data 2 enter'); expect(c.error?.code).toBe('FORMULA');       // L2 = L2: Zirkelverweis (IMG_5201)
     keys(c, 'clear clear 2nd mode'); expect(c.screen).toBe('home');
     keys(c, 'xvar xvar xvar enter'); expect(last(c)).toBe('69.8');
     keys(c, 'data'); expect(c.screen).toBe('data');
     keys(c, 'right right 2nd sto 3 enter'); expect(c.cellText(c.lists[2][0])).toBe('69.8'); // recall z in die Bearbeitungszeile, dann in L3
-    keys(c, '1 frac 4 enter up toggle'); expect(c.cellText(c.lists[2][1])).toBe('0.25');    // ◀▶≈ auf der Zelle
+    keys(c, '1 frac 4 enter up toggle'); expect(c.dataDec).toBe(true);    // ◀▶≈ auf der Zelle
     keys(c, 'toggle'); expect(c.cellText(c.lists[2][1])).toBe('1/4');
     keys(c, 'data right 3 left 2nd up 7 enter'); expect(c.formulas[1]).toBe(null);      // Clear L2 Frmla: Werte bleiben, Zelle wieder frei
     expect(c.cellText(c.lists[1][0])).toBe('7');
@@ -381,6 +380,17 @@ describe('Tastenfolgen', () => {
     const h = calc(HEX + '1 2 data clear'); expect(h.screen).toBe('home'); expect(h.ed.line.length).toBe(2); // Eingabe bleibt
     expect(err(HEX + 'math')).toBe(undefined); expect(err('data')).toBe(undefined);
     for (const l of Object.values(ERR_TEXT)) for (const t of l) expect(textWidth(BIG, t)).toBeLessThanOrEqual(192);
+  });
+  test('Wert in einer Formel-Liste überschreiben: Zelle neu, Formel weg (IMG_6405)', () => {
+    const c = calc('data data 4 1 enter 2 enter right data right 1 data 1 add 1 enter enter 9 enter');
+    expect(c.lists[1].map(v => c.cellText(v))).toEqual(['9', '3']);
+    expect(c.formulas[1]).toBe(null); expect(c.dataCur).toEqual({ c: 1, r: 1 });
+  });
+  test('◂▸≈ im Listen-Bildschirm: Dezimalzahl nur in der untersten Zeile (IMG_6404)', () => {
+    const c = calc('data data 4 1 frac 3 enter up toggle');
+    expect(c.dataDec).toBe(true); expect(c.cellText(c.lists[0][0])).toBe('1/3');
+    keys(c, 'toggle'); expect(c.dataDec).toBe(false);
+    keys(c, 'toggle enter'); expect(c.dataDec).toBe(false); expect(c.ed.line.map(n => (n as { s: string }).s).join('')).toBe('1⁄3');
   });
   test('Polynom-Löser: 2nd cos (HB S. 60–61)', () => {
     const roots = (c: ReturnType<typeof calc>) => c.ps.roots.map((_, i) => c.psRootText(i));

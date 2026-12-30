@@ -7,7 +7,7 @@ import { drawMenu, drawMode, drawGrid, drawWizard, drawWords } from '../layout/s
 import { formatReal } from '../num/format';
 import { R, toDec, type Real } from '../num/real';
 import { GROUPS, gridShow } from '../eval/units';
-import { Calc, MODE_ROWS, textToLine } from './calc';
+import { Calc, MODE_ROWS, textToLine, fullDec } from './calc';
 import { ERR_TEXT } from '../num/errors';
 
 export type Status = {
@@ -130,7 +130,7 @@ export function render(c: Calc, blinkOff: boolean): { fb: FB; status: Status } {
       b.draw(fb, x, 53 + b.asc);
     } else if (cur.r < L.length) {
       // Wert, der über den Bildrand reicht, endet mit drei Punkten (IMG_5236)
-      let t = [...classicText(c.cellFull(L[cur.r]))];
+      let t = [...classicText(c.dataDec ? fullDec(L[cur.r]) : c.cellFull(L[cur.r]))];
       if (textWidth(SMALL, t.join('')) > W - x) { while (t.length && textWidth(SMALL, t.join('')) + 7 > W - x) t = t.slice(0, -1); t.push('…'); }
       drawText(fb, SMALL, t.join(''), x, 53);
     }

@@ -718,8 +718,10 @@ export class Calc {
       this.env.cmode = this.mode.complex;
       const v = run(parse(toTokens(e.line)), this.env, this.numMode()).value;
       if (v.t === 'cx') throw new CalcError('DATA_TYPE'); // komplexe Zahlen sind in Listen nicht zulässig (HB S. 72)
-      // in einer Formel-Liste wirkt nur das Speichern in eine Variable (HB-Bild 51-241), die Zelle bleibt berechnet
-      if (!this.formulas[this.dataCur.c]) { if (this.dataCur.r < L.length) L[this.dataCur.r] = v; else L.push(v); }
+      // Formel-Liste: »Wert → Variable« lässt sie unverändert (HB-Bild 51-241); ein getippter Wert ersetzt die Zelle,
+      // und die Formel ist danach weg, der Zellname ist nicht mehr invertiert (IMG_6405)
+      const stores = e.line.some(n => !is2D(n) && n.s === '→');
+      if (!this.formulas[this.dataCur.c] || !stores) { this.formulas[this.dataCur.c] = null; if (this.dataCur.r < L.length) L[this.dataCur.r] = v; else L.push(v); }
       e.clear();
       this.recalc();
       return true;
@@ -734,8 +736,11 @@ export class Calc {
     cur.r = Math.max(0, Math.min(cur.r + dr, this.lists[cur.c].length, 49));
     this.dataScroll();
   }
+  /** unterste Zeile zeigt den Bruch der markierten Zelle als Dezimalzahl */
+  dataDec = false;
   private dataKey(k: Key, second: boolean, wasMulti: { key: Key; idx: number } | null) {
-    const editing = !this.ed.isEmpty(), cur = this.dataCur, L = this.lists[cur.c];
+    const editing = !this.ed.isEmpty(), cur = this.dataCur, L = this.lists[cur.c], wasDec = this.dataDec;
+    this.dataDec = false; // jede andere Taste führt zum Bruch zurück, auch enter (Philipp am Gerät, 30.12.)
     if (this.dataFormula) {
       // Formel bearbeiten: data fügt einen Listennamen ein, enter übernimmt die Formel (HB-Bilder 49-225 … 49-228)
       if (second && k === 'mode') { this.dataFormula = false; this.ed.clear(); return this.closeData(); }
@@ -757,13 +762,9 @@ export class Calc {
     }
     if (k === 'data') return this.openMenu('data');
     if (k === 'toggle' && !editing) {
-      // ◀▶≈ auf einer markierten Zelle wechselt zwischen Bruch und Dezimalzahl (HB S. 48)
+      // ◀▶≈ auf einer markierten Zelle zeigt den Bruch unten als Dezimalzahl; die Liste selbst behält den Bruch (IMG_6404)
       const v = L[cur.r];
-      if (!v || this.formulas[cur.c]) return;
-      const back = this.cellExact.get(v);
-      if (back) L[cur.r] = back;
-      else if (isExact(v) && !/^-?\d+$/.test(formatReal(v, FLOAT))) { const d = R.dec(toDec(v)); this.cellExact.set(d, v); L[cur.r] = d; }
-      this.recalc();
+      if (v && isExact(v)) this.dataDec = !wasDec;
       return;
     }
     if (['mode', 'table', 'toggle', 'on'].includes(k)) return;
@@ -780,14 +781,13 @@ export class Calc {
       case 'down': return this.dataMove(0, 1);
       case 'enter':
         // enter auf einer Zelle mit Wert holt den Wert in die Bearbeitungszeile (HB S. 50: ▲ ▶ enter … sto z)
-        if (cur.r < L.length) { this.ed.load(classicLine(this.cellFull(L[cur.r]))); this.ed.cur = { path: [], pos: this.ed.line.length }; }
+        if (cur.r < L.length) { this.ed.load(classicLine(this.cellFull(L[cur.r]))); this.ed.home(); } // Cursor am Anfang: 2, enter, 9 ergibt 9 (IMG_6405)
         return;
       case 'left': return this.dataMove(-1, 0);
       case 'right': return this.dataMove(1, 0);
       case 'del': if (cur.r < L.length && !this.formulas[cur.c]) { L.splice(cur.r, 1); this.recalc(); } return; // Zelle löschen, die folgenden rücken auf (IMG_5192)
       case 'clear': return;
       default:
-        if (this.formulas[cur.c]) return; // Zellen einer Formel-Liste werden nicht von Hand überschrieben [offen: am Gerät nicht geprüft]
         return this.homeKey(k, false, wasMulti); // Eingabe beginnt in der Bearbeitungszeile
     }
   }
@@ -2045,8 +2045,6 @@ export class Calc {
   }
 
   // ---------- Listenformeln ----------
-  /** exakter Wert zu einer mit ◀▶≈ dezimal gezeigten Zelle */
-  private cellExact = new WeakMap<object, Real>();
   private startFormula() {
     this.dataFormula = true;
     this.ed.clear();
@@ -2163,7 +2161,7 @@ function autoParens(l: Line): Line {
 }
 
 /** Dezimalwert in voller Länge (13 Stellen) ohne E-Schreibweise, soweit möglich */
-function fullDec(x: Real): string {
+export function fullDec(x: Real): string {
   const v = toDec(x);
   let d = (v.m < 0n ? -v.m : v.m).toString();
   if (v.e < -30 || v.e > 12) return formatReal(R.dec(v), FLOAT);
