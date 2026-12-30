@@ -198,7 +198,7 @@ describe('Tastenfolgen', () => {
     expect(c.screen).toBe('data');
     keys(c, '2nd mode xvar xvar xvar enter'); expect(last(c)).toBe('6');
     const d = calc('data 1 enter data left 1 clear'); expect(d.screen).toBe('wiz');  // clear tut im Assistenten nichts (Philipp 13.12.)
-    keys(d, '2nd mode'); expect(d.screen).toBe('data');
+    keys(d, '2nd mode'); expect(d.screen).toBe('home');                               // quit verlässt auch den Listen-Bildschirm (IMG_6396)
   });
   test('Dateneditor: Folge füllen (HB S. 49–50, Bilder 49-229 … 50-231)', () => {
     const c = calc('data data left 3 right right enter pi xvar enter 1 enter 4 enter 1 enter enter');
@@ -620,6 +620,24 @@ describe('Tastenfolgen', () => {
     expect(last(c)).toBe('193');
     const d = calc('1 2 3 left left 2nd del 9 enter');
     expect(last(d)).toBe('1923');
+  });
+  test('eine Cursorbewegung beendet das Einfügen (IMG_6390)', () => {
+    const c = calc('1 2 3 4 left left 2nd del 9');
+    expect(c.ed.insert).toBe(true);
+    keys(c, 'right'); expect(c.ed.insert).toBe(false);
+    keys(c, '8 enter'); expect(last(c)).toBe('12938');
+  });
+  test('◂▸≈ direkt nach einem Dezimalergebnis: neue Zeile mit dem Bruch (IMG_6392)', () => {
+    const c = calc('1 div 8 enter toggle');
+    expect(c.history.map(h => c.displayText(h))).toEqual(['0.125', '1/8']);
+    expect(c.history[1].input).toEqual(calc('0 dot 1 2 5 toggle').ed.line);
+    keys(c, 'toggle'); expect(c.history.length).toBe(3); expect(c.displayText(c.history[2])).toBe('0.125');
+    expect(calc('1 div 1 0 0 1 enter toggle').history.length).toBe(1);
+  });
+  test('2nd quit aus Seite 2 der Folge: Hauptbildschirm, Verlauf bleibt', () => {
+    const c = calc('5 enter clear data data left 3 enter 2nd mode');
+    expect(c.screen).toBe('home'); expect(c.ed.isEmpty()).toBe(true); expect(c.history.length).toBe(1);
+    keys(c, '7 enter'); expect(last(c)).toBe('7');
   });
   test('Mehrfachtaste x: x y z t …', () => {
     const c = calc('7 sto xvar enter xvar xvar');

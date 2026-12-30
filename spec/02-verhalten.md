@@ -11,7 +11,7 @@ Quelle: Handbuch (HB), ergänzt um Fotos. Jede Anwendung hat einen eigenen Absch
 | `on` schaltet ein bzw. bricht laufende Berechnung ab (Fehler „Break“). `2nd on` = aus. Beim Wiedereinschalten bleiben Anzeige, Verlauf, Einstellungen, Speicher erhalten. | HB S. 1 |
 | Automatische Abschaltung nach ca. 3 min: in der App **nicht** nachgebildet (App-Sitzung bleibt). Zustand wird beim Schließen gespeichert. | HB S. 1, Entscheidung |
 | Kontrast: `2nd` `+` (◐▶) macht die Anzeige eine Stufe dunkler, `2nd` `−` (◀◐) eine Stufe heller. Je Stufe muss `2nd` neu gedrückt werden. | HB S. 1, Tastenbeschriftung |
-| Kontrast in der App: neun Stufen (−4 … +4, Anfang 0 = bisheriges Aussehen); an den Enden passiert nichts mehr. Heller: Pixel und Statuszeile werden blasser, bleiben aber lesbar. Dunkler: Pixel fast schwarz, die nicht gesetzten Pixel scheinen durch. Die Stufe wird gespeichert. Wirkt auf jedem Bildschirm und ändert sonst nichts (Eingabe, Menü, Meldung bleiben). [offen: Zahl der Stufen am Gerät, Aussehen der Endstufen, ob Reset den Kontrast zurückstellt – jetzt bleibt er] | Entscheidung |
+| Kontrast in der App: neun Stufen (−4 … +4, Anfang 0 = bisheriges Aussehen); an den Enden passiert nichts mehr. Heller: Pixel und Statuszeile werden blasser, bleiben aber lesbar. Dunkler: Pixel fast schwarz, die nicht gesetzten Pixel scheinen durch. Die Stufe wird gespeichert. Wirkt auf jedem Bildschirm und ändert sonst nichts (Eingabe, Menü, Meldung bleiben). Am Gerät sind es ebenfalls 8 Schritte von ganz hell bis ganz dunkel, und ein Reset stellt den Kontrast zurück (Philipp 30.12.). [offen: Aussehen der Endstufen] | Entscheidung, Gerät |
 | Tastenfeedback: kurzes optisches Eindrücken. Vibration ist in iOS-Safari nicht verfügbar. | Technische Grenze |
 
 ## 2.2 Editor (Hauptbildschirm)
@@ -19,7 +19,7 @@ Quelle: Handbuch (HB), ergänzt um Fotos. Jede Anwendung hat einen eigenen Absch
 | Regel | Quelle |
 |---|---|
 | Standard ist **Überschreiben**: Eingabe ersetzt das Zeichen unter dem Cursor. Am Ende wird angehängt. | HB S. 2 |
-| `2nd delete` (insert) schaltet auf **Einfügen**; Cursor wird zum Unterstrich. **[offen: bis wann gilt Einfügen – bis Cursorbewegung?]** | HB S. 10, IMG_4998 |
+| `2nd delete` (insert) schaltet auf **Einfügen**; Cursor wird zum Unterstrich. Jede Cursorbewegung beendet das Einfügen: `1 2 3 4 ◀ ◀ 2nd delete 9 ▶ 8` ergibt 12938 | HB S. 10, IMG_4998, IMG_6390 |
 | `delete` löscht das Zeichen am Cursor; am Ende einen Schritt zurück und löschen. | HB S. 10 |
 | `clear` löscht die Eingabezeile; bei leerer Zeile den ganzen Bildschirm. **In einem MathPrint-Feld** (Hochzahl, Bruch …): Feld mit Inhalt → `clear` leert es, der Cursor steht im leeren Kästchen. Leeres Feld → `clear` entfernt das ganze Element auf der Hauptzeile (alle Ebenen). Beispiel 1²³⁴⁵: 1× clear → 1²³⁴□, 2× → 1 (Philipp 11.12.). | HB S. 10, IMG_0486 |
 | ◀ ▶ bewegen den Cursor; `2nd ◀`/`2nd ▶` an Anfang/Ende. | HB S. 6 |
@@ -35,7 +35,7 @@ Quelle: Handbuch (HB), ergänzt um Fotos. Jede Anwendung hat einen eigenen Absch
 | `2nd □/□` fügt die Kehrwert-Vorlage 1/□ ein; auf leerer Zeile mit `ans` im Nenner. | IMG_5022 |
 | `2nd 7` fügt die Vorlage für die gemischte Zahl □ □/□ ein. | IMG_5023, HB S. 14 |
 | Taste ÷ erscheint als `/`; rein rationale Quotienten werden dezimal, π-/Wurzelformen bleiben exakt (03, 3.1). Die Bruchvorlage liefert Brüche. | IMG_5029, IMG_5046–5054 |
-| `◀▶≈` legt bei **jedem** Druck eine neue Zeile an: Eingabe = bisher angezeigtes Ergebnis + ↔, Ergebnis = andere Darstellung (exakt ↔ dezimal). Die dezimale Eingabe steht in voller Länge: `2.828427124746↔` → `2√2`. `2nd ◀▶≈` = f◀▶d. | IMG_5109–5112, HB-Bilder 07-028, 19-086 |
+| `◀▶≈` legt bei **jedem** Druck eine neue Zeile an: Eingabe = bisher angezeigtes Ergebnis + ↔, Ergebnis = andere Darstellung (exakt ↔ dezimal). Die dezimale Eingabe steht in voller Länge: `2.828427124746↔` → `2√2`. Auch Dezimalergebnisse: nach `1 ÷ 8 enter` ergibt die Taste die Zeile `0.125↔` = 1/8 (IMG_6392); ohne passenden Bruch ändert sich nichts [offen]. `2nd ◀▶≈` = f◀▶d. | IMG_5109–5112, HB-Bilder 07-028, 19-086 |
 
 ## 2.3 Modi (HB S. 3–4)
 
@@ -187,7 +187,7 @@ Ein- und Ausgabe stehen in einer Zeile, es gibt keine Vorlagen mit Feldern. Jede
 - Bedienung: ◀ ▶ bewegen den Cursor in der Zeile, `enter` übernimmt die Option und geht zur nächsten Zeile, ▲ ▼ wechseln die Zeile, `enter` auf der Schaltfläche führt aus. `clear` oder `2nd quit` brechen ab.
 - Darstellung: gewählte Option invertiert, Option unter dem Cursor blinkt als voller Block, Schaltfläche nur invertiert, wenn der Cursor darauf steht (01, 1.15).
 - Vorbelegung: Quelle L1, Ziel L2, unabhängig von der markierten Liste (IMG_5195, IMG_5198). Titel `SORT LARGE-SMALL` und Zeichen `G` nach IMG_5198; Pfeil `→` vom Foto abgelesen.
-- `clear` tut im Assistenten nichts (Philipp 13.12.); in einem Eingabefeld leert es das Feld. `2nd quit` schließt den Assistenten **[offen: führt am Gerät zum Listen- oder zum Hauptbildschirm?]**.
+- `clear` tut im Assistenten nichts (Philipp 13.12.); in einem Eingabefeld leert es das Feld. `2nd quit` führt im Listen-Bildschirm auf den Hauptbildschirm (IMG_6396).
 - Menü OPS → 3 `Sequence...`: Seite 1 `SEQUENCE FILL` mit `FILL LIST: L1 L2 L3` und dem Hinweis `1≤dim(list)≤50`; `enter` oder ▼ führt zu Seite 2 mit den Feldern `EXPR IN x:`, `START x:`, `END x:`, `STEP SIZE:` und der Schaltfläche `SEQUENCE FILL` (Bilder 49-229, 50-230). Die Felder sind klassische Eingabezeilen. Das Ergebnis ersetzt die Zielliste, x behält seinen alten Wert; Schrittweite 0 → Domain **[offen: am Gerät nicht geprüft]**.
 - Felder des Folgen-Assistenten sind vorbelegt: Start 0, Ende 1, Schrittweite 1; die erste getippte Taste ersetzt den Wert (IMG_5199). Mehr als 50 Werte: Fehler `List Dimension / 1≤dim(list)≤50` (IMG_5200).
 

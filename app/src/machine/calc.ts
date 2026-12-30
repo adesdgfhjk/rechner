@@ -143,13 +143,13 @@ export class Calc {
     return out;
   }
 
-  /** Kontraststufe, 0 = Grundeinstellung, größer = dunkler. Reset lässt sie stehen [offen] */
+  /** Kontraststufe, 0 = Grundeinstellung, größer = dunkler. Reset stellt sie auf 0 (Philipp 30.12.) */
   contrast = 0;
   /** ausgeschaltet (2nd on = off): Anzeige leer, nur die Taste on wirkt */
   off = false;
   press(k: Key) {
     if (this.off) {
-      // Einschalten: Hauptbildschirm, Verlauf und Speicher bleiben [offen: ob eine angefangene Eingabe erhalten bleibt – jetzt nein]
+      // Einschalten: Hauptbildschirm, Verlauf und Speicher bleiben; eine angefangene Eingabe ist weg (IMG_6391)
       if (k !== 'on') return;
       this.off = false; this.second = false; this.multi = null;
       if (this.wizEd) { this.ed = this.wizEd; this.wizEd = null; }
@@ -381,7 +381,18 @@ export class Calc {
   }
   private toggleNow() {
     const h = this.history[this.history.length - 1];
-    if (h.value.t === 'cx' || !isExact(h.value) || /^-?\d+$/.test(h.text)) return;
+    if (h.value.t === 'cx' || /^-?\d+$/.test(h.text)) return;
+    if (!isExact(h.value)) {
+      // Dezimalergebnis (z. B. 1÷8 = 0.125): neue Zeile 0.125↔ = 1/8 (IMG_6392). Gibt es keinen passenden Bruch, ändert sich nichts [offen]
+      const input = [...this.toLine(fullDec(h.value)), ch('↔')];
+      try {
+        const r = run(parse(toTokens(input)), this.env, this.numMode());
+        if (!isExact(r.value) || r.text === h.text) return;
+        this.history.push({ input, value: r.value, text: r.text, toggled: true });
+        if (this.history.length > 30) this.history.shift();
+      } catch (err) { if (!(err instanceof CalcError)) throw err; }
+      return;
+    }
     // Jeder Druck legt eine neue Zeile an: Eingabe = bisher angezeigtes Ergebnis + ↔, Ergebnis = andere Darstellung.
     // Die dezimale Eingabe steht in voller Länge (13 Stellen): 2.828427124746↔ (IMG_5109–5112, HB-Bild 07-028).
     const shown = h.approx ? fullDec(h.value) : h.text;
@@ -835,8 +846,13 @@ export class Calc {
   }
   private wizKey(k: Key, second: boolean) {
     const w = this.wiz!;
-    // clear schließt den Assistenten nicht (Philipp 13.12.); 2nd quit führt zum Listen-Bildschirm [offen: Ziel von quit]
-    if (second && k === 'mode') return w.id === 'tset' ? this.tableExit() : this.wizExit();
+    // clear schließt den Assistenten nicht (Philipp 13.12.); 2nd quit führt auch aus dem Listen-Bildschirm heraus auf den Hauptbildschirm (IMG_6396)
+    if (second && k === 'mode') {
+      if (w.id === 'tset') return this.tableExit();
+      this.wizExit();
+      if (this.screen === 'data') { this.dataFormula = false; this.ed.clear(); this.closeData(); }
+      return;
+    }
     if (w.id === 'seq2') return this.seqKey(k, second);
     if (w.id === 'pstore' && !second && k === 'up' && w.focus === 0) { this.wiz = null; this.ps.step = 'root'; this.ps.ri = this.ps.roots.length - 1; this.screen = 'poly'; return; }
     if (w.id === 'pstore' && second && k === 'mode') return this.psExit();
@@ -2088,6 +2104,7 @@ export class Calc {
     return slow(this.ed.line);
   }
   reset() {
+    this.contrast = 0;
     if (this.edHome) { this.ed = this.edHome; this.edHome = null; }
     this.ret = 'home';
     this.lists = [[], [], []];

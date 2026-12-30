@@ -46,7 +46,7 @@ describe('Kontrast', () => {
       expect(d.contrast).toBe(0);
     } finally { delete (globalThis as any).localStorage; }
   });
-  test('Reset lässt den Kontrast stehen', () => { const c = keys(new Calc(), '2nd add'); c.reset(); expect(c.contrast).toBe(1); });
+  test('Reset stellt den Kontrast zurück (Philipp 30.12.)', () => { const c = keys(new Calc(), '2nd add'); keys(c, '2nd 0 2'); expect(c.contrast).toBe(0); });
   test('Stufe 0 sieht aus wie bisher, jede Stufe ist dunkler als die vorige', () => {
     expect(contrastStyle(0)).toEqual({ ...DEFAULT_STYLE, ink: '#2a2b28' });
     const l = [-4, -3, -2, -1, 1, 2, 3, 4].map(n => lum(contrastStyle(n).on));

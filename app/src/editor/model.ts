@@ -112,6 +112,7 @@ export class Editor {
   }
 
   left() {
+    this.insert = false; // jede Cursorbewegung beendet das Einfügen (IMG_6390)
     const l = this.curLine;
     if (this.cur.pos > 0) {
       const n = l[this.cur.pos - 1];
@@ -130,6 +131,7 @@ export class Editor {
   }
 
   right() {
+    this.insert = false;
     const l = this.curLine;
     if (this.cur.pos < l.length) {
       const n = l[this.cur.pos];
@@ -147,6 +149,7 @@ export class Editor {
 
   /** ▲/▼ innerhalb eines Bruchs. Liefert false, wenn nichts zu tun war (→ Verlauf). */
   vertical(dir: -1 | 1): boolean {
+    this.insert = false;
     for (let d = this.depth - 1; d >= 0; d--) {
       const [ni, ci] = this.cur.path[d];
       const pp = this.cur.path.slice(0, d);
@@ -163,8 +166,8 @@ export class Editor {
     return false;
   }
 
-  home() { this.cur = { path: [], pos: 0 }; }
-  end() { this.cur = { path: [], pos: this.line.length }; }
+  home() { this.insert = false; this.cur = { path: [], pos: 0 }; }
+  end() { this.insert = false; this.cur = { path: [], pos: this.line.length }; }
 
   /** Letzten eingefügten Knoten (vor dem Cursor bzw. das gerade geöffnete 2D-Element) ersetzen – Mehrfachtasten. */
   replaceLast(make: () => { node?: Node; d2?: Kind2D }) {
