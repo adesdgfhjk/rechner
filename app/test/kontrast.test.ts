@@ -48,8 +48,13 @@ describe('Kontrast', () => {
   });
   test('Reset stellt den Kontrast zurück (Philipp 30.12.)', () => { const c = keys(new Calc(), '2nd add'); keys(c, '2nd 0 2'); expect(c.contrast).toBe(0); });
   test('Stufe 0 sieht aus wie bisher, jede Stufe ist dunkler als die vorige', () => {
-    expect(contrastStyle(0)).toEqual({ ...DEFAULT_STYLE, ink: '#2a2b28' });
+    expect(contrastStyle(0)).toEqual({ ...DEFAULT_STYLE, ink: '#2a2b28', shine: 0 });
     const l = [-4, -3, -2, -1, 1, 2, 3, 4].map(n => lum(contrastStyle(n).on));
     for (let i = 1; i < l.length; i++) expect(l[i]).toBeLessThan(l[i - 1]);
+  });
+  test('ausgeschaltete Anzeigen scheinen nur bei erhöhtem Kontrast durch, höchstens 13 % (IMG_6397)', () => {
+    expect([-4, -1, 0].map(n => contrastStyle(n).shine)).toEqual([0, 0, 0]);
+    expect(contrastStyle(1).shine).toBeGreaterThan(0);
+    expect(contrastStyle(4).shine).toBeCloseTo(0.132, 3);
   });
 });

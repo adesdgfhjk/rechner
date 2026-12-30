@@ -95,7 +95,6 @@ const calc = new Calc();
 load(calc);
 
 const lcd = document.getElementById('lcd') as HTMLCanvasElement;
-const st = (id: string) => document.getElementById(id)!;
 // Blinken (Philipp 25.12., am Gerät gestoppt): zehnmal Aufleuchten in 9,5 s → Periode 1,056 s; danach etwa 0,3 s weg.
 // In der App wirkte das zu schnell und zu hart: Periode 5 % länger, Erscheinen kurz eingeblendet, Ausgehen weich (Philipp 25.12.).
 const BLINK_PERIOD = 1038, // im Vergleich mit dem Gerät (Philipp 25.12.): 1,045 s ganz wenig zu langsam, 1,024 s ein kleines bisschen zu schnell; gestoppt waren 1,056 s
@@ -114,6 +113,7 @@ function blinkAlpha(now: number): number {
   return smooth((BLINK_ON - t) / BLINK_OUT);
 }
 
+let busy = false; // Sanduhr
 function draw() {
   const alpha = Math.round(blinkAlpha(performance.now()) * 12) / 12;
   lastAlpha = alpha;
@@ -121,19 +121,18 @@ function draw() {
   const { fb, status } = render(calc, false);
   const off = alpha < 1 ? render(calc, true).fb : undefined;
   const scr = document.getElementById('screen')!, cs = getComputedStyle(scr);
-  const look = contrastStyle(calc.contrast);
+  const look = contrastStyle(calc.off ? 0 : calc.contrast); // ausgeschaltet scheint nichts durch
   scr.style.setProperty('--ink', look.ink);
   paint(lcd, fb, look, scr.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), off, alpha);
-  st('s2nd').style.visibility = status.second ? 'visible' : 'hidden';
-  st('sfix').style.visibility = status.fix ? 'visible' : 'hidden';
-  // feste Felder der Statuszeile: nur ein- und ausschalten
+  // feste Felder der Statuszeile: ein, aus oder – bei hohem Kontrast – blass durchscheinend (IMG_6397)
   const lit = new Set<string>([status.base, status.notation, status.angle]);
-  document.querySelectorAll<HTMLElement>('#status .seg').forEach(e => { e.style.visibility = e.dataset.seg!.split(' ').some(n => lit.has(n)) ? 'visible' : 'hidden'; });
-  st('sup').style.visibility = status.up ? 'visible' : 'hidden';
-  st('sdown').style.visibility = status.down ? 'visible' : 'hidden';
-  st('smulti').style.visibility = status.multi ? 'visible' : 'hidden';
-  // Dateneditor: Spaltenköpfe L1 L2 L3 statt 2ND-Anzeige links (IMG_5189)
-  document.querySelectorAll<HTMLElement>('#status .lst').forEach(e => { e.style.visibility = status.lists ? 'visible' : 'hidden'; });
+  const add = (on: boolean, n: string) => { if (on) lit.add(n); };
+  add(status.second, '2ND'); add(status.fix, 'FIX'); add(status.lists, 'LST');
+  add(status.up, 'UP'); add(status.down, 'DOWN'); add(status.multi, 'MULTI'); add(busy, 'BUSY');
+  document.querySelectorAll<SVGElement>('#status .seg').forEach(e => {
+    const o = e.dataset.seg!.split(' ').some(n => lit.has(n)) ? 1 : look.shine;
+    e.style.visibility = o ? 'visible' : 'hidden'; e.style.opacity = String(o);
+  });
 }
 
 /** delay: so lange bleibt der blinkende Teil zunächst weg (nach clear 0,5 s – Philipp 25.12.) */
@@ -154,7 +153,7 @@ let pending: Key | null = null;
 function flush() {
   if (pending === null) return;
   const k = pending; pending = null;
-  st('sbusy').style.visibility = 'hidden';
+  busy = false;
   run(k);
 }
 // Einschalten dauert einen Moment (Philipp 25.12.) – auch der Reset mit on + clear aus dem ausgeschalteten Zustand
@@ -168,7 +167,8 @@ function press(k: Key) {
   flush();
   if (!calc.isSlow(k)) return run(k);
   pending = k;
-  st('sbusy').style.visibility = 'visible';
+  busy = true;
+  draw();
   requestAnimationFrame(() => requestAnimationFrame(flush));
 }
 // on + clear gleichzeitig: Reset ohne Rückfrage, ausgelöst beim Loslassen (Philipp 13.12., IMG_5176)
